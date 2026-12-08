@@ -600,7 +600,8 @@ Core happy-path primitives (Prisma schema, NextAuth wiring in `dev`, GraphCodeBE
   - *Changed:* Resolved `MODEL_PATH` relative to `__file__`, added `GET /health` and `503` Ollama outage handling in `backend/app.py`, and added `src/lib/ml-client.ts` (`ML_BACKEND_URL`) with timeouts and upstream error propagation in `/api/scan` and `/api/fix`.
 
 ### P1 — Broken Core Functionality, Build & Lint Failures
-- [ ] **8. Align Prisma versions & add migrations** (`BE-01`) — align `@prisma/client`, `prisma`, and `@prisma/adapter-pg` versions; remove unsafe `as unknown` cast; create baseline `prisma/migrations`.
+- [x] **8. Align Prisma versions & add migrations** (`BE-01`) — align `@prisma/client`, `prisma`, and `@prisma/adapter-pg` versions; remove unsafe `as unknown` cast; create baseline `prisma/migrations`.
+  - *Changed:* Downgraded `@prisma/adapter-pg` to `^6.19.3` matching Prisma v6, removed `as unknown` cast in `src/lib/prisma.ts`, and generated local baseline migration `prisma/migrations/0001_init/migration.sql` without modifying the live DB.
 - [ ] **9. Fix ML 3-class detection & `SKIP_PATTERNS` bugs** (`BE-03`, `BE-04`, `BE-05`, `BE-02`) — handle class `2` directly in `line_level_detect.py`, fix `"def"`/`"return "`/`"{"` patterns, broaden code-fence regex, add `requests` timeout, fix `start.sh` readiness loop, align `requirements.txt` with `transformers==5.x`.
 - [ ] **10. Fix all 6 ESLint errors** (`FE-01`) — refactor `reports/page.tsx`, `settings/page.tsx`, and `reset-password/page.tsx`.
 - [ ] **11. Fix offline Google Font build dependency** (`FE-02`) — switch `Inter` to local font loading or resilient fallback in `src/app/layout.tsx`.

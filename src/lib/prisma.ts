@@ -21,15 +21,11 @@ const getCompatibleDatabaseUrl = () => {
   }
 };
 
-// Create PostgreSQL pool
 const pool = new Pool({
   connectionString: getCompatibleDatabaseUrl(),
 });
 
-// Create Prisma adapter
-const adapter = new PrismaPg(
-  pool as unknown as ConstructorParameters<typeof PrismaPg>[0]
-);
+const adapter = new PrismaPg(pool);
 
 export const prisma =
   globalForPrisma.prisma ??
