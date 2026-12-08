@@ -596,7 +596,8 @@ Core happy-path primitives (Prisma schema, NextAuth wiring in `dev`, GraphCodeBE
   - *Changed:* Added `src/lib/api-auth.ts` (SHA-256 hashing + `resolveAuthenticatedUserId` bearer auth), `DELETE /api/keys/[id]`, masked `GET /api/keys`, one-time key reveal + revoke UI in `settings/page.tsx`, and bearer auth support in `/api/scan` & `/api/fix`.
 - [x] **6. Fix auth input normalization, password policy, & forgot-password flow** (`CRIT-07`, `BE-07`) — normalize emails, enforce server-side password length, fix `forgot-password` token transaction, handle missing SMTP config cleanly without user enumeration.
   - *Changed:* Normalized emails across `auth.ts`, `signup`, `forgot-password`; enforced 8-char password minimum; replaced broken `upsert` with `$transaction`; validated SMTP credentials in `mail.ts` and prevented user enumeration on `forgot-password`.
-- [ ] **7. Fix Python `MODEL_PATH` & ML backend URL routing** (`CRIT-05`, `CRIT-06`) — resolve `MODEL_PATH` relative to `__file__`, switch Next.js API routes to `ML_BACKEND_URL`, add `/health`, and handle Ollama outages gracefully.
+- [x] **7. Fix Python `MODEL_PATH` & ML backend URL routing** (`CRIT-05`, `CRIT-06`) — resolve `MODEL_PATH` relative to `__file__`, switch Next.js API routes to `ML_BACKEND_URL`, add `/health`, and handle Ollama outages gracefully.
+  - *Changed:* Resolved `MODEL_PATH` relative to `__file__`, added `GET /health` and `503` Ollama outage handling in `backend/app.py`, and added `src/lib/ml-client.ts` (`ML_BACKEND_URL`) with timeouts and upstream error propagation in `/api/scan` and `/api/fix`.
 
 ### P1 — Broken Core Functionality, Build & Lint Failures
 - [ ] **8. Align Prisma versions & add migrations** (`BE-01`) — align `@prisma/client`, `prisma`, and `@prisma/adapter-pg` versions; remove unsafe `as unknown` cast; create baseline `prisma/migrations`.

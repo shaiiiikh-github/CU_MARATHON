@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { resolveAuthenticatedUserId } from "@/lib/api-auth";
+import { getMlBackendUrl, readUpstreamError } from "@/lib/ml-client";
 
 export async function POST(req: Request) {
     try {
@@ -60,18 +61,28 @@ export async function POST(req: Request) {
             return new NextResponse("Missing required fields", { status: 400 });
         }
 
-        // 1. Define the API URL exactly ONCE
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "https://shaiiiikh1305-backend.hf.space";
-        
-        // 2. Send the code and vulnerabilities to the ML Backend
-        const flaskResponse = await fetch(`${apiUrl}/fix`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ code, scan_results: scanResults }),
-        });
+        const apiUrl = getMlBackendUrl();
+        let flaskResponse: Response;
+        try {
+            flaskResponse = await fetch(`${apiUrl}/fix`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code, scan_results: scanResults }),
+                signal: AbortSignal.timeout(60000),
+            });
+        } catch {
+            return NextResponse.json(
+                { error: "ML backend is unreachable" },
+                { status: 503 }
+            );
+        }
 
         if (!flaskResponse.ok) {
-            throw new Error("Failed to communicate with ML Backend");
+            const upstreamError = await readUpstreamError(flaskResponse);
+            return NextResponse.json(
+                { error: upstreamError },
+                { status: flaskResponse.status >= 500 ? 503 : flaskResponse.status }
+            );
         }
 
         const mlData = await flaskResponse.json();

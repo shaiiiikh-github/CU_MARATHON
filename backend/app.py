@@ -22,8 +22,11 @@ CORS(app)
 
 print("Loading GraphCodeBERT scanner into memory...")
 
-# Correct model path inside Docker container
-MODEL_PATH = os.path.join(os.getcwd(), "securecode_model_v5_final")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_PATH = os.environ.get(
+    "MODEL_PATH", os.path.join(BASE_DIR, "securecode_model_v5_final")
+)
+OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://127.0.0.1:11434")
 
 # Load tokenizer + model
 tokenizer = AutoTokenizer.from_pretrained(MODEL_PATH)
@@ -40,6 +43,24 @@ print(f"Scanner loaded successfully on {device}!")
 # -------------------------------
 # Vulnerability Scan Endpoint
 # -------------------------------
+
+@app.route("/health", methods=["GET"])
+def health_check():
+    ollama_status = "unreachable"
+    try:
+        resp = requests.get(f"{OLLAMA_URL}/api/tags", timeout=2)
+        if resp.status_code == 200:
+            ollama_status = "reachable"
+    except requests.RequestException:
+        pass
+
+    return jsonify({
+        "status": "ok",
+        "model_loaded": model is not None and tokenizer is not None,
+        "device": str(device),
+        "ollama": ollama_status,
+    }), 200
+
 
 @app.route("/scan", methods=["POST"])
 def scan_code():
@@ -111,7 +132,7 @@ Vulnerable Lines to Fix:
     try:
 
         response = requests.post(
-            "http://127.0.0.1:11434/api/generate",
+            f"{OLLAMA_URL}/api/generate",
             json={
                 "model": "qwen2.5-coder:1.5b",
                 "prompt": prompt,
@@ -119,7 +140,8 @@ Vulnerable Lines to Fix:
                 "options": {
                     "temperature": 0.1
                 }
-            }
+            },
+            timeout=60,
         )
 
         if response.status_code == 200:
@@ -143,11 +165,10 @@ Vulnerable Lines to Fix:
             }), 500
 
 
-    except requests.exceptions.ConnectionError:
-
+    except (requests.exceptions.ConnectionError, requests.exceptions.Timeout):
         return jsonify({
-            "error": "Cannot connect to Ollama. Is the server running?"
-        }), 500
+            "error": "Cannot connect to Ollama. Ensure the Ollama server is running."
+        }), 503
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
