@@ -588,7 +588,8 @@ Core happy-path primitives (Prisma schema, NextAuth wiring in `dev`, GraphCodeBE
   - *Changed:* Added `.env.example` with placeholder values and updated `.gitignore` (`!.env.example`); secret rotation skipped per user instruction.
 - [x] **2. Fix NextAuth `trustHost` & `redirect` callback** (`CRIT-02`, `BE-06`) — add `trustHost: true` and `try/catch` in `src/auth.config.ts`.
   - *Changed:* Added `trustHost: true` and wrapped `new URL(url)` in `try/catch` in `src/auth.config.ts`.
-- [ ] **3. Fix `src/proxy.ts` route protection** (`CRIT-02`, `CRIT-03`) — check `Boolean(req.auth?.user?.id)` and protect `/dashboard`, `/analyze`, `/history`, `/reports`, `/settings`, `/support`; fix `/signup` route name.
+- [x] **3. Fix `src/proxy.ts` route protection** (`CRIT-02`, `CRIT-03`) — check `Boolean(req.auth?.user?.id)` and protect `/dashboard`, `/analyze`, `/history`, `/reports`, `/settings`, `/support`; fix `/signup` route name.
+  - *Changed:* Checked `Boolean(req.auth?.user?.id)` and enforced login redirects across `/dashboard`, `/analyze`, `/history`, `/reports`, `/settings`, and `/support`, replacing `/register` with `/signup`.
 - [ ] **4. Fix `PATCH /api/user/profile` password-hash leak & validation** (`CRIT-04`) — add `select` excluding `password`, validate inputs, prevent unverified email overwrite.
 - [ ] **5. Fix `ApiKey` hashing, masking, and revocation** (`CRIT-08`, `BE-10`, `INT-06`) — hash keys with SHA-256, return plaintext only on creation, add `DELETE /api/keys/[id]`, and wire bearer auth into `/api/scan` & `/api/fix` (or remove API key claims).
 - [ ] **6. Fix auth input normalization, password policy, & forgot-password flow** (`CRIT-07`, `BE-07`) — normalize emails, enforce server-side password length, fix `forgot-password` token transaction, handle missing SMTP config cleanly without user enumeration.

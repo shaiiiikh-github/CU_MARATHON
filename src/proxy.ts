@@ -1,30 +1,44 @@
 import NextAuth from "next-auth";
-import { authConfig } from "./auth.config"; 
+import { authConfig } from "./auth.config";
 import { NextResponse } from "next/server";
 import type { NextAuthRequest } from "next-auth";
 
 const { auth } = NextAuth(authConfig);
 
+const PROTECTED_PREFIXES = [
+  "/dashboard",
+  "/analyze",
+  "/history",
+  "/reports",
+  "/settings",
+  "/support",
+];
+
+const AUTH_ROUTES = ["/login", "/signup"];
+
+function matchesPrefix(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`);
+}
+
 export default auth((req: NextAuthRequest) => {
-  const isLoggedIn = !!req.auth;
+  const isLoggedIn = Boolean(req.auth?.user?.id);
   const { pathname } = req.nextUrl;
 
-  // 1. ALWAYS allow NextAuth internal APIs
   if (pathname.startsWith("/api/auth")) {
     return NextResponse.next();
   }
 
-  // 2. Public routes (Add any other public pages here, like /register)
-  const isPublicRoute = pathname === "/login" || pathname === "/register" || pathname === "/";
-
-  // 3. Redirect logic
-  if (pathname.startsWith("/dashboard") && !isLoggedIn) {
-    // Protect dashboard: if not logged in, go to login
+  const isProtected = PROTECTED_PREFIXES.some((prefix) =>
+    matchesPrefix(pathname, prefix)
+  );
+  if (isProtected && !isLoggedIn) {
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
-  if (isPublicRoute && isLoggedIn) {
-    // If already logged in, don't let them stay on login page, send to dashboard
+  const isAuthRoute = AUTH_ROUTES.some((route) =>
+    matchesPrefix(pathname, route)
+  );
+  if (isAuthRoute && isLoggedIn) {
     return NextResponse.redirect(new URL("/dashboard", req.url));
   }
 
@@ -32,6 +46,5 @@ export default auth((req: NextAuthRequest) => {
 });
 
 export const config = {
-  // This matcher ensures the middleware runs on almost all paths
   matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
 };
