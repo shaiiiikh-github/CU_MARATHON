@@ -586,7 +586,8 @@ Core happy-path primitives (Prisma schema, NextAuth wiring in `dev`, GraphCodeBE
 ### P0 — Production Blockers & Security Vulnerabilities (Fix First)
 - [x] **1. Rotate secrets & add `.env.example`** (`CRIT-01`) — rotate Neon DB, Google/GitHub OAuth, and `AUTH_SECRET`; create `.env.example`; add `ML_BACKEND_URL`, `AUTH_TRUST_HOST`, `EMAIL_USER`, `EMAIL_PASS`.
   - *Changed:* Added `.env.example` with placeholder values and updated `.gitignore` (`!.env.example`); secret rotation skipped per user instruction.
-- [ ] **2. Fix NextAuth `trustHost` & `redirect` callback** (`CRIT-02`, `BE-06`) — add `trustHost: true` and `try/catch` in `src/auth.config.ts`.
+- [x] **2. Fix NextAuth `trustHost` & `redirect` callback** (`CRIT-02`, `BE-06`) — add `trustHost: true` and `try/catch` in `src/auth.config.ts`.
+  - *Changed:* Added `trustHost: true` and wrapped `new URL(url)` in `try/catch` in `src/auth.config.ts`.
 - [ ] **3. Fix `src/proxy.ts` route protection** (`CRIT-02`, `CRIT-03`) — check `Boolean(req.auth?.user?.id)` and protect `/dashboard`, `/analyze`, `/history`, `/reports`, `/settings`, `/support`; fix `/signup` route name.
 - [ ] **4. Fix `PATCH /api/user/profile` password-hash leak & validation** (`CRIT-04`) — add `select` excluding `password`, validate inputs, prevent unverified email overwrite.
 - [ ] **5. Fix `ApiKey` hashing, masking, and revocation** (`CRIT-08`, `BE-10`, `INT-06`) — hash keys with SHA-256, return plaintext only on creation, add `DELETE /api/keys/[id]`, and wire bearer auth into `/api/scan` & `/api/fix` (or remove API key claims).

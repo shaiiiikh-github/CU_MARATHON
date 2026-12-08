@@ -1,6 +1,7 @@
 import type { AuthConfig } from "@auth/core";
 
 export const authConfig = {
+  trustHost: true,
   session: {
     strategy: "jwt",
   },
@@ -31,8 +32,12 @@ export const authConfig = {
     },
     async redirect({ url, baseUrl }) {
       if (url.startsWith("/")) return `${baseUrl}${url}`;
-      if (new URL(url).origin === baseUrl) return url;
-      return baseUrl + "/dashboard";
+      try {
+        if (new URL(url).origin === baseUrl) return url;
+      } catch {
+        return `${baseUrl}/dashboard`;
+      }
+      return `${baseUrl}/dashboard`;
     },
   },
   providers: [], // IMPORTANT: Leave providers empty here!
