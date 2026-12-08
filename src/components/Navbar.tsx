@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { useSession, signOut } from "next-auth/react";
+import { useRouter } from "next/navigation";
 import {
   Search, User, Menu, Settings,
   LogOut, ChevronDown
@@ -17,8 +18,16 @@ interface NavbarProps {
 
 export default function Navbar({ onMenuClick }: NavbarProps) {
   const { data: session } = useSession();
+  const router = useRouter();
   const [showProfile, setShowProfile] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const profileRef = useRef<HTMLDivElement>(null);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    router.push(trimmed ? `/history?q=${encodeURIComponent(trimmed)}` : '/history');
+  };
 
   useEffect(() => {
     if (!showProfile) return;
@@ -60,17 +69,19 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
           <Menu className="w-5 h-5 text-secondary" />
         </button>
 
-        <div className="flex-1 max-w-xl hidden md:block">
+        <form onSubmit={handleSearch} className="flex-1 max-w-xl hidden md:block">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary" />
             <input
               type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search scans"
-              placeholder="Search..."
+              placeholder="Search scan history..."
               className="w-full pl-10 pr-4 py-2 bg-card/50 border border-card-border rounded-xl text-sm"
             />
           </div>
-        </div>
+        </form>
 
         <div className="flex items-center gap-2 sm:gap-4 ml-auto">
           <ThemeToggle />

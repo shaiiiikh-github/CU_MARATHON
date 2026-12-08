@@ -43,7 +43,7 @@ export default function AuthLayout({
             {/* Footer */}
             <footer className="relative z-10 p-4 sm:p-6 md:p-8 text-center">
                 <p className="text-xs text-secondary">
-                    © 2024 CodeTrust AI. Secured by Enterprise-Grade Encryption.
+                    © 2026 CodeTrust AI.
                 </p>
             </footer>
         </div>

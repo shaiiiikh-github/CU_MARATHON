@@ -1,6 +1,6 @@
 'use client';
 
-import { Shield, Zap, Lock, Code, Cpu, Globe, ArrowRight, PlayCircle, Chrome, Menu, X } from 'lucide-react';
+import { Shield, Zap, Lock, Code, Cpu, Globe, ArrowRight, PlayCircle, Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -133,10 +133,10 @@ export default function LandingPage() {
                                 Get Started Free <ArrowRight className="w-5 h-5" />
                             </Link>
                             <Link
-                                href="/signup"
+                                href="/analyze"
                                 className="w-full sm:w-auto px-8 py-4 glass border border-card-border hover:bg-card text-foreground rounded-xl font-bold flex items-center justify-center gap-2 transition-all"
                             >
-                                <PlayCircle className="w-5 h-5" /> View Demo
+                                <PlayCircle className="w-5 h-5" /> Open Analyzer
                             </Link>
                         </motion.div>
                     </div>
@@ -210,76 +210,28 @@ export default function LandingPage() {
                 </div>
             </section>
 
-            {/* Download Extensions Section */}
-            <section id="download" className="py-16 md:py-20 px-4 sm:px-6 md:px-8 relative overflow-hidden">
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/10 blur-[100px] rounded-full"></div>
-                <div className="max-w-4xl mx-auto text-center space-y-12 relative z-10">
-                    <div className="space-y-4">
-                        <h2 className="text-4xl font-bold">Secure Your Pipeline Anywhere</h2>
-                        <p className="text-secondary text-lg">Download our extensions to integrate CodeTrust AI directly into your browsing and development workflow.</p>
-                    </div>
-
-                    <div className="flex flex-col md:flex-row items-center justify-center gap-6">
-                        <a
-                            href="https://chromewebstore.google.com"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-full md:w-auto flex items-center gap-4 px-8 py-6 glass border border-card-border hover:border-primary/50 hover:bg-card transition-all rounded-2xl group"
-                        >
-                            <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                                <Chrome className="w-8 h-8 text-orange-500" />
-                            </div>
-                            <div className="text-left">
-                                <p className="text-[10px] font-black uppercase tracking-widest text-secondary">Available on Web Store</p>
-                                <p className="text-xl font-bold">Chrome Extension</p>
-                            </div>
-                        </a>
-
-                        <a
-                            href="https://marketplace.visualstudio.com"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="w-full md:w-auto flex items-center gap-4 px-8 py-6 glass border border-card-border hover:border-primary/50 hover:bg-card transition-all rounded-2xl group"
-                        >
-                            <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
-                                <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path d="M23.15 2.587l-4.94-2.377c-.528-.254-1.153-.134-1.705.29l-9.46 9.33-4.12-2.54a1.493 1.493 0 00-1.921.22l-.794 1.254c-.45.541-.35 1.48.22 2.126l4.639 3.73-4.639 3.73a1.493 1.493 0 00-.22 2.126l.794 1.254c.449.541 1.278.616 1.921.22l4.12-2.54 9.46 9.33c.552.424 1.177.544 1.705.29l4.94-2.377c.528-.254.866-.757.866-1.353V3.94c0-.596-.338-1.099-.866-1.353z" fill="#0877b9" />
-                                    <path d="M15 12l7.062 5.342c.31.235.438.497.438.718V8.658c0-.221-.128-.483-.438-.718L15 12z" fill="#34a9f4" />
-                                    <path d="M6 17.55l9-5.55-9-5.55v11.1z" fill="#1f9ae0" />
-                                </svg>
-                            </div>
-                            <div className="text-left">
-                                <p className="text-[10px] font-black uppercase tracking-widest text-secondary">Available on Marketplace</p>
-                                <p className="text-xl font-bold">VS Code Extension</p>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            </section>
-
-            {/* Security Section */}
+            {/* Architecture Section */}
             <section id="security" className="py-16 md:py-24 px-4 sm:px-6 md:px-8 relative bg-card/5">
                 <div className="max-w-6xl mx-auto">
                     <div className="flex flex-col md:flex-row items-center gap-16">
                         <div className="flex-1 space-y-8">
                             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-safe/10 border border-safe/20 text-xs font-bold text-safe uppercase tracking-widest">
-                                <Lock className="w-3 h-3" /> Military Grade Protection
+                                <Lock className="w-3 h-3" /> Local-First Pipeline
                             </div>
                             <h2 className="text-4xl md:text-6xl font-extrabold leading-tight">
                                 Your Code, <br />
-                                <span className="gradient-text">Encrypted & Secure</span>
+                                <span className="gradient-text">Audited Locally</span>
                             </h2>
                             <p className="text-lg text-secondary leading-relaxed">
-                                We prioritize your intellectual property. All scans are performed in isolated
-                                sandboxes with enterprise-grade encryption. Your code is never used for training
-                                without explicit consent.
+                                Run line-level GraphCodeBERT detection and local Ollama patch generation
+                                with per-user scan histories stored in your configured PostgreSQL database.
                             </p>
                             <ul className="space-y-4">
                                 {[
-                                    'AES-256 End-to-End Encryption',
-                                    'SOC2 Type II Compliant Infrastructure',
-                                    'Automated Vulnerability Patching',
-                                    'Zero-Knowledge Architecture'
+                                    'Line-Level Vulnerability & Hallucination Classification',
+                                    'Authenticated Scan & Remediation API Keys',
+                                    'Local Ollama Patch Generation (qwen2.5-coder)',
+                                    'Exportable PDF Forensic Audit Reports'
                                 ].map((item, i) => (
                                     <li key={i} className="flex items-center gap-3 text-sm font-medium">
                                         <div className="w-5 h-5 rounded-full bg-safe/20 flex items-center justify-center flex-shrink-0">
@@ -299,11 +251,11 @@ export default function LandingPage() {
                                                 <Shield className="w-5 h-5 text-primary" />
                                             </div>
                                             <div>
-                                                <p className="text-sm font-bold">Threat Detection</p>
-                                                <p className="text-[10px] text-secondary">Active monitoring enabled</p>
+                                                <p className="text-sm font-bold">GraphCodeBERT Scanner</p>
+                                                <p className="text-[10px] text-secondary">5-line sliding window classifier</p>
                                             </div>
                                         </div>
-                                        <div className="px-3 py-1 bg-safe/20 text-safe text-[10px] font-bold rounded-full">ACTIVE</div>
+                                        <div className="px-3 py-1 bg-safe/20 text-safe text-[10px] font-bold rounded-full">READY</div>
                                     </div>
                                     <div className="flex items-center justify-between p-4 bg-background/50 rounded-2xl border border-card-border">
                                         <div className="flex items-center gap-4">
@@ -311,11 +263,11 @@ export default function LandingPage() {
                                                 <Lock className="w-5 h-5 text-blue-500" />
                                             </div>
                                             <div>
-                                                <p className="text-sm font-bold">Data Encryption</p>
-                                                <p className="text-[10px] text-secondary">256-bit RSA encryption</p>
+                                                <p className="text-sm font-bold">Session & Bearer Auth</p>
+                                                <p className="text-[10px] text-secondary">SHA-256 hashed API keys</p>
                                             </div>
                                         </div>
-                                        <div className="px-3 py-1 bg-safe/20 text-safe text-[10px] font-bold rounded-full">SECURE</div>
+                                        <div className="px-3 py-1 bg-safe/20 text-safe text-[10px] font-bold rounded-full">ACTIVE</div>
                                     </div>
                                 </div>
                             </div>
@@ -406,12 +358,12 @@ export default function LandingPage() {
                         <span className="font-bold">CodeTrust AI</span>
                     </div>
                     <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8 text-sm text-secondary">
-                        <a href="#" className="hover:text-foreground">Documentation</a>
-                        <a href="#" className="hover:text-foreground">GitHub</a>
-                        <a href="#" className="hover:text-foreground">Discord</a>
-                        <a href="#" className="hover:text-foreground">Privacy Policy</a>
+                        <a href="#features" className="hover:text-foreground">Features</a>
+                        <a href="#security" className="hover:text-foreground">Architecture</a>
+                        <Link href="/login" className="hover:text-foreground">Sign In</Link>
+                        <Link href="/signup" className="hover:text-foreground">Get Started</Link>
                     </div>
-                    <p className="text-xs text-secondary">© 2024 CodeTrust AI. All rights reserved.</p>
+                    <p className="text-xs text-secondary">© 2026 CodeTrust AI. All rights reserved.</p>
                 </div>
             </footer>
         </div>

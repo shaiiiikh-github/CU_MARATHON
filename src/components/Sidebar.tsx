@@ -110,32 +110,6 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                     );
                 })}
             </div>
-
-            {/* Scan Quota Card */}
-            <div className="p-4 md:p-5 m-3 md:m-4 glass rounded-2xl border border-primary/20 bg-primary/5 relative overflow-hidden group">
-                <div className="absolute top-0 right-0 w-16 h-16 bg-primary/10 blur-xl translate-x-1/2 -translate-y-1/2 group-hover:scale-150 transition-transform"></div>
-                <div className="flex items-center justify-between mb-3 relative z-10">
-                    <p className="text-[10px] text-secondary uppercase font-black tracking-widest">Neural Quota</p>
-                    <div className="w-4 h-4 rounded-full bg-safe/20 flex items-center justify-center">
-                        <div className="w-1.5 h-1.5 rounded-full bg-safe animate-pulse"></div>
-                    </div>
-                </div>
-                <div className="flex items-baseline gap-1 mb-3 relative z-10">
-                    <span className="text-2xl font-black italic">1,240</span>
-                    <span className="text-secondary text-[10px] font-bold">/ 2,000 units</span>
-                </div>
-                <div className="w-full h-1.5 bg-background rounded-full overflow-hidden relative z-10">
-                    <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: '62%' }}
-                        transition={{ duration: 1, ease: "easeOut" }}
-                        className="h-full bg-gradient-to-r from-primary to-blue-400"
-                    />
-                </div>
-                <button className="w-full mt-4 py-2 bg-card border border-card-border rounded-lg text-[10px] font-black uppercase tracking-widest hover:bg-primary hover:border-primary hover:text-white transition-all">
-                    Upgrade Tier
-                </button>
-            </div>
         </aside>
     );
 }

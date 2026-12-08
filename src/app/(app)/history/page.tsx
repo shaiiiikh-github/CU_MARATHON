@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { Search, Filter, ChevronRight, Clock, Download, FileText, Database, ShieldCheck, AlertCircle, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import type { ScanHistoryItem } from '@/types/scan';
 import { downloadForensicReport } from '@/lib/export';
 
@@ -23,12 +24,15 @@ const getStatusStyles = (risk: string) => {
     }
 };
 
-export default function HistoryPage() {
+function HistoryContent() {
+    const searchParams = useSearchParams();
+    const queryParam = searchParams.get('q') ?? '';
     const [history, setHistory] = useState<ScanHistoryItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState<string | null>(null);
     const [exportError, setExportError] = useState<string | null>(null);
-    const [searchTerm, setSearchTerm] = useState('');
+    const [searchOverride, setSearchOverride] = useState<string | null>(null);
+    const searchTerm = searchOverride ?? queryParam;
     const [riskFilter, setRiskFilter] = useState<RiskFilter>('ALL');
     const [page, setPage] = useState(1);
     const [isExporting, setIsExporting] = useState(false);
@@ -189,7 +193,10 @@ export default function HistoryPage() {
                         <input
                             type="text"
                             value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
+                            onChange={(e) => {
+                                setSearchOverride(e.target.value);
+                                setPage(1);
+                            }}
                             placeholder="Search by ID, risk, date, branch, language..."
                             className="w-full pl-12 pr-4 py-3 bg-background/50 border border-card-border rounded-xl text-sm font-bold focus:outline-none focus:border-primary/50 focus:bg-background transition-all"
                         />
@@ -316,5 +323,20 @@ export default function HistoryPage() {
                 )}
             </div>
         </div>
+    );
+}
+
+export default function HistoryPage() {
+    return (
+        <Suspense
+            fallback={
+                <div className="min-h-screen flex flex-col items-center justify-center text-primary gap-4">
+                    <Loader2 className="w-8 h-8 animate-spin" />
+                    <p className="font-bold tracking-widest uppercase text-xs">Loading Archives...</p>
+                </div>
+            }
+        >
+            <HistoryContent />
+        </Suspense>
     );
 }
