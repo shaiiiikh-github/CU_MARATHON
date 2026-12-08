@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock, Eye, EyeOff, CheckCircle2, AlertCircle, Loader2, ChevronLeft, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
@@ -18,13 +18,7 @@ function ResetPasswordForm() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState(false);
-
-    // Redirect if no token
-    useEffect(() => {
-        if (!token) {
-            setError('Invalid or missing reset token.');
-        }
-    }, [token]);
+    const displayError = error || (!token ? 'Invalid or missing reset token.' : '');
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -94,14 +88,14 @@ function ResetPasswordForm() {
                 <p className="text-secondary text-sm">Create a secure password for your account.</p>
             </div>
 
-            {error && (
+            {displayError && (
                 <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
                     className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3 text-red-500 text-sm"
                 >
                     <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                    {error}
+                    {displayError}
                 </motion.div>
             )}
 

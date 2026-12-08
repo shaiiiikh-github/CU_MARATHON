@@ -31,7 +31,8 @@ function SettingToggle({ label, value, initialEnabled = false, desc }: { label: 
 function SettingsContent() {
     const searchParams = useSearchParams();
     const tabParam = searchParams.get('tab');
-    const [activeTab, setActiveTab] = useState(tabParam || 'profile');
+    const [selectedTab, setSelectedTab] = useState<string | null>(null);
+    const activeTab = selectedTab ?? tabParam ?? 'profile';
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
 
@@ -47,31 +48,18 @@ function SettingsContent() {
     const [newlyCreatedKey, setNewlyCreatedKey] = useState<string | null>(null);
     const [keyError, setKeyError] = useState<string | null>(null);
 
-    // 1. Pull in the session and the update function
     const { data: session, update } = useSession();
 
-    // 2. Track the input states for saving to the DB
-    const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
+    const [draftName, setDraftName] = useState<string | null>(null);
+    const [draftEmail, setDraftEmail] = useState<string | null>(null);
     const [bio, setBio] = useState("");
 
-    // 3. Sync local state when the session loads
-    useEffect(() => {
-        if (session?.user) {
-            setName(session.user.name || "");
-            setEmail(session.user.email || "");
-        }
-    }, [session]);
+    const name = draftName ?? session?.user?.name ?? "";
+    const email = draftEmail ?? session?.user?.email ?? "";
 
     const userInitials = name
         ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
         : 'US';
-
-    useEffect(() => {
-        if (tabParam) {
-            setActiveTab(tabParam);
-        }
-    }, [tabParam]);
 
     useEffect(() => {
         if (activeTab === 'api') {
@@ -218,7 +206,7 @@ function SettingsContent() {
                             {tabs.map((tab) => (
                                 <button
                                     key={`mobile-${tab.id}`}
-                                    onClick={() => setActiveTab(tab.id)}
+                                    onClick={() => setSelectedTab(tab.id)}
                                     className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${activeTab === tab.id
                                         ? 'glass bg-primary/10 border border-primary/30 text-primary'
                                         : 'text-secondary border border-card-border hover:text-foreground'
@@ -233,7 +221,7 @@ function SettingsContent() {
                     {tabs.map((tab) => (
                         <button
                             key={tab.id}
-                            onClick={() => setActiveTab(tab.id)}
+                            onClick={() => setSelectedTab(tab.id)}
                             className={`hidden lg:flex w-full items-center gap-3 px-5 py-4 rounded-2xl transition-all duration-300 relative group overflow-hidden ${activeTab === tab.id
                                 ? 'glass bg-primary/10 border-primary/30 text-primary'
                                 : 'text-secondary hover:bg-card/40 hover:text-foreground'
@@ -294,7 +282,7 @@ function SettingsContent() {
                                             <input
                                                 type="text"
                                                 value={name}
-                                                onChange={(e) => setName(e.target.value)}
+                                                onChange={(e) => setDraftName(e.target.value)}
                                                 className="w-full px-5 py-3 bg-background/50 border border-card-border rounded-xl focus:outline-none focus:border-primary/50 transition-all font-bold"
                                             />
                                         </div>
@@ -303,7 +291,7 @@ function SettingsContent() {
                                             <input
                                                 type="email"
                                                 value={email}
-                                                onChange={(e) => setEmail(e.target.value)}
+                                                onChange={(e) => setDraftEmail(e.target.value)}
                                                 className="w-full px-5 py-3 bg-background/50 border border-card-border rounded-xl focus:outline-none focus:border-primary/50 transition-all font-bold"
                                             />
                                         </div>

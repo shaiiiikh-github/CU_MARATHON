@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, ShieldCheck, Zap, ArrowRight, Bug, Info, ChevronDown, ChevronUp, Loader2, Share2, Trash2, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -43,55 +43,57 @@ function ReportsPageContent() {
     const [applyingFix, setApplyingFix] = useState<string | null>(null);
     const [fixedIds, setFixedIds] = useState<string[]>([]);
     const [showToast, setShowToast] = useState<string | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const [isLoading, setIsLoading] = useState(Boolean(scanId));
     const [reportDisplayId, setReportDisplayId] = useState('N/A');
-    const [resolvedScanId, setResolvedScanId] = useState<string | null>(scanId);
+    const [fallbackScanId, setFallbackScanId] = useState<string | null>(null);
     const [sourceCode, setSourceCode] = useState('');
+    const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-    const loadReport = useCallback(async (targetScanId: string | null) => {
-        if (!targetScanId) {
-            setIsLoading(false);
-            return;
+    const resolvedScanId = scanId ?? fallbackScanId;
+
+    const triggerToast = useCallback((msg: string) => {
+        if (toastTimerRef.current) {
+            clearTimeout(toastTimerRef.current);
+        }
+        setShowToast(msg);
+        toastTimerRef.current = setTimeout(() => setShowToast(null), 3000);
+    }, []);
+
+    useEffect(() => {
+        return () => {
+            if (toastTimerRef.current) {
+                clearTimeout(toastTimerRef.current);
+            }
+        };
+    }, []);
+
+    const fetchAndApplyReport = useCallback(async (targetScanId: string) => {
+        const res = await fetch(`/api/reports/${targetScanId}`);
+        if (!res.ok) {
+            throw new Error('Failed to load report');
         }
 
-        try {
-            setIsLoading(true);
-            const res = await fetch(`/api/reports/${targetScanId}`);
-            if (!res.ok) {
-                throw new Error('Failed to load report');
-            }
+        const data: ReportResponse = await res.json();
+        setFindings(data.findings);
+        setExpandedId(data.findings[0]?.id ?? null);
+        setReportDisplayId(data.scan.displayId);
+        setSourceCode(data.scan.originalCode ?? '');
 
-            const data: ReportResponse = await res.json();
-            setFindings(data.findings);
-            setExpandedId(data.findings[0]?.id ?? null);
-            setReportDisplayId(data.scan.displayId);
-            setSourceCode(data.scan.originalCode ?? '');
-
-            if (data.scan.fixedCode) {
-                setFixedIds(data.findings.map((f) => f.id));
-            } else {
-                setFixedIds([]);
-            }
-        } catch (error) {
-            console.error('REPORT_LOAD_ERROR', error);
-            triggerToast('Unable to load report data');
-        } finally {
-            setIsLoading(false);
+        if (data.scan.fixedCode) {
+            setFixedIds(data.findings.map((f) => f.id));
+        } else {
+            setFixedIds([]);
         }
     }, []);
 
     useEffect(() => {
-        setResolvedScanId(scanId);
-    }, [scanId]);
+        if (scanId) {
+            return;
+        }
 
-    useEffect(() => {
+        let cancelled = false;
         const loadLatestScanId = async () => {
-            if (scanId) {
-                return;
-            }
-
             try {
-                setIsLoading(true);
                 const res = await fetch('/api/history');
                 if (!res.ok) {
                     throw new Error('Failed to load history');
@@ -99,25 +101,55 @@ function ReportsPageContent() {
 
                 const data: Array<{ realId: string }> = await res.json();
                 const latestScanId = data[0]?.realId;
+                if (cancelled) return;
+
                 if (!latestScanId) {
                     setIsLoading(false);
                     return;
                 }
 
-                setResolvedScanId(latestScanId);
+                setFallbackScanId(latestScanId);
                 router.replace(`/reports?scanId=${latestScanId}`);
             } catch (error) {
                 console.error('REPORT_LATEST_SCAN_RESOLVE_ERROR', error);
-                setIsLoading(false);
+                if (!cancelled) {
+                    setIsLoading(false);
+                }
             }
         };
 
-        loadLatestScanId();
+        void loadLatestScanId();
+        return () => {
+            cancelled = true;
+        };
     }, [scanId, router]);
 
     useEffect(() => {
-        loadReport(resolvedScanId);
-    }, [resolvedScanId, loadReport]);
+        if (!resolvedScanId) {
+            return;
+        }
+
+        let cancelled = false;
+        const load = async () => {
+            try {
+                await fetchAndApplyReport(resolvedScanId);
+            } catch (error) {
+                console.error('REPORT_LOAD_ERROR', error);
+                if (!cancelled) {
+                    triggerToast('Unable to load report data');
+                }
+            } finally {
+                if (!cancelled) {
+                    setIsLoading(false);
+                }
+            }
+        };
+
+        void load();
+        return () => {
+            cancelled = true;
+        };
+    }, [resolvedScanId, fetchAndApplyReport, triggerToast]);
 
     const getSeverityStyles = (severity: string) => {
         switch (severity) {
@@ -126,11 +158,6 @@ function ReportsPageContent() {
             case 'MEDIUM': return 'bg-hallucinated/20 text-hallucinated border-hallucinated/30';
             default: return 'bg-safe/20 text-safe border-safe/30';
         }
-    };
-
-    const triggerToast = (msg: string) => {
-        setShowToast(msg);
-        setTimeout(() => setShowToast(null), 3000);
     };
 
     const handleApplyFix = async (id: string) => {
@@ -161,7 +188,7 @@ function ReportsPageContent() {
                 throw new Error('Patch generation failed');
             }
 
-            await loadReport(resolvedScanId);
+            await fetchAndApplyReport(resolvedScanId);
             setFixedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
             triggerToast(`Secured successfully: ${id}`);
         } catch (error) {
