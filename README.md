@@ -618,7 +618,8 @@ Core happy-path primitives (Prisma schema, NextAuth wiring in `dev`, GraphCodeBE
   - *Changed:* Extracted shared `ScanHistoryItem` & `computeScanRisk`, sanitized WinAnsi PDF export text, wired `HistoryPage` risk filter & inline error states (removing `alert()`), fixed `Dashboard` CTA contrast, and removed nested `min-h-screen` + added error handling on `(auth)` pages.
 
 ### P2 — Optimizations, Cleanup, Accessibility & Tests
-- [ ] **16. Fix `AppLayout` mousemove re-renders & heavy animations** (`OPT-01`, `OPT-02`, `OPT-03`).
+- [x] **16. Fix `AppLayout` mousemove re-renders & heavy animations** (`OPT-01`, `OPT-02`, `OPT-03`).
+  - *Changed:* Replaced `AppLayout` `useState` mouse tracking with `useMotionValue`/`useSpring` and removed 20 infinite particle loops, memoized `AnalyzePage` code lines, and added `HistoryPage` pagination without per-row animation delays.
 - [ ] **17. Fix accessibility (labels, keyboard nav, `aria-label`, `role="switch"`)** (`FE-10`).
 - [ ] **18. Wire or remove mock UI (`Navbar` search, `Sidebar` quota, `SupportPage` form, landing page `#` links)** (`FE-09`, `SLOP-02`).
 - [ ] **19. Clean up AI slop, dead CSS, unused deps, and tracked junk files** (`OPT-04`, `SLOP-01`, `SLOP-03`, `SLOP-04`).

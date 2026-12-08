@@ -9,6 +9,7 @@ import { downloadForensicReport } from '@/lib/export';
 
 const RISK_FILTERS = ['ALL', 'SAFE', 'HALLUCINATED', 'CRITICAL'] as const;
 type RiskFilter = (typeof RISK_FILTERS)[number];
+const PAGE_SIZE = 20;
 
 const getStatusStyles = (risk: string) => {
     switch (risk) {
@@ -29,6 +30,7 @@ export default function HistoryPage() {
     const [exportError, setExportError] = useState<string | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [riskFilter, setRiskFilter] = useState<RiskFilter>('ALL');
+    const [page, setPage] = useState(1);
     const [isExporting, setIsExporting] = useState(false);
 
     useEffect(() => {
@@ -77,7 +79,15 @@ export default function HistoryPage() {
     const cycleFilter = () => {
         const idx = RISK_FILTERS.indexOf(riskFilter);
         setRiskFilter(RISK_FILTERS[(idx + 1) % RISK_FILTERS.length]);
+        setPage(1);
     };
+
+    const totalPages = Math.max(1, Math.ceil(filteredHistory.length / PAGE_SIZE));
+    const currentPage = Math.min(page, totalPages);
+    const paginatedHistory = filteredHistory.slice(
+        (currentPage - 1) * PAGE_SIZE,
+        currentPage * PAGE_SIZE
+    );
 
     const handleExport = async () => {
         setIsExporting(true);
@@ -217,19 +227,16 @@ export default function HistoryPage() {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-card-border/50">
-                            {filteredHistory.length === 0 ? (
+                            {paginatedHistory.length === 0 ? (
                                 <tr>
                                     <td colSpan={7} className="px-4 md:px-8 py-12 text-center text-secondary font-bold text-sm">
                                         No scan archives found.
                                     </td>
                                 </tr>
-                            ) : filteredHistory.map((scan, i) => (
-                                <motion.tr
+                            ) : paginatedHistory.map((scan) => (
+                                <tr
                                     key={scan.realId}
-                                    initial={{ opacity: 0, x: -10 }}
-                                    animate={{ opacity: 1, x: 0 }}
-                                    transition={{ delay: i * 0.05 }}
-                                    className="group hover:bg-primary/5 transition-all duration-300"
+                                    className="group hover:bg-primary/5 transition-colors duration-200"
                                 >
                                     <td className="px-4 md:px-8 py-4 md:py-5">
                                         <span className="font-mono text-xs text-primary font-black italic tracking-tight">{scan.id}</span>
@@ -260,9 +267,8 @@ export default function HistoryPage() {
                                         <div className="flex items-center gap-4">
                                             <span className="text-xs font-black">{scan.score}</span>
                                             <div className="w-16 h-1.5 bg-card rounded-full overflow-hidden">
-                                                <motion.div
-                                                    initial={{ width: 0 }}
-                                                    animate={{ width: `${Math.min(parseFloat(scan.score) * 10, 100)}%` }}
+                                                <div
+                                                    style={{ width: `${Math.min(parseFloat(scan.score) * 10, 100)}%` }}
                                                     className={`h-full ${parseFloat(scan.score) > 7 ? 'bg-safe' : parseFloat(scan.score) > 4 ? 'bg-hallucinated' : 'bg-vulnerable'}`}
                                                 />
                                             </div>
@@ -278,11 +284,36 @@ export default function HistoryPage() {
                                             <ChevronRight className="w-5 h-5 text-secondary group-hover/btn:text-background" />
                                         </Link>
                                     </td>
-                                </motion.tr>
+                                </tr>
                             ))}
                         </tbody>
                     </table>
                 </div>
+                {filteredHistory.length > PAGE_SIZE && (
+                    <div className="p-4 border-t border-card-border flex items-center justify-between text-xs font-bold text-secondary">
+                        <span>
+                            Page {currentPage} of {totalPages} ({filteredHistory.length} scans)
+                        </span>
+                        <div className="flex gap-2">
+                            <button
+                                type="button"
+                                disabled={currentPage <= 1}
+                                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                                className="px-3 py-1.5 rounded-lg border border-card-border hover:text-foreground disabled:opacity-40"
+                            >
+                                Previous
+                            </button>
+                            <button
+                                type="button"
+                                disabled={currentPage >= totalPages}
+                                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                                className="px-3 py-1.5 rounded-lg border border-card-border hover:text-foreground disabled:opacity-40"
+                            >
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );

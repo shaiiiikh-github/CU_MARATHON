@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { Play, FileCode, AlertCircle, Sparkles, CheckCircle2, RotateCcw, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
@@ -196,7 +196,57 @@ export default function AnalyzePage() {
         setCurrentScanId(null);
     };
 
-    const issues = scanResults.filter(res => res.label !== 1);
+    const issues = useMemo(
+        () => scanResults.filter((res) => res.label !== 1),
+        [scanResults]
+    );
+
+    const renderedCodeLines = useMemo(
+        () =>
+            code.split('\n').map((line, i) => {
+                const lineNum = i + 1;
+                const flaggedIssue = scanResults.find(
+                    (r) => r.line_number === lineNum && r.label !== 1
+                );
+
+                let highlightClass = '';
+                if (analyzed && flaggedIssue) {
+                    highlightClass =
+                        flaggedIssue.label === 0
+                            ? 'bg-red-500/20 border-l-2 border-red-500'
+                            : 'bg-yellow-500/20 border-l-2 border-yellow-500';
+                }
+
+                return (
+                    <div key={i} className={`flex w-full ${highlightClass}`}>
+                        <span className="text-gray-600 w-12 flex-shrink-0 text-right pr-4 select-none italic">
+                            {lineNum}
+                        </span>
+                        <span className="text-gray-400 whitespace-pre">
+                            {line.match(/(\s+|\S+)/g)?.map((word, j) => {
+                                const isKeyword = SYNTAX_KEYWORDS.has(word.trim());
+                                const isFunction = word.includes('(');
+                                return (
+                                    <span
+                                        key={j}
+                                        className={
+                                            isKeyword
+                                                ? 'text-purple-400'
+                                                : isFunction
+                                                    ? 'text-yellow-300'
+                                                    : 'text-blue-300'
+                                        }
+                                    >
+                                        {word}
+                                    </span>
+                                );
+                            }) || line}
+                        </span>
+                    </div>
+                );
+            }),
+        [code, scanResults, analyzed]
+    );
 
     return (
         <div className="min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] flex flex-col lg:flex-row overflow-visible lg:overflow-hidden relative">
@@ -270,30 +320,7 @@ export default function AnalyzePage() {
                         className="absolute inset-0 py-4 sm:py-6 pr-4 sm:pr-6 pl-4 font-mono text-sm leading-relaxed pointer-events-none overflow-auto"
                     >
                         <code className="block w-full">
-                            {code.split('\n').map((line, i) => {
-                                const lineNum = i + 1;
-                                const flaggedIssue = scanResults.find(r => r.line_number === lineNum && r.label !== 1);
-
-                                let highlightClass = '';
-                                if (analyzed && flaggedIssue) {
-                                    highlightClass = flaggedIssue.label === 0
-                                        ? 'bg-red-500/20 border-l-2 border-red-500'
-                                        : 'bg-yellow-500/20 border-l-2 border-yellow-500';
-                                }
-
-                                return (
-                                    <div key={i} className={`flex w-full ${highlightClass}`}>
-                                        <span className="text-gray-600 w-12 flex-shrink-0 text-right pr-4 select-none italic">{lineNum}</span>
-                                        <span className="text-gray-400 whitespace-pre">
-                                            {line.match(/(\s+|\S+)/g)?.map((word, j) => {
-                                                const isKeyword = SYNTAX_KEYWORDS.has(word.trim());
-                                                const isFunction = word.includes('(');
-                                                return <span key={j} className={isKeyword ? 'text-purple-400' : isFunction ? 'text-yellow-300' : 'text-blue-300'}>{word}</span>;
-                                            }) || line}
-                                        </span>
-                                    </div>
-                                );
-                            })}
+                            {renderedCodeLines}
                         </code>
                     </pre>
                 </div>
