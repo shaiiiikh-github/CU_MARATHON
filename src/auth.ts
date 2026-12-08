@@ -5,7 +5,7 @@ import Credentials from "next-auth/providers/credentials";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
-import { authConfig } from "./auth.config"; // <-- Importing the edge config
+import { authConfig } from "./auth.config";
 
 export const {
   handlers,
@@ -13,7 +13,7 @@ export const {
   signIn,
   signOut
 } = NextAuth({
-  ...authConfig, // <-- Merging the edge config
+  ...authConfig,
   adapter: PrismaAdapter(prisma),
   providers: [
     Google({

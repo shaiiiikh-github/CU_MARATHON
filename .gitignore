@@ -53,3 +53,5 @@ next-env.d.ts
 *.pt
 *.onnx
 backend/securecode_model_v5_final/
+__pycache__/
+*.pyc

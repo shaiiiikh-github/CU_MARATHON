@@ -624,7 +624,8 @@ Core happy-path primitives (Prisma schema, NextAuth wiring in `dev`, GraphCodeBE
   - *Changed:* Converted `Navbar` profile trigger to a keyboard-accessible button with Escape/outside-click handling, added `aria-label` to all icon buttons, and linked `<label htmlFor>` to inputs across auth forms (`role="switch"` toggles removed with unbacked mock settings).
 - [x] **18. Wire or remove mock UI (`Navbar` search, `Sidebar` quota, `SupportPage` form, landing page `#` links)** (`FE-09`, `SLOP-02`).
   - *Changed:* Wired `Navbar` search to `/history?q=...` and `SupportPage` search to filter FAQs, linked real app routes, removed fake `Sidebar` quota card, fake ticket form, false compliance claims, and `#` footer links, and updated copyright year.
-- [ ] **19. Clean up AI slop, dead CSS, unused deps, and tracked junk files** (`OPT-04`, `SLOP-01`, `SLOP-03`, `SLOP-04`).
+- [x] **19. Clean up AI slop, dead CSS, unused deps, and tracked junk files** (`OPT-04`, `SLOP-01`, `SLOP-03`, `SLOP-04`).
+  - *Changed:* Removed tracked `project.txt`, `__pycache__/*.pyc`, and unused `public/*.svg` assets; ignored `__pycache__/`; removed dead CSS rules (`@keyframes drift`, `.particle`, `.perspective-text`); uninstalled unused `clsx` & `tailwind-merge`.
 - [ ] **20. Add automated test suite (`pytest` + Vitest + Playwright)** (`BE-11`).
 
 ---

@@ -76,9 +76,8 @@ td {
 }
 
 .glass-hover:hover {
-  background: var(--card);
-  opacity: 0.8;
-  border-color: var(--card-border);
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.3);
   transition: all 0.3s ease;
 }
 
@@ -140,30 +139,12 @@ td {
   }
 }
 
-@keyframes drift {
-  0% {
-    transform: translate(0, 0);
-  }
-
-  100% {
-    transform: translate(100px, 100px);
-  }
-}
-
 .animate-float {
   animation: float 6s ease-in-out infinite;
 }
 
 .animate-pulse-glow {
   animation: pulse-glow 4s ease-in-out infinite;
-}
-
-.particle {
-  position: absolute;
-  border-radius: 50%;
-  background: var(--primary);
-  opacity: 0.3;
-  pointer-events: none;
 }
 
 .bg-3d-grid {
@@ -174,8 +155,4 @@ td {
   perspective: 1000px;
   transform: rotateX(60deg);
   transform-origin: top;
-}
-
-.perspective-text {
-  transform: perspective(1000px) rotateY(-15deg);
 }
