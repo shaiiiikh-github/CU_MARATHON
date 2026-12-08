@@ -39,12 +39,35 @@ function SettingsContent() {
 
   const { data: session, update } = useSession();
 
+  const [serverProfile, setServerProfile] = useState<{
+    name?: string | null;
+    email?: string | null;
+    bio?: string | null;
+  } | null>(null);
   const [draftName, setDraftName] = useState<string | null>(null);
   const [draftBio, setDraftBio] = useState<string | null>(null);
 
-  const name = draftName ?? session?.user?.name ?? '';
-  const email = session?.user?.email ?? '';
-  const bio = draftBio ?? session?.user?.bio ?? '';
+  const name = draftName ?? serverProfile?.name ?? session?.user?.name ?? '';
+  const email = serverProfile?.email ?? session?.user?.email ?? '';
+  const bio = draftBio ?? serverProfile?.bio ?? session?.user?.bio ?? '';
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/user/profile')
+      .then(async (res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && data && typeof data === 'object') {
+          setServerProfile(data);
+        }
+      })
+      .catch(() => {
+        // Keep session values if profile endpoint is temporarily unreachable.
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const userInitials = name
     ? name
@@ -142,8 +165,10 @@ function SettingsContent() {
       if (res.ok) {
         const updated = (await res.json()) as {
           name?: string | null;
+          email?: string | null;
           bio?: string | null;
         };
+        setServerProfile(updated);
         await update({
           name: updated.name ?? name,
           bio: updated.bio ?? bio,

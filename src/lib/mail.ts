@@ -3,25 +3,38 @@ import nodemailer from "nodemailer";
 const domain = process.env.NEXTAUTH_URL || "http://localhost:3000";
 
 export const sendPasswordResetEmail = async (email: string, token: string) => {
-  const emailUser = process.env.EMAIL_USER;
+  const smtpHost = process.env.SMTP_HOST?.trim();
+  const smtpPort = Number(process.env.SMTP_PORT || 587);
+  const smtpSecure = process.env.SMTP_SECURE === "true";
+  const emailUser = process.env.EMAIL_USER?.trim();
   const emailPass = process.env.EMAIL_PASS;
+  const emailFrom = process.env.EMAIL_FROM?.trim() || emailUser || "noreply@codetrust.local";
 
-  if (!emailUser || !emailPass) {
-    throw new Error("SMTP credentials (EMAIL_USER / EMAIL_PASS) are not configured.");
+  if (!smtpHost && (!emailUser || !emailPass)) {
+    throw new Error("SMTP credentials (EMAIL_USER / EMAIL_PASS) or SMTP_HOST are not configured.");
   }
 
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-      user: emailUser,
-      pass: emailPass,
-    },
-  });
+  const transporter = smtpHost
+    ? nodemailer.createTransport({
+        host: smtpHost,
+        port: Number.isFinite(smtpPort) ? smtpPort : 587,
+        secure: smtpSecure,
+        ...(emailUser && emailPass
+          ? { auth: { user: emailUser, pass: emailPass } }
+          : {}),
+      })
+    : nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: emailUser,
+          pass: emailPass,
+        },
+      });
 
   const resetLink = `${domain}/reset-password?token=${encodeURIComponent(token)}`;
 
   await transporter.sendMail({
-    from: `"CodeTrust Support" <${emailUser}>`,
+    from: `"CodeTrust Support" <${emailFrom}>`,
     to: email,
     subject: "Reset your password",
     html: `
