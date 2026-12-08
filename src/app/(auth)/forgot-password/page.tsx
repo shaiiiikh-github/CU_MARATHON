@@ -43,14 +43,14 @@ export default function ForgotPasswordPage() {
     };
 
     return (
-        <div className="glass p-5 sm:p-8 rounded-3xl border border-card-border shadow-2xl space-y-8 w-full">
+        <div className="glass p-5 sm:p-8 rounded-3xl border border-card-border shadow-2xl space-y-6 sm:space-y-8 w-full">
             {!isSubmitted ? (
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="text-center space-y-2">
                         <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-4">
                             <Mail className="w-6 h-6 text-primary" />
                         </div>
-                        <h1 className="text-3xl font-bold tracking-tight">Reset Password</h1>
+                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Reset Password</h1>
                         <p className="text-secondary text-sm">
                             Enter your email address and we&apos;ll send you a link to reset your password.
                         </p>
@@ -112,14 +112,14 @@ export default function ForgotPasswordPage() {
                     </div>
                     <div className="space-y-2">
                         <h2 className="text-2xl font-bold">Check your email</h2>
-                        <p className="text-secondary text-sm">
+                        <p className="text-secondary text-sm break-words">
                             If an account exists for <span className="text-foreground font-medium">{email}</span>, a reset link has been sent.
                         </p>
                     </div>
                     <div className="pt-4">
                         <Link
                             href="/login"
-                            className="inline-block w-full py-4 bg-primary text-white rounded-xl font-bold hover:bg-blue-600 transition-all shadow-lg hover:shadow-primary/25"
+                            className="inline-block w-full py-3.5 sm:py-4 bg-primary text-white rounded-xl font-bold hover:bg-blue-600 transition-all shadow-lg hover:shadow-primary/25 text-center"
                         >
                             Return to login
                         </Link>

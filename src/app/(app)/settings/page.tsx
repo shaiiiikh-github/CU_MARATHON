@@ -285,19 +285,19 @@ function SettingsContent() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="glass p-4 sm:p-6 md:p-8 rounded-3xl border border-card-border bg-card/5 min-h-[420px]"
+              className="glass p-4 sm:p-6 md:p-8 rounded-3xl border border-card-border bg-card/5 min-h-0 sm:min-h-[420px]"
             >
               {activeTab === 'profile' && (
-                <div className="space-y-8">
-                  <div className="flex flex-col sm:flex-row items-center gap-8 border-b border-card-border pb-8">
-                    <div className="w-24 h-24 rounded-3xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-3xl font-black shadow-2xl">
+                <div className="space-y-6 sm:space-y-8">
+                  <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-8 border-b border-card-border pb-6 sm:pb-8">
+                    <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white text-2xl sm:text-3xl font-black shadow-2xl shrink-0">
                       {userInitials}
                     </div>
-                    <div className="text-center sm:text-left space-y-2">
-                      <h3 className="text-2xl font-black italic">
+                    <div className="text-center sm:text-left space-y-1.5 sm:space-y-2 min-w-0">
+                      <h3 className="text-xl sm:text-2xl font-black italic wrap-break-word">
                         {name || 'CodeTrust User'}
                       </h3>
-                      <p className="text-sm text-secondary font-medium">
+                      <p className="text-sm text-secondary font-medium break-all">
                         {email}
                       </p>
                     </div>
@@ -356,14 +356,14 @@ function SettingsContent() {
               )}
 
               {activeTab === 'api' && (
-                <div className="space-y-8">
-                  <div className="flex items-center justify-between border-b border-card-border pb-6">
+                <div className="space-y-6 sm:space-y-8">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-card-border pb-6">
                     <h3 className="text-xl font-black italic">API Keys</h3>
                     <button
                       type="button"
                       onClick={handleCreateKey}
                       disabled={isCreatingKey}
-                      className="px-6 py-2.5 bg-primary text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-blue-600 transition-all active:scale-95 disabled:opacity-50"
+                      className="px-4 sm:px-6 py-2.5 bg-primary text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-blue-600 transition-all active:scale-95 disabled:opacity-50"
                     >
                       {isCreatingKey ? (
                         <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
@@ -395,7 +395,7 @@ function SettingsContent() {
                             navigator.clipboard.writeText(newlyCreatedKey)
                           }
                           aria-label="Copy API key"
-                          className="p-2 rounded-lg hover:bg-card text-secondary hover:text-foreground transition-colors"
+                          className="p-2 rounded-lg hover:bg-card text-secondary hover:text-foreground transition-colors shrink-0"
                         >
                           <Copy className="w-4 h-4" />
                         </button>
@@ -412,19 +412,19 @@ function SettingsContent() {
                       apiKeys.map((key) => (
                         <div
                           key={key.id}
-                          className="p-6 glass rounded-2xl border border-card-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 hover:border-primary/20 transition-all group"
+                          className="p-4 sm:p-6 glass rounded-2xl border border-card-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-6 hover:border-primary/20 transition-all group"
                         >
-                          <div className="space-y-1">
-                            <p className="font-black italic text-sm">{key.name}</p>
+                          <div className="space-y-1 min-w-0 w-full sm:w-auto">
+                            <p className="font-black italic text-sm wrap-break-word">{key.name}</p>
                             <div className="flex items-center gap-3">
-                              <p className="text-xs font-mono text-secondary bg-background/50 px-3 py-1 rounded-md">
+                              <p className="text-xs font-mono text-secondary bg-background/50 px-3 py-1 rounded-md break-all">
                                 {key.keyPreview}
                               </p>
                             </div>
                           </div>
-                          <div className="flex items-center gap-4">
-                            <div className="text-right">
-                              <p className="text-[10px] text-secondary font-black uppercase opacity-50 mb-1">
+                          <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-card-border/50">
+                            <div className="text-left sm:text-right">
+                              <p className="text-[10px] text-secondary font-black uppercase opacity-50 mb-0.5 sm:mb-1">
                                 Created
                               </p>
                               <p className="text-xs font-bold whitespace-nowrap">
@@ -435,7 +435,7 @@ function SettingsContent() {
                               type="button"
                               onClick={() => handleRevokeKey(key.id)}
                               aria-label={`Revoke ${key.name}`}
-                              className="p-2 rounded-lg border border-vulnerable/20 text-vulnerable hover:bg-vulnerable/10 transition-colors"
+                              className="p-2 rounded-lg border border-vulnerable/20 text-vulnerable hover:bg-vulnerable/10 transition-colors shrink-0"
                             >
                               <Trash2 className="w-4 h-4" />
                             </button>

@@ -20,12 +20,14 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   const { data: session } = useSession();
   const router = useRouter();
   const [showProfile, setShowProfile] = useState(false);
+  const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const profileRef = useRef<HTMLDivElement>(null);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = searchQuery.trim();
+    setShowMobileSearch(false);
     router.push(trimmed ? `/history?q=${encodeURIComponent(trimmed)}` : '/history');
   };
 
@@ -83,7 +85,16 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
           </div>
         </form>
 
-        <div className="flex items-center gap-2 sm:gap-4 ml-auto">
+        <div className="flex items-center gap-1.5 sm:gap-3 md:gap-4 ml-auto">
+          <button
+            type="button"
+            onClick={() => setShowMobileSearch((prev) => !prev)}
+            aria-label={showMobileSearch ? 'Close search' : 'Search scans'}
+            aria-expanded={showMobileSearch}
+            className="p-2 hover:bg-card/50 rounded-xl md:hidden text-secondary hover:text-foreground transition-colors"
+          >
+            <Search className="w-5 h-5" />
+          </button>
           <ThemeToggle />
 
           <div className="relative" ref={profileRef}>
@@ -93,9 +104,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               aria-expanded={showProfile}
               aria-haspopup="menu"
               aria-label="Account menu"
-              className="flex items-center gap-2 sm:gap-3 px-2.5 sm:px-3 py-2 rounded-xl cursor-pointer border border-card-border max-w-[70vw] text-left"
+              className="flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl cursor-pointer border border-card-border max-w-[60vw] text-left"
             >
-              <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+              <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center shrink-0 overflow-hidden">
                 {session?.user?.image ? (
                   <Image
                     src={session.user.image}
@@ -128,7 +139,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="absolute right-0 mt-3 w-56 bg-card rounded-2xl border border-card-border shadow-xl"
+                  className="absolute right-0 mt-3 w-[min(14rem,calc(100vw-1.5rem))] bg-card rounded-2xl border border-card-border shadow-xl"
                 >
                   <div className="p-4 border-b border-card-border">
                     <p className="text-[10px] text-secondary uppercase">
@@ -170,6 +181,31 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
           </div>
         </div>
       </div>
+
+      <AnimatePresence>
+        {showMobileSearch && (
+          <motion.form
+            onSubmit={handleSearch}
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            className="md:hidden px-3 py-2.5 glass border-b border-card-border bg-background/95 backdrop-blur-xl"
+          >
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary" />
+              <input
+                type="text"
+                autoFocus
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search scans"
+                placeholder="Search scan history..."
+                className="w-full pl-10 pr-4 py-2 bg-card/50 border border-card-border rounded-xl text-sm focus:outline-none focus:border-primary/50"
+              />
+            </div>
+          </motion.form>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

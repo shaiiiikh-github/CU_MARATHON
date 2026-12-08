@@ -70,7 +70,7 @@ function ResetPasswordForm() {
                 <p className="text-secondary">You can now log in with your new password.</p>
                 <Link
                     href="/login"
-                    className="inline-block w-full py-4 bg-primary text-white rounded-xl font-bold hover:bg-blue-600 transition-all"
+                    className="inline-block w-full py-3.5 sm:py-4 bg-primary text-white rounded-xl font-bold hover:bg-blue-600 transition-all text-center"
                 >
                     Go to Login
                 </Link>
@@ -79,12 +79,12 @@ function ResetPasswordForm() {
     }
 
     return (
-        <div className="glass p-5 sm:p-8 rounded-3xl border border-card-border shadow-2xl space-y-8 max-w-md w-full mx-auto relative z-10">
+        <div className="glass p-5 sm:p-8 rounded-3xl border border-card-border shadow-2xl space-y-6 sm:space-y-8 max-w-md w-full mx-auto relative z-10">
             <div className="text-center space-y-2">
                 <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-4">
                     <Lock className="w-6 h-6 text-primary" />
                 </div>
-                <h1 className="text-3xl font-bold tracking-tight">Set New Password</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Set New Password</h1>
                 <p className="text-secondary text-sm">Create a secure password for your account.</p>
             </div>
 

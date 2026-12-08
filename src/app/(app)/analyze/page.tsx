@@ -219,7 +219,7 @@ export default function AnalyzePage() {
 
                 return (
                     <div key={i} className={`flex w-full ${highlightClass}`}>
-                        <span className="text-gray-600 w-12 flex-shrink-0 text-right pr-4 select-none italic">
+                        <span className="text-gray-600 w-9 sm:w-12 flex-shrink-0 text-right pr-2 sm:pr-4 select-none italic">
                             {lineNum}
                         </span>
                         <span className="text-gray-400 whitespace-pre">
@@ -255,7 +255,7 @@ export default function AnalyzePage() {
                 <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-purple-500/10 blur-[120px] rounded-full animate-pulse-glow" style={{ animationDelay: '2s' }}></div>
             </div>
 
-            <div className="flex-1 flex flex-col border-r-0 lg:border-r border-card-border bg-[#0A0F1E] min-h-[380px] lg:min-h-[400px] z-10">
+            <div className="flex-1 flex flex-col border-r-0 lg:border-r border-card-border bg-[#0A0F1E] h-[380px] sm:h-[440px] lg:h-auto lg:min-h-[400px] z-10 min-w-0">
                 <div className="min-h-14 glass border-b border-card-border px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-3 flex-shrink-0 relative">
                     <div className="flex items-center gap-2 sm:gap-3">
                         <div className="p-1.5 rounded bg-blue-500/10 border border-blue-500/20">
@@ -296,14 +296,14 @@ export default function AnalyzePage() {
                             type="button"
                             onClick={handleAnalyze}
                             disabled={analyzing}
-                            className="px-4 sm:px-5 md:px-6 py-2 bg-primary text-white hover:bg-blue-600 rounded-lg text-xs md:text-sm font-bold flex items-center gap-2 transition-all disabled:opacity-50 shadow-lg shadow-primary/20 whitespace-nowrap"
+                            className="px-3.5 sm:px-5 md:px-6 py-2 bg-primary text-white hover:bg-blue-600 rounded-lg text-xs md:text-sm font-bold flex items-center gap-2 transition-all disabled:opacity-50 shadow-lg shadow-primary/20 whitespace-nowrap"
                         >
                             {analyzing ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>Analyzing...</> : <><Play className="w-4 h-4" />Analyze Code</>}
                         </button>
                     </div>
                 </div>
 
-                <div className="flex-1 relative overflow-hidden group min-h-[340px]">
+                <div className="flex-1 relative overflow-hidden group min-h-[280px]">
                     <textarea
                         ref={textAreaRef}
                         value={code}
@@ -312,12 +312,12 @@ export default function AnalyzePage() {
                         wrap="off"
                         spellCheck={false}
                         aria-label="Source code editor"
-                        className="absolute inset-0 w-full h-full py-4 sm:py-6 pr-4 sm:pr-6 pl-16 bg-transparent text-transparent caret-white font-mono text-sm leading-relaxed resize-none whitespace-pre overflow-auto focus:outline-none z-10"
+                        className="absolute inset-0 w-full h-full py-4 sm:py-6 pr-3 sm:pr-6 pl-11 sm:pl-16 bg-transparent text-transparent caret-white font-mono text-xs sm:text-sm leading-relaxed resize-none whitespace-pre overflow-auto focus:outline-none z-10"
                     />
                     <pre
                         ref={preRef}
                         aria-hidden="true"
-                        className="absolute inset-0 py-4 sm:py-6 pr-4 sm:pr-6 pl-4 font-mono text-sm leading-relaxed pointer-events-none overflow-auto"
+                        className="absolute inset-0 py-4 sm:py-6 pr-3 sm:pr-6 pl-2 sm:pl-4 font-mono text-xs sm:text-sm leading-relaxed pointer-events-none overflow-auto"
                     >
                         <code className="block w-full">
                             {renderedCodeLines}
@@ -326,7 +326,7 @@ export default function AnalyzePage() {
                 </div>
             </div>
 
-            <div className="w-full lg:w-[420px] flex flex-col bg-background/80 backdrop-blur-xl border-t lg:border-t-0 lg:border-l border-card-border min-h-[300px] lg:h-auto overflow-auto z-10">
+            <div className="w-full lg:w-[420px] flex flex-col bg-background/80 backdrop-blur-xl border-t lg:border-t-0 lg:border-l border-card-border min-h-[260px] lg:h-auto overflow-auto z-10 min-w-0">
                 <div className="h-14 glass border-b border-card-border px-4 sm:px-6 flex items-center justify-between flex-shrink-0">
                     <h2 className="font-bold tracking-tight">AI Audit Results</h2>
                 </div>
@@ -360,7 +360,7 @@ export default function AnalyzePage() {
                             {issues.length > 0 ? (
                                 <>
                                     {issues.map((issue, idx) => (
-                                        <motion.div key={idx} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`glass p-6 rounded-2xl border ${issue.label === 0 ? 'border-red-500/30 bg-red-500/5' : 'border-yellow-500/30 bg-yellow-500/5'}`}>
+                                        <motion.div key={idx} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`glass p-4 sm:p-6 rounded-2xl border ${issue.label === 0 ? 'border-red-500/30 bg-red-500/5' : 'border-yellow-500/30 bg-yellow-500/5'}`}>
                                             <span className={`text-[10px] font-black tracking-widest uppercase mb-1 ${issue.label === 0 ? 'text-red-500' : 'text-yellow-500'}`}>
                                                 {issue.label_name} (Line {issue.line_number})
                                             </span>
@@ -395,15 +395,15 @@ export default function AnalyzePage() {
 
             <AnimatePresence>
                 {showFix && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
-                        <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="w-full max-w-2xl glass rounded-3xl border border-primary/30 p-4 sm:p-8 space-y-8 shadow-2xl max-h-[90vh] overflow-y-auto">
-                            <div className="flex justify-between items-center">
-                                <h2 className="text-2xl font-black flex gap-3 items-center"><Sparkles className="text-primary" /> AI Proposed Fix</h2>
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-background/80 backdrop-blur-md">
+                        <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="w-full max-w-2xl glass rounded-3xl border border-primary/30 p-4 sm:p-8 space-y-5 sm:space-y-8 shadow-2xl max-h-[90dvh] overflow-y-auto">
+                            <div className="flex justify-between items-center gap-3">
+                                <h2 className="text-lg sm:text-2xl font-black flex gap-2 sm:gap-3 items-center"><Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-primary shrink-0" /> AI Proposed Fix</h2>
                                 <button
                                     type="button"
                                     onClick={() => setShowFix(false)}
                                     aria-label="Close proposed fix modal"
-                                    className="text-secondary hover:text-white"
+                                    className="text-secondary hover:text-white shrink-0"
                                 >
                                     <AlertCircle className="rotate-45" />
                                 </button>
@@ -411,7 +411,7 @@ export default function AnalyzePage() {
 
                             <div className="glass rounded-xl border border-safe/30 overflow-hidden">
                                 <div className="px-4 py-2 border-b border-safe/20 bg-safe/5 text-[10px] font-bold text-safe uppercase tracking-widest">Remediated Code</div>
-                                <div className="p-6 bg-[#0A0F1E] font-mono text-sm text-blue-300 overflow-auto max-h-[300px]">
+                                <div className="p-4 sm:p-6 bg-[#0A0F1E] font-mono text-xs sm:text-sm text-blue-300 overflow-auto max-h-[240px] sm:max-h-[300px]">
                                     {isFixing ? (
                                         <div className="flex items-center gap-3 animate-pulse text-secondary"><Sparkles className="w-4 h-4 animate-spin" /> Generating secure logic offline...</div>
                                     ) : fixError ? (

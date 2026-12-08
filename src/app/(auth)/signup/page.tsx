@@ -63,11 +63,11 @@ export default function SignupPage() {
     return (
         <form
             onSubmit={handleSignup}
-            className="glass p-5 sm:p-8 rounded-3xl border border-card-border shadow-2xl space-y-8"
+            className="glass p-5 sm:p-8 rounded-3xl border border-card-border shadow-2xl space-y-6 sm:space-y-8"
         >
 
             <div className="text-center space-y-2">
-                <h1 className="text-3xl font-extrabold tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
                     Create Account
                 </h1>
                 <p className="text-secondary text-sm">
@@ -143,7 +143,7 @@ export default function SignupPage() {
             <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-4 bg-primary text-white rounded-xl font-bold flex items-center justify-center gap-2"
+                className="w-full py-3.5 sm:py-4 bg-primary text-white rounded-xl font-bold flex items-center justify-center gap-2 text-sm sm:text-base"
             >
                 {isLoading ? "Creating account..." : "Create Account"}
                 <ArrowRight className="w-4 h-4" />

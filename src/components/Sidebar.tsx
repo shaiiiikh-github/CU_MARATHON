@@ -26,7 +26,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
     const pathname = usePathname();
 
     return (
-        <aside className={`fixed left-0 top-0 h-screen w-[85vw] max-w-64 glass border-r border-card-border flex flex-col z-30 transition-transform duration-300 md:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <aside className={`fixed left-0 top-0 h-dvh w-[85vw] max-w-64 glass border-r border-card-border flex flex-col z-30 transition-transform duration-300 md:translate-x-0 ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}>
             {/* Background Glow */}
             <div className="absolute top-0 left-0 w-full h-1/2 bg-primary/5 blur-[100px] pointer-events-none"></div>
 

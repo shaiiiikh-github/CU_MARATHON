@@ -131,21 +131,21 @@ function HistoryContent() {
                     <h1 className="text-3xl md:text-4xl font-black italic mb-3">Audit <span className="gradient-text">Log</span></h1>
                     <p className="text-secondary text-sm font-medium">Archival record of every neural security audit performed by the AI engine.</p>
                 </div>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3 w-full md:w-auto">
                     <button
                         type="button"
                         onClick={cycleFilter}
-                        className="px-5 py-3 glass border border-card-border rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2 hover:bg-card hover:border-primary/20 transition-all active:scale-95"
+                        className="flex-1 sm:flex-none px-4 sm:px-5 py-3 glass border border-card-border rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-card hover:border-primary/20 transition-all active:scale-95"
                     >
-                        <Filter className="w-4 h-4" /> Filter: {riskFilter}
+                        <Filter className="w-4 h-4 shrink-0" /> Filter: {riskFilter}
                     </button>
                     <button
                         type="button"
                         onClick={handleExport}
                         disabled={isExporting}
-                        className="px-5 py-3 glass border border-card-border rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2 hover:bg-primary/10 hover:border-primary/30 transition-all active:scale-95 disabled:opacity-50"
+                        className="flex-1 sm:flex-none px-4 sm:px-5 py-3 glass border border-card-border rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-primary/10 hover:border-primary/30 transition-all active:scale-95 disabled:opacity-50"
                     >
-                        {isExporting ? <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin"></div> : <Download className="w-4 h-4" />}
+                        {isExporting ? <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin"></div> : <Download className="w-4 h-4 shrink-0" />}
                         Export
                     </button>
                 </div>
@@ -157,7 +157,7 @@ function HistoryContent() {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 relative z-10">
                 {[
                     { label: 'Total Archives', value: totalArchives.toString(), icon: Database },
                     { label: 'Neural Protection', value: `${neuralProtection}%`, color: 'safe', icon: ShieldCheck },
@@ -169,7 +169,7 @@ function HistoryContent() {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.1 }}
-                        className="glass p-5 rounded-2xl border border-card-border bg-card/10 group hover:border-primary/20 transition-all"
+                        className="glass p-4 sm:p-5 rounded-2xl border border-card-border bg-card/10 group hover:border-primary/20 transition-all"
                     >
                         <div className="flex justify-between items-start mb-2">
                             <p className="text-[10px] text-secondary uppercase font-black tracking-[0.15em] opacity-60">{stat.label}</p>
@@ -187,8 +187,8 @@ function HistoryContent() {
             </div>
 
             <div className="glass rounded-3xl border border-card-border overflow-hidden relative z-10 shadow-2xl shadow-primary/5">
-                <div className="p-5 border-b border-card-border bg-card/20 flex flex-col sm:flex-row gap-4 items-center justify-between">
-                    <div className="relative flex-1 max-w-sm w-full group">
+                <div className="p-4 sm:p-5 border-b border-card-border bg-card/20 flex flex-col lg:flex-row gap-3 sm:gap-4 items-stretch lg:items-center justify-between">
+                    <div className="relative flex-1 lg:max-w-sm w-full group">
                         <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary group-focus-within:text-primary transition-colors" />
                         <input
                             type="text"
@@ -198,10 +198,10 @@ function HistoryContent() {
                                 setPage(1);
                             }}
                             placeholder="Search by ID, risk, date, branch, language..."
-                            className="w-full pl-12 pr-4 py-3 bg-background/50 border border-card-border rounded-xl text-sm font-bold focus:outline-none focus:border-primary/50 focus:bg-background transition-all"
+                            className="w-full pl-11 pr-4 py-2.5 sm:py-3 bg-background/50 border border-card-border rounded-xl text-sm font-bold focus:outline-none focus:border-primary/50 focus:bg-background transition-all"
                         />
                     </div>
-                    <div className="hidden lg:flex gap-4">
+                    <div className="flex flex-wrap gap-2 lg:gap-4">
                         {[
                             { filter: 'SAFE' as const, label: 'Safe', dot: 'bg-safe shadow-[0_0_8px_rgba(34,197,94,0.4)]' },
                             { filter: 'HALLUCINATED' as const, label: 'Warning', dot: 'bg-hallucinated shadow-[0_0_8px_rgba(245,158,11,0.4)]' },
@@ -220,7 +220,55 @@ function HistoryContent() {
                     </div>
                 </div>
 
-                <div className="overflow-x-auto">
+                {/* Mobile card view */}
+                <div className="md:hidden divide-y divide-card-border/50">
+                    {paginatedHistory.length === 0 ? (
+                        <div className="px-4 py-12 text-center text-secondary font-bold text-sm">
+                            No scan archives found.
+                        </div>
+                    ) : paginatedHistory.map((scan) => (
+                        <Link
+                            key={scan.realId}
+                            href={`/reports?scanId=${scan.realId}`}
+                            className="block p-4 space-y-3 hover:bg-primary/5 transition-colors"
+                        >
+                            <div className="flex items-center justify-between gap-2">
+                                <span className="font-mono text-xs text-primary font-black italic tracking-tight">{scan.id}</span>
+                                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black border ${getStatusStyles(scan.risk)} tracking-widest uppercase`}>
+                                    {scan.risk}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                                <div className="flex items-center gap-3 min-w-0">
+                                    <div className="w-9 h-9 rounded-xl bg-card border border-card-border flex items-center justify-center text-[10px] font-black text-secondary shrink-0">
+                                        {scan.language.substring(0, 2).toUpperCase()}
+                                    </div>
+                                    <div className="min-w-0">
+                                        <p className="text-sm font-black tracking-tight truncate">{scan.project}</p>
+                                        <p className="text-[10px] text-secondary font-bold font-mono opacity-60 truncate">{scan.branch}</p>
+                                    </div>
+                                </div>
+                                <ChevronRight className="w-4 h-4 text-secondary shrink-0" />
+                            </div>
+                            <div className="flex items-center justify-between gap-3 text-[10px] text-secondary font-bold uppercase tracking-wide">
+                                <span className="inline-flex items-center gap-1.5">
+                                    <Clock className="w-3.5 h-3.5" /> {scan.date}
+                                </span>
+                                <div className="flex items-center gap-2">
+                                    <span className="text-xs font-black text-foreground">{scan.score}</span>
+                                    <div className="w-14 h-1.5 bg-card rounded-full overflow-hidden">
+                                        <div
+                                            style={{ width: `${Math.min(parseFloat(scan.score) * 10, 100)}%` }}
+                                            className={`h-full ${parseFloat(scan.score) > 7 ? 'bg-safe' : parseFloat(scan.score) > 4 ? 'bg-hallucinated' : 'bg-vulnerable'}`}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
+
+                <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse min-w-[780px] lg:min-w-[900px]">
                         <thead>
                             <tr className="bg-card/40 text-[10px] font-black uppercase tracking-[0.2em] text-secondary border-b border-card-border">
@@ -297,7 +345,7 @@ function HistoryContent() {
                     </table>
                 </div>
                 {filteredHistory.length > PAGE_SIZE && (
-                    <div className="p-4 border-t border-card-border flex items-center justify-between text-xs font-bold text-secondary">
+                    <div className="p-4 border-t border-card-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold text-secondary">
                         <span>
                             Page {currentPage} of {totalPages} ({filteredHistory.length} scans)
                         </span>

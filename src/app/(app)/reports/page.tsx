@@ -266,7 +266,7 @@ function ReportsPageContent() {
             <span className="text-primary font-bold">{avgConfidence}</span>.
           </p>
         </div>
-        <div className="flex gap-3 w-full md:w-auto">
+        <div className="flex flex-wrap gap-3 w-full md:w-auto">
           <button
             type="button"
             onClick={async () => {
@@ -277,27 +277,27 @@ function ReportsPageContent() {
                 triggerToast('Unable to copy report link');
               }
             }}
-            className="flex-1 md:flex-none px-6 py-3 glass border border-card-border rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-card hover:border-primary/30 transition-all active:scale-95"
+            className="flex-1 md:flex-none px-4 sm:px-6 py-3 glass border border-card-border rounded-xl text-xs font-black uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-card hover:border-primary/30 transition-all active:scale-95"
           >
-            <Share2 className="w-4 h-4" /> Share
+            <Share2 className="w-4 h-4 shrink-0" /> Share
           </button>
           <button
             type="button"
             onClick={handleExport}
             disabled={isExporting}
-            className="flex-1 md:flex-none px-6 py-3 bg-primary hover:bg-blue-600 rounded-xl text-xs font-black uppercase tracking-widest text-white transition-all shadow-xl shadow-primary/20 active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+            className="flex-1 md:flex-none px-4 sm:px-6 py-3 bg-primary hover:bg-blue-600 rounded-xl text-xs font-black uppercase tracking-widest text-white transition-all shadow-xl shadow-primary/20 active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {isExporting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
             ) : (
-              <Download className="w-4 h-4" />
+              <Download className="w-4 h-4 shrink-0" />
             )}
             Export
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 relative z-10">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 relative z-10">
         {[
           { label: 'Total Findings', value: findings.length, color: 'foreground' },
           { label: 'Critical', value: criticalCount, color: 'vulnerable' },
@@ -313,13 +313,13 @@ function ReportsPageContent() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: idx * 0.05 }}
-            className="glass p-5 rounded-2xl border border-card-border bg-card/10 group hover:border-primary/20 transition-all"
+            className="glass p-4 sm:p-5 rounded-2xl border border-card-border bg-card/10 group hover:border-primary/20 transition-all"
           >
             <p className="text-[10px] text-secondary uppercase font-black tracking-widest mb-1 opacity-60">
               {stat.label}
             </p>
             <p
-              className={`text-3xl font-black ${
+              className={`text-2xl sm:text-3xl font-black ${
                 stat.color === 'foreground'
                   ? 'text-foreground'
                   : stat.color === 'vulnerable'
@@ -352,7 +352,7 @@ function ReportsPageContent() {
                 type="button"
                 onClick={handleGeneratePatch}
                 disabled={applyingFix}
-                className="px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest bg-foreground text-background hover:bg-white transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+                className="w-full sm:w-auto px-5 sm:px-6 py-3 rounded-xl text-xs font-black uppercase tracking-widest bg-foreground text-background hover:bg-white transition-all flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {applyingFix ? (
                   <>
@@ -384,7 +384,7 @@ function ReportsPageContent() {
                   Scanned Input
                 </span>
               </div>
-              <div className="p-5 bg-[#050812] font-mono text-xs md:text-sm text-gray-300 overflow-x-auto max-h-80">
+              <div className="p-4 sm:p-5 bg-[#050812] font-mono text-xs md:text-sm text-gray-300 overflow-x-auto max-h-80">
                 <pre>
                   <code>{sourceCode || 'No source code recorded.'}</code>
                 </pre>
@@ -400,7 +400,7 @@ function ReportsPageContent() {
                   {fixedCode ? 'Saved Patch' : 'Not Generated'}
                 </span>
               </div>
-              <div className="p-5 bg-[#050812] font-mono text-xs md:text-sm text-blue-300 overflow-x-auto max-h-80">
+              <div className="p-4 sm:p-5 bg-[#050812] font-mono text-xs md:text-sm text-blue-300 overflow-x-auto max-h-80">
                 <pre>
                   <code>{fixedCode || 'Secure patch not generated yet.'}</code>
                 </pre>
@@ -454,24 +454,24 @@ function ReportsPageContent() {
               <button
                 type="button"
                 aria-expanded={expandedId === finding.id}
-                className="w-full p-4 sm:p-5 flex items-center justify-between cursor-pointer group gap-4 text-left"
+                className="w-full p-4 sm:p-5 flex items-center justify-between cursor-pointer group gap-3 sm:gap-4 text-left"
                 onClick={() =>
                   setExpandedId(expandedId === finding.id ? null : finding.id)
                 }
               >
                 <div className="flex items-start sm:items-center gap-3 sm:gap-5 min-w-0">
                   <div
-                    className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all ${
+                    className={`w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-xl flex items-center justify-center transition-all ${
                       fixedCode
                         ? 'bg-safe/20 text-safe border border-safe/30'
                         : 'bg-card border border-card-border group-hover:border-primary/30'
                     }`}
                   >
                     {fixedCode ? (
-                      <ShieldCheck className="w-6 h-6" />
+                      <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
                     ) : (
                       <AlertCircle
-                        className={`w-6 h-6 ${
+                        className={`w-5 h-5 sm:w-6 sm:h-6 ${
                           finding.severity === 'CRITICAL'
                             ? 'text-vulnerable'
                             : 'text-hallucinated'
@@ -479,20 +479,20 @@ function ReportsPageContent() {
                       />
                     )}
                   </div>
-                  <div>
-                    <div className="flex items-center gap-3 mb-1">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-1">
                       <h3 className="font-black text-base sm:text-lg md:text-xl tracking-tight wrap-break-word">
                         {finding.title}
                       </h3>
                       <span
-                        className={`px-3 py-1 rounded-full text-[10px] font-black border ${getSeverityStyles(
+                        className={`px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full text-[10px] font-black border shrink-0 ${getSeverityStyles(
                           finding.severity
                         )} uppercase tracking-widest`}
                       >
                         {finding.severity}
                       </span>
                     </div>
-                    <div className="flex items-center gap-3 text-[10px] md:text-xs text-secondary font-bold uppercase tracking-wide">
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px] md:text-xs text-secondary font-bold uppercase tracking-wide wrap-break-word">
                       <span className="text-primary font-black italic">{finding.id}</span>
                       <span className="opacity-30">|</span>
                       <span className="font-mono">
@@ -507,7 +507,7 @@ function ReportsPageContent() {
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 sm:gap-6">
+                <div className="flex items-center gap-2 sm:gap-6 shrink-0">
                   {expandedId === finding.id ? (
                     <ChevronUp className="w-6 h-6 text-primary" />
                   ) : (

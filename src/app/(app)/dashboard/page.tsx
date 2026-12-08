@@ -103,11 +103,6 @@ export default function Dashboard() {
                         System Online
                     </div>
 
-            {(loadError || exportError) && (
-                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
-                    {loadError || exportError}
-                </div>
-            )}
                     <h1 className="text-3xl md:text-5xl font-black italic tracking-tight leading-[1.15] pb-1">
                         Neural <span className="gradient-text">Command</span>
                     </h1>
@@ -115,12 +110,6 @@ export default function Dashboard() {
                         Real-time forensic analysis and autonomous threat detection for your AI-generated infrastructure.
                     </p>
                 </div>
-
-            {(loadError || exportError) && (
-                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
-                    {loadError || exportError}
-                </div>
-            )}
 
                 <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
                     <Link href="/analyze" className="px-5 sm:px-6 py-3 bg-primary text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary/90 transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)] active:scale-95 flex items-center justify-center gap-2">
@@ -135,12 +124,6 @@ export default function Dashboard() {
                         Report
                     </button>
                 </div>
-
-            {(loadError || exportError) && (
-                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
-                    {loadError || exportError}
-                </div>
-            )}
             </div>
 
             {(loadError || exportError) && (
@@ -150,69 +133,79 @@ export default function Dashboard() {
             )}
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {topStats.map((stat, i) => (
                     <motion.div 
                         key={i}
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: i * 0.1 }}
-                        className="glass p-6 rounded-3xl border border-card-border hover:border-primary/30 transition-all group relative overflow-hidden"
+                        className="glass p-5 sm:p-6 rounded-3xl border border-card-border hover:border-primary/30 transition-all group relative overflow-hidden"
                     >
                         <div className="absolute -right-4 -top-4 w-24 h-24 bg-card/30 rounded-full blur-2xl group-hover:bg-primary/10 transition-colors duration-500"></div>
                         <div className="flex justify-between items-start mb-4 relative z-10">
                             <p className="text-[10px] text-secondary uppercase font-black tracking-widest">{stat.title}</p>
                             <stat.icon className={`w-5 h-5 ${stat.color} opacity-80`} />
                         </div>
-
-            {(loadError || exportError) && (
-                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
-                    {loadError || exportError}
-                </div>
-            )}
                         <div className="relative z-10">
-                            <h3 className={`text-4xl font-black mb-1 ${stat.color}`}>{stat.value}</h3>
+                            <h3 className={`text-3xl sm:text-4xl font-black mb-1 ${stat.color}`}>{stat.value}</h3>
                             <p className="text-xs text-secondary font-medium">{stat.sub}</p>
                         </div>
-
-            {(loadError || exportError) && (
-                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
-                    {loadError || exportError}
-                </div>
-            )}
                     </motion.div>
                 ))}
             </div>
 
-            {(loadError || exportError) && (
-                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
-                    {loadError || exportError}
-                </div>
-            )}
-
             {/* Recent Scans Table */}
             <div className="glass rounded-3xl border border-card-border overflow-hidden shadow-2xl shadow-primary/5">
-                <div className="p-6 border-b border-card-border bg-card/30 flex justify-between items-center">
-                    <div>
-                        <h3 className="text-lg font-black italic">Recent Audits</h3>
+                <div className="p-4 sm:p-6 border-b border-card-border bg-card/30 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        <h3 className="text-base sm:text-lg font-black italic">Recent Audits</h3>
                         <p className="text-xs text-secondary font-medium">Latest forensic scans across your repositories</p>
                     </div>
-
-            {(loadError || exportError) && (
-                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
-                    {loadError || exportError}
-                </div>
-            )}
-                    <Link href="/history" className="text-xs text-primary font-bold hover:underline hidden sm:block">View All Archives</Link>
+                    <Link href="/history" className="text-xs text-primary font-bold hover:underline shrink-0">View All</Link>
                 </div>
 
-            {(loadError || exportError) && (
-                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
-                    {loadError || exportError}
+                {/* Mobile card view */}
+                <div className="md:hidden divide-y divide-card-border/50">
+                    {isLoading ? (
+                        <div className="px-4 py-10 text-center text-secondary">
+                            <Activity className="w-6 h-6 animate-spin mx-auto mb-2" />
+                            <p className="text-xs font-bold uppercase tracking-widest">Loading Telemetry...</p>
+                        </div>
+                    ) : scans.length === 0 ? (
+                        <div className="px-4 py-10 text-center text-secondary text-sm font-medium">
+                            No recent audits found. Run a new scan to populate telemetry.
+                        </div>
+                    ) : (
+                        scans.slice(0, 5).map((scan) => (
+                            <Link
+                                key={scan.realId}
+                                href={`/reports?scanId=${scan.realId}`}
+                                className="flex items-center justify-between gap-3 p-4 hover:bg-primary/5 transition-colors"
+                            >
+                                <div className="min-w-0 flex-1 space-y-1.5">
+                                    <div className="flex flex-wrap items-center gap-2">
+                                        <span className="font-mono text-xs text-primary font-bold">{scan.id}</span>
+                                        <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md border ${
+                                            scan.risk === 'CRITICAL' ? 'bg-vulnerable/10 text-vulnerable border-vulnerable/30' :
+                                            scan.risk === 'HALLUCINATED' || scan.risk === 'HIGH' ? 'bg-hallucinated/10 text-hallucinated border-hallucinated/30' :
+                                            'bg-safe/10 text-safe border-safe/30'
+                                        }`}>
+                                            {scan.risk}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center gap-2 min-w-0">
+                                        <Code2 className="w-4 h-4 text-secondary shrink-0" />
+                                        <span className="text-sm font-bold truncate">{scan.project}</span>
+                                    </div>
+                                </div>
+                                <ChevronRight className="w-4 h-4 text-secondary shrink-0" />
+                            </Link>
+                        ))
+                    )}
                 </div>
-            )}
-                
-                <div className="overflow-x-auto">
+
+                <div className="hidden md:block overflow-x-auto">
                     <table className="w-full min-w-[620px] text-left border-collapse">
                         <thead>
                             <tr className="bg-card/20 text-[10px] font-black uppercase tracking-widest text-secondary border-b border-card-border">
@@ -252,12 +245,6 @@ export default function Dashboard() {
                                                 <Code2 className="w-4 h-4 text-secondary group-hover:text-primary transition-colors" />
                                                 <span className="text-sm font-bold">{scan.project}</span>
                                             </div>
-
-            {(loadError || exportError) && (
-                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
-                    {loadError || exportError}
-                </div>
-            )}
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-secondary">
@@ -285,19 +272,7 @@ export default function Dashboard() {
                         </tbody>
                     </table>
                 </div>
-
-            {(loadError || exportError) && (
-                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
-                    {loadError || exportError}
-                </div>
-            )}
             </div>
-
-            {(loadError || exportError) && (
-                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
-                    {loadError || exportError}
-                </div>
-            )}
         </div>
     );
 }

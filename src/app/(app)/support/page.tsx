@@ -38,8 +38,8 @@ export default function SupportPage() {
 
   return (
     <div className="p-4 md:p-8 space-y-8 max-w-5xl mx-auto relative min-h-screen">
-      <div className="text-center space-y-6 py-8 md:py-12 relative z-10">
-        <div className="inline-flex py-2 px-4 glass rounded-full border border-primary/20 bg-primary/5 mb-4">
+      <div className="text-center space-y-5 sm:space-y-6 py-4 sm:py-8 md:py-12 relative z-10">
+        <div className="inline-flex py-2 px-4 glass rounded-full border border-primary/20 bg-primary/5 mb-2 sm:mb-4">
           <span className="text-[10px] font-black text-primary uppercase tracking-widest flex items-center gap-2">
             <LifeBuoy className="w-3.5 h-3.5" /> Documentation & Help
           </span>
@@ -51,15 +51,15 @@ export default function SupportPage() {
           Search answers about scanning, API keys, and remediation workflows.
         </p>
 
-        <div className="max-w-2xl mx-auto relative mt-8 group">
-          <Search className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-secondary group-focus-within:text-primary transition-colors" />
+        <div className="max-w-2xl mx-auto relative mt-6 sm:mt-8 group">
+          <Search className="absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-secondary group-focus-within:text-primary transition-colors" />
           <input
             type="text"
             aria-label="Search FAQs"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search scanning, API keys, Ollama remediation..."
-            className="w-full pl-14 md:pl-16 pr-4 md:pr-6 py-4 md:py-5 bg-card/30 glass border border-card-border rounded-3xl text-sm font-bold focus:outline-none focus:border-primary/50 focus:bg-card transition-all placeholder:text-secondary/50 shadow-2xl"
+            placeholder="Search scanning, API keys, Ollama..."
+            className="w-full pl-11 sm:pl-14 md:pl-16 pr-4 md:pr-6 py-3.5 sm:py-4 md:py-5 bg-card/30 glass border border-card-border rounded-2xl sm:rounded-3xl text-sm font-bold focus:outline-none focus:border-primary/50 focus:bg-card transition-all placeholder:text-secondary/50 shadow-2xl"
           />
         </div>
       </div>
@@ -125,13 +125,13 @@ export default function SupportPage() {
                   type="button"
                   aria-expanded={expandedFaq === i}
                   onClick={() => setExpandedFaq(expandedFaq === i ? null : i)}
-                  className="w-full flex items-center justify-between p-5 text-left hover:bg-card/30 transition-colors group"
+                  className="w-full flex items-center justify-between gap-3 p-4 sm:p-5 text-left hover:bg-card/30 transition-colors group"
                 >
-                  <span className="text-sm font-bold leading-tight group-hover:text-primary transition-colors">
+                  <span className="text-sm font-bold leading-snug group-hover:text-primary transition-colors">
                     {faq.q}
                   </span>
                   <ChevronRight
-                    className={`w-5 h-5 text-secondary transition-transform duration-300 ${
+                    className={`w-5 h-5 shrink-0 text-secondary transition-transform duration-300 ${
                       expandedFaq === i ? 'rotate-90 text-primary' : ''
                     }`}
                   />
@@ -142,7 +142,7 @@ export default function SupportPage() {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      className="px-5 pb-5"
+                      className="px-4 sm:px-5 pb-4 sm:pb-5"
                     >
                       <p className="text-xs text-secondary leading-relaxed pt-2 border-t border-card-border/50">
                         {faq.a}
