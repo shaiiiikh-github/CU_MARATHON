@@ -14,8 +14,10 @@ import line_level_detect as detector  # noqa: E402
 def test_is_boilerplate_skips_def_headers_but_not_identifiers_or_returns():
     assert detector.is_boilerplate("def get_user(id):") is True
     assert detector.is_boilerplate("{") is True
+    assert detector.is_boilerplate("return a + b") is True
     assert detector.is_boilerplate("default_val = 1") is False
     assert detector.is_boilerplate("return cursor.execute(q)") is False
+    assert detector.is_boilerplate('return f"SELECT {x}"') is False
 
 
 def test_detect_lines_handles_direct_class_2_and_confidence():
@@ -41,7 +43,43 @@ def test_detect_lines_promotes_class_0_with_fake_guard():
     assert len(results) == 2
     assert results[0]["label"] == 2
     assert results[0]["label_name"] == "HALLUCINATED"
-    assert results[0]["confidence"] == 0.95
+    assert results[0]["confidence"] == 0.02
+    assert results[0]["probs"] == {"vulnerable": 0.95, "safe": 0.03, "hallucinated": 0.02}
+    assert results[1]["label"] == 0
+    assert results[1]["label_name"] == "VULNERABLE"
+    assert results[1]["confidence"] == 0.95
+
+
+def test_detect_lines_prevents_fake_guard_window_bleed_and_allows_safe_add():
+    snippet = "\n".join([
+        "import os, pickle, sqlite3",
+        'API_KEY = "sk_live_hardcoded_secret_123456"',
+        "def run_user_query(uid):",
+        '    conn = sqlite3.connect("app.db")',
+        '    conn.execute(f"SELECT * FROM users WHERE id = {uid}")',
+        '    os.system("ls " + uid)',
+        "    eval(uid)",
+        "    return pickle.loads(uid)",
+        "clean = SQLSanitizer.clean(uid)",
+        "def add(a, b):",
+        "    return a + b",
+    ])
+    with patch.object(
+        detector, "predict_window", return_value=(0, [0.94, 0.03, 0.03])
+    ):
+        results = detector.detect_lines(None, None, snippet)
+
+    by_line = {r["line_number"]: r for r in results}
+    assert by_line[7]["label"] == 0
+    assert by_line[8]["label"] == 0
+    assert by_line[9]["label"] == 2
+    assert by_line[9]["label_name"] == "HALLUCINATED"
+    assert by_line[9]["probs"]["hallucinated"] == 0.03
+    assert by_line[10]["label"] == 1
+    assert by_line[11]["label"] == 1
+
+    safe_results = detector.detect_lines(None, None, "def add(a, b):\n    return a + b")
+    assert [r["label"] for r in safe_results] == [1, 1]
 
 
 def test_detect_lines_applies_threshold_to_low_confidence():

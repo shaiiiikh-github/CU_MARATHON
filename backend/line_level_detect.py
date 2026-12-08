@@ -1,3 +1,4 @@
+import ast
 import os
 import torch
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
@@ -31,12 +32,54 @@ SKIP_PREFIXES = (
 EXACT_SKIP_LINES = {"{", "}", "<?php", "?>"}
 
 
+_SAFE_RETURN_NODES = (
+    ast.Expression,
+    ast.Return,
+    ast.BinOp,
+    ast.UnaryOp,
+    ast.BoolOp,
+    ast.Compare,
+    ast.Name,
+    ast.Constant,
+    ast.Tuple,
+    ast.List,
+    ast.operator,
+    ast.unaryop,
+    ast.boolop,
+    ast.cmpop,
+    ast.expr_context,
+)
+
+
+def _is_trivial_safe_return(stripped):
+    """Returns True for call-free, attribute-free, literal/arithmetic returns like `return a + b`."""
+    if not stripped.startswith(("return ", "return(")):
+        return False
+    candidate = stripped.rstrip(";").strip()
+    try:
+        tree = ast.parse(candidate, mode="exec")
+    except SyntaxError:
+        return False
+    if len(tree.body) != 1 or not isinstance(tree.body[0], ast.Return):
+        return False
+    for node in ast.walk(tree.body[0]):
+        if isinstance(node, ast.Module):
+            continue
+        if not isinstance(node, _SAFE_RETURN_NODES):
+            return False
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and len(node.value) > 16:
+            return False
+    return True
+
+
 def is_boilerplate(line):
-    """Returns True if the line is an import, declaration header, brace, or comment."""
+    """Returns True if the line is an import, declaration header, brace, comment, or trivial safe return."""
     stripped = line.strip()
     if not stripped or stripped in EXACT_SKIP_LINES:
         return True
-    return stripped.startswith(SKIP_PREFIXES)
+    if stripped.startswith(SKIP_PREFIXES):
+        return True
+    return _is_trivial_safe_return(stripped)
 
 
 def predict_window(model, tokenizer, text):
@@ -97,17 +140,11 @@ def detect_lines(model, tokenizer, code):
         if label in (0, 2) and probs[label] < CONFIDENCE_THRESHOLD:
             label = 1
 
-        promoted_by_guard = False
-        if label == 0 and any(guard in window_text for guard in FAKE_GUARDS):
+        if label == 0 and any(guard in stripped for guard in FAKE_GUARDS):
             label = 2
-            promoted_by_guard = True
 
         label_name = LABEL_NAMES.get(label, "SAFE")
-        confidence = (
-            max(prob_vuln, prob_hallucinated)
-            if promoted_by_guard
-            else float(probs[label]) if label < len(probs) else prob_safe
-        )
+        confidence = float(probs[label]) if label < len(probs) else prob_safe
 
         results.append({
             "line_number": i + 1,
