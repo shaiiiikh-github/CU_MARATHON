@@ -606,7 +606,8 @@ Core happy-path primitives (Prisma schema, NextAuth wiring in `dev`, GraphCodeBE
   - *Changed:* Updated `line_level_detect.py` for 3-class labels & fixed `SKIP_PREFIXES`/`EXACT_SKIP_LINES`, restricted CORS & broadened fence regex in `app.py`, added readiness poll in `start.sh`, and aligned `requirements.txt` to `transformers>=5.1.0,<6.0.0`.
 - [x] **10. Fix all 6 ESLint errors** (`FE-01`) — refactor `reports/page.tsx`, `settings/page.tsx`, and `reset-password/page.tsx`.
   - *Changed:* Removed synchronous `setState` in `useEffect` and declared `triggerToast` before use in `reports/page.tsx`, `settings/page.tsx`, and `reset-password/page.tsx`.
-- [ ] **11. Fix offline Google Font build dependency** (`FE-02`) — switch `Inter` to local font loading or resilient fallback in `src/app/layout.tsx`.
+- [x] **11. Fix offline Google Font build dependency** (`FE-02`) — switch `Inter` to local font loading or resilient fallback in `src/app/layout.tsx`.
+  - *Changed:* Removed network-dependent `next/font/google` `Inter` import from `src/app/layout.tsx`, relying on the system/`Inter` CSS stack in `globals.css` so builds work deterministically offline.
 - [ ] **12. Fix `AnalyzePage` error handling, editor scroll sync, and fix-application guard** (`FE-03`, `FE-04`, `INT-03`).
 - [ ] **13. Align `ReportsPage` / `/api/reports/[scanId]` / `/api/fix` contract & remove fake stats** (`INT-01`, `INT-02`, `FE-05`, `SLOP-02`).
 - [ ] **14. Fix `SettingsPage` `bio` sync & `Terminate Session` signOut** (`FE-06`, `INT-04`).
