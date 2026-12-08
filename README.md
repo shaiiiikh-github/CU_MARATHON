@@ -620,7 +620,8 @@ Core happy-path primitives (Prisma schema, NextAuth wiring in `dev`, GraphCodeBE
 ### P2 — Optimizations, Cleanup, Accessibility & Tests
 - [x] **16. Fix `AppLayout` mousemove re-renders & heavy animations** (`OPT-01`, `OPT-02`, `OPT-03`).
   - *Changed:* Replaced `AppLayout` `useState` mouse tracking with `useMotionValue`/`useSpring` and removed 20 infinite particle loops, memoized `AnalyzePage` code lines, and added `HistoryPage` pagination without per-row animation delays.
-- [ ] **17. Fix accessibility (labels, keyboard nav, `aria-label`, `role="switch"`)** (`FE-10`).
+- [x] **17. Fix accessibility (labels, keyboard nav, `aria-label`, `role="switch"`)** (`FE-10`).
+  - *Changed:* Converted `Navbar` profile trigger to a keyboard-accessible button with Escape/outside-click handling, added `aria-label` to all icon buttons, and linked `<label htmlFor>` to inputs across auth forms (`role="switch"` toggles removed with unbacked mock settings).
 - [ ] **18. Wire or remove mock UI (`Navbar` search, `Sidebar` quota, `SupportPage` form, landing page `#` links)** (`FE-09`, `SLOP-02`).
 - [ ] **19. Clean up AI slop, dead CSS, unused deps, and tracked junk files** (`OPT-04`, `SLOP-01`, `SLOP-03`, `SLOP-04`).
 - [ ] **20. Add automated test suite (`pytest` + Vitest + Playwright)** (`BE-11`).

@@ -32,7 +32,10 @@ export default function LandingPage() {
                 {/* Mobile Menu Button - Simplified for landing page */}
                 <div className="md:hidden flex items-center gap-4">
                     <button
+                        type="button"
                         onClick={() => setIsMenuOpen(!isMenuOpen)}
+                        aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                        aria-expanded={isMenuOpen}
                         className="p-2 hover:bg-card/50 rounded-lg text-secondary hover:text-foreground transition-colors"
                     >
                         {isMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}

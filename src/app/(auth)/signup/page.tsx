@@ -83,15 +83,14 @@ export default function SignupPage() {
             )}
 
             <div className="space-y-4">
-
-                {/* Name */}
                 <div className="space-y-2">
-                    <label className="text-xs font-black uppercase text-secondary ml-1">
+                    <label htmlFor="signup-name" className="text-xs font-black uppercase text-secondary ml-1">
                         Full Name
                     </label>
                     <div className="relative">
                         <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
                         <input
+                            id="signup-name"
                             type="text"
                             required
                             value={name}
@@ -102,14 +101,14 @@ export default function SignupPage() {
                     </div>
                 </div>
 
-                {/* Email */}
                 <div className="space-y-2">
-                    <label className="text-xs font-black uppercase text-secondary ml-1">
+                    <label htmlFor="signup-email" className="text-xs font-black uppercase text-secondary ml-1">
                         Work Email
                     </label>
                     <div className="relative">
                         <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
                         <input
+                            id="signup-email"
                             type="email"
                             required
                             value={email}
@@ -120,14 +119,14 @@ export default function SignupPage() {
                     </div>
                 </div>
 
-                {/* Password */}
                 <div className="space-y-2">
-                    <label className="text-xs font-black uppercase text-secondary ml-1">
+                    <label htmlFor="signup-password" className="text-xs font-black uppercase text-secondary ml-1">
                         Password
                     </label>
                     <div className="relative">
                         <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
                         <input
+                            id="signup-password"
                             type="password"
                             required
                             minLength={8}
@@ -138,7 +137,6 @@ export default function SignupPage() {
                         />
                     </div>
                 </div>
-
             </div>
 
             {/* Signup button */}

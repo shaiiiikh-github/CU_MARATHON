@@ -110,10 +110,11 @@ function ResetPasswordForm() {
                 <form onSubmit={handleSubmit} className="space-y-6">
                     <div className="space-y-4">
                         <div className="space-y-2">
-                            <label className="text-xs font-black uppercase text-secondary ml-1">New Password</label>
+                            <label htmlFor="reset-password" className="text-xs font-black uppercase text-secondary ml-1">New Password</label>
                             <div className="relative">
                                 <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary" />
                                 <input
+                                    id="reset-password"
                                     type={showPassword ? "text" : "password"}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
@@ -124,6 +125,7 @@ function ResetPasswordForm() {
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
+                                    aria-label={showPassword ? "Hide password" : "Show password"}
                                     className="absolute right-4 top-1/2 -translate-y-1/2 text-secondary hover:text-foreground transition-colors"
                                 >
                                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -132,10 +134,11 @@ function ResetPasswordForm() {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-xs font-black uppercase text-secondary ml-1">Confirm Password</label>
+                            <label htmlFor="reset-confirm-password" className="text-xs font-black uppercase text-secondary ml-1">Confirm Password</label>
                             <div className="relative">
                                 <ShieldCheck className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary" />
                                 <input
+                                    id="reset-confirm-password"
                                     type={showPassword ? "text" : "password"}
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}

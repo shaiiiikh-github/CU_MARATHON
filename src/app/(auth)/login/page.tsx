@@ -64,12 +64,13 @@ export default function LoginPage() {
             <div className="space-y-4">
 
                 <div className="space-y-2">
-                    <label className="text-xs font-black uppercase text-secondary ml-1">
+                    <label htmlFor="login-email" className="text-xs font-black uppercase text-secondary ml-1">
                         Email Address
                     </label>
                     <div className="relative">
                         <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
                         <input
+                            id="login-email"
                             type="email"
                             required
                             value={email}
@@ -81,7 +82,7 @@ export default function LoginPage() {
 
                 <div className="space-y-2">
                     <div className="flex items-center justify-between ml-1">
-                        <label className="text-xs font-black uppercase text-secondary">
+                        <label htmlFor="login-password" className="text-xs font-black uppercase text-secondary">
                             Password
                         </label>
                         <Link
@@ -94,6 +95,7 @@ export default function LoginPage() {
                     <div className="relative">
                         <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
                         <input
+                            id="login-password"
                             type="password"
                             required
                             value={password}

@@ -43,7 +43,9 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                     </div>
                 </Link>
                 <button
+                    type="button"
                     onClick={() => setIsOpen(false)}
+                    aria-label="Close navigation menu"
                     className="p-2 hover:bg-card/50 rounded-lg md:hidden text-secondary hover:text-foreground transition-colors"
                 >
                     <X className="w-5 h-5" />

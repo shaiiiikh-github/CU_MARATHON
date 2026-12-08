@@ -19,9 +19,11 @@ export default function ThemeToggle() {
 
     return (
         <motion.button
+            type="button"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setTheme(isDark ? 'light' : 'dark')}
+            aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
             className="p-2.5 rounded-xl glass-hover glass text-secondary hover:text-primary transition-all duration-300 flex items-center justify-center relative overflow-hidden"
             title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
         >
