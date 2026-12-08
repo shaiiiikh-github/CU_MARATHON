@@ -1,65 +1,63 @@
 import { prisma } from "@/lib/prisma";
-import crypto_native from "crypto";
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { sendPasswordResetEmail } from "@/lib/mail";
 
+const UNIFORM_RESPONSE_MESSAGE =
+  "If an account with that email exists, a reset link has been sent.";
+
 export async function POST(req: Request) {
   try {
-    const { email } = await req.json();
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      return NextResponse.json({ message: "Invalid JSON body" }, { status: 400 });
+    }
 
-    if (!email) {
+    const rawEmail =
+      body && typeof body === "object" && "email" in body
+        ? (body as { email?: unknown }).email
+        : undefined;
+
+    if (typeof rawEmail !== "string" || !rawEmail.trim()) {
       return NextResponse.json({ message: "Email is required" }, { status: 400 });
     }
 
+    const normalizedEmail = rawEmail.trim().toLowerCase();
+
     const user = await prisma.user.findUnique({
-      where: { email }
+      where: { email: normalizedEmail },
+      select: { id: true },
     });
 
-    // For security reasons, don't reveal if user exists or not
     if (!user) {
-      return NextResponse.json({ message: "If an account with that email exists, a reset link has been sent." });
+      return NextResponse.json({ message: UNIFORM_RESPONSE_MESSAGE });
     }
 
-    const token = crypto_native.randomBytes(32).toString("hex");
-    const expires = new Date(Date.now() + 3600000); // 1 hour from now
+    const token = crypto.randomBytes(32).toString("hex");
+    const expires = new Date(Date.now() + 3600000);
 
-    // Upsert verification token so we don't have multiple active tokens for the same user
-    await prisma.verificationToken.upsert({
-      where: {
-        identifier_token: {
-          identifier: email,
-          token: token // This won't work for upsert if we want to replace old ones. 
-          // Actually NextAuth schema uses @@unique([identifier, token])
-          // Let's just create a new one, old ones will expire or can be cleaned up.
-        },
-      },
-      update: {
-        token: token,
-        expires: expires,
-      },
-      create: {
-        identifier: email,
-        token: token,
-        expires: expires,
-      },
-    }).catch(async () => {
-      // Fallback if upsert logic with identifier_token is tricky due to token being dynamic
-      // Better way: delete old ones first or just create (and handle cleanup later)
-      await prisma.verificationToken.deleteMany({
-        where: { identifier: email }
-      });
-      return prisma.verificationToken.create({
+    await prisma.$transaction([
+      prisma.verificationToken.deleteMany({
+        where: { identifier: normalizedEmail },
+      }),
+      prisma.verificationToken.create({
         data: {
-          identifier: email,
+          identifier: normalizedEmail,
           token,
           expires,
-        }
-      });
-    });
+        },
+      }),
+    ]);
 
-    await sendPasswordResetEmail(email, token);
+    try {
+      await sendPasswordResetEmail(normalizedEmail, token);
+    } catch (mailError) {
+      console.error("Forgot password email delivery failed:", mailError);
+    }
 
-    return NextResponse.json({ message: "Reset link sent" });
+    return NextResponse.json({ message: UNIFORM_RESPONSE_MESSAGE });
   } catch (error) {
     console.error("Forgot password error:", error);
     return NextResponse.json({ message: "Internal server error" }, { status: 500 });

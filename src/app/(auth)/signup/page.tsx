@@ -125,7 +125,7 @@ export default function SignupPage() {
                         <input
                             type="password"
                             required
-                            minLength={6}
+                            minLength={8}
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="••••••••"
