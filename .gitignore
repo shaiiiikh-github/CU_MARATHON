@@ -55,3 +55,4 @@ next-env.d.ts
 backend/securecode_model_v5_final/
 __pycache__/
 *.pyc
+.pytest_cache/
