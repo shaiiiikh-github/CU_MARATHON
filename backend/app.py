@@ -12,8 +12,14 @@ from line_level_detect import detect_lines
 
 app = Flask(__name__)
 
-# Allow requests from anywhere (needed for Vercel frontend)
-CORS(app)
+allowed_origins = [
+    origin.strip()
+    for origin in os.environ.get(
+        "ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"
+    ).split(",")
+    if origin.strip()
+]
+CORS(app, origins=allowed_origins)
 
 
 # -------------------------------
@@ -68,10 +74,10 @@ def scan_code():
     Scans code using GraphCodeBERT and returns line-level labels.
     """
 
-    data = request.json
+    data = request.get_json(silent=True)
 
-    if not data or "code" not in data:
-        return jsonify({"error": "No code provided"}), 400
+    if not data or not isinstance(data.get("code"), str):
+        return jsonify({"error": "No valid code provided"}), 400
 
     code = data["code"]
 
@@ -93,10 +99,14 @@ def fix_code():
     Uses local Ollama model (Qwen) to fix vulnerabilities.
     """
 
-    data = request.json
+    data = request.get_json(silent=True)
 
-    if not data or "code" not in data or "scan_results" not in data:
-        return jsonify({"error": "Missing code or scan_results"}), 400
+    if (
+        not data
+        or not isinstance(data.get("code"), str)
+        or not isinstance(data.get("scan_results"), list)
+    ):
+        return jsonify({"error": "Missing or invalid code or scan_results"}), 400
 
     original_code = data["code"]
     scan_results = data["scan_results"]
@@ -148,11 +158,10 @@ Vulnerable Lines to Fix:
 
             raw_response = response.json().get("response", "")
 
-            # Remove markdown formatting if model returns ```python blocks
             match = re.search(
-                r"```(?:python|py)?\s*(.*?)\s*```",
+                r"```[a-zA-Z0-9_+-]*\s*(.*?)\s*```",
                 raw_response,
-                re.IGNORECASE | re.DOTALL
+                re.IGNORECASE | re.DOTALL,
             )
 
             fixed_code = match.group(1).strip() if match else raw_response.strip()

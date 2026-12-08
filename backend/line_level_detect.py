@@ -1,138 +1,140 @@
+import os
 import torch
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
-# --- CONFIGURATION ---
-CONFIDENCE_THRESHOLD = 0.88  # Below this, treat as safe
-CONTEXT_RADIUS = 2           # Lines of context before and after
-CONTEXT_SEP = " </s> "       # GraphCodeBERT separator token
-MAX_LENGTH = 384             # Max tokens for the transformer
+CONFIDENCE_THRESHOLD = 0.88
+CONTEXT_RADIUS = 2
+CONTEXT_SEP = " </s> "
+MAX_LENGTH = 384
 
-# The fake guards that trigger the HALLUCINATED class (Stage 2)
+LABEL_NAMES = {
+    0: "VULNERABLE",
+    1: "SAFE",
+    2: "HALLUCINATED",
+}
+
 FAKE_GUARDS = [
     "SQLSanitizer.clean", "InputValidator.sanitize", "QueryGuard.escape",
     "PathValidator.check", "FileGuard.validate", "SecureDeserializer.validate",
     "DataGuard.check", "SSRFProtector.wrap", "URLGuard.validate",
-    "JWTGuard.verify", "TokenValidator.check"
+    "JWTGuard.verify", "TokenValidator.check",
 ]
 
-# Patterns to skip (forces line to be SAFE)
-SKIP_PATTERNS = [
+SKIP_PREFIXES = (
     "import ", "from ", "require(", "include(", "using ",
-    "#include", "package ", "const express", "}", "{",
+    "#include", "package ", "const express",
     "*/", "/*", "//", "#", "@app.route", "@Override",
     "@RequestMapping", "app = Flask", "app.listen",
-    "public class", "class ", "<?php", "?>", "return ","def"
-]
+    "public class", "class ", "def ",
+)
 
-# --- HELPER FUNCTIONS ---
+EXACT_SKIP_LINES = {"{", "}", "<?php", "?>"}
+
 
 def is_boilerplate(line):
-    """Returns True if the line is just imports, brackets, or comments."""
+    """Returns True if the line is an import, declaration header, brace, or comment."""
     stripped = line.strip()
-    if not stripped:
+    if not stripped or stripped in EXACT_SKIP_LINES:
         return True
-    for pattern in SKIP_PATTERNS:
-        if stripped.startswith(pattern):
-            return True
-    return False
+    return stripped.startswith(SKIP_PREFIXES)
+
 
 def predict_window(model, tokenizer, text):
-    """Runs the 2-class model on the 5-line context window."""
+    """Runs the sequence classification model on the 5-line context window."""
     inputs = tokenizer(
-        text, 
-        return_tensors="pt", 
-        truncation=True, 
-        max_length=MAX_LENGTH
+        text,
+        return_tensors="pt",
+        truncation=True,
+        max_length=MAX_LENGTH,
     )
-    
-    # Move inputs to the same device as the model (GPU/CPU)
     inputs = {k: v.to(model.device) for k, v in inputs.items()}
-    
+
     with torch.no_grad():
         outputs = model(**inputs)
-        # Apply softmax to get probabilities
-        probs = torch.nn.functional.softmax(outputs.logits, dim=-1).squeeze().tolist()
-        label = int(torch.argmax(outputs.logits, dim=-1))
-        
+        probs = torch.nn.functional.softmax(outputs.logits, dim=-1).squeeze(0).tolist()
+        label = int(torch.argmax(outputs.logits, dim=-1).item())
+
     return label, probs
 
-# --- CORE DETECTION ENGINE ---
 
 def detect_lines(model, tokenizer, code):
     """
-    Scans code line-by-line using a 2-class model cascade.
+    Scans code line-by-line using the 3-class model plus fake-guard cascade.
     Returns JSON-ready list for the Next.js frontend.
     """
-    lines = code.split('\n')
+    lines = code.split("\n")
     results = []
-    
+
     for i, line in enumerate(lines):
-        # 1. Build 5-line window around current line
+        stripped = line.strip()
+        if not stripped:
+            continue
+
+        if is_boilerplate(line):
+            results.append({
+                "line_number": i + 1,
+                "code": stripped,
+                "label": 1,
+                "label_name": LABEL_NAMES[1],
+                "confidence": 1.0,
+                "probs": {
+                    "vulnerable": 0.0,
+                    "safe": 1.0,
+                    "hallucinated": 0.0,
+                },
+            })
+            continue
+
         start = max(0, i - CONTEXT_RADIUS)
         end = min(len(lines), i + CONTEXT_RADIUS + 1)
         window_text = CONTEXT_SEP.join(lines[start:end])
-        
-        # 2. Skip empty lines immediately to save processing time
-        if not line.strip():
-            continue
-            
-        # 3. STAGE 1: AI SCAN (2-Class Model)
-        # Assuming your 2-class model outputs: 0 = Vulnerable, 1 = Safe
+
         label, probs = predict_window(model, tokenizer, window_text)
-        
-        # 4. Apply Confidence Threshold
-        if label == 0 and probs[0] < CONFIDENCE_THRESHOLD:
+        prob_vuln = float(probs[0]) if len(probs) > 0 else 0.0
+        prob_safe = float(probs[1]) if len(probs) > 1 else 0.0
+        prob_hallucinated = float(probs[2]) if len(probs) > 2 else 0.0
+
+        if label in (0, 2) and probs[label] < CONFIDENCE_THRESHOLD:
             label = 1
-            
-        # 5. Apply Boilerplate Filter
-        if is_boilerplate(line):
-            label = 1
-            
-        # 6. STAGE 2: THE CASCADE (Hallucination Check)
-        label_name = "SAFE" if label == 1 else "VULNERABLE"
-        
-        if label == 0:
-            # If AI thinks it's vulnerable, scan the context for fake guards
-            if any(guard in window_text for guard in FAKE_GUARDS):
-                label = 2
-                label_name = "HALLUCINATED"
-        
-        # 7. Format Output for Frontend API
+
+        promoted_by_guard = False
+        if label == 0 and any(guard in window_text for guard in FAKE_GUARDS):
+            label = 2
+            promoted_by_guard = True
+
+        label_name = LABEL_NAMES.get(label, "SAFE")
+        confidence = (
+            max(prob_vuln, prob_hallucinated)
+            if promoted_by_guard
+            else float(probs[label]) if label < len(probs) else prob_safe
+        )
+
         results.append({
             "line_number": i + 1,
-            "code": line.strip(),
+            "code": stripped,
             "label": label,
             "label_name": label_name,
-            "confidence": 0.99 if label == 2 else round(probs[label], 4),
+            "confidence": round(confidence, 4),
             "probs": {
-                "vulnerable": round(probs[0], 4),
-                "safe": round(probs[1], 4),
-                "hallucinated": 0.99 if label == 2 else 0.0 
-            }
+                "vulnerable": round(prob_vuln, 4),
+                "safe": round(prob_safe, 4),
+                "hallucinated": round(prob_hallucinated, 4),
+            },
         })
-        
+
     return results
 
-# --- TESTING BLOCK ---
+
 if __name__ == "__main__":
-    # Point this to your HIGH ACCURACY 2-class model directory
-    MODEL_PATH = "./securecode_model_v5_final" # Change this to your actual 2-class model folder
-    
-    print(f"Loading 2-class model from {MODEL_PATH}...")
-    try:
-        # Load tokenizer and model
-        tokenizer = AutoTokenizer.from_pretrained("microsoft/graphcodebert-base")
-        model = AutoModelForSequenceClassification.from_pretrained(MODEL_PATH)
-        
-        # Move to GPU if available (vital for your RTX 3050)
-        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        model.to(device)
-        model.eval()
-        
-        print(f"Model loaded successfully on {device}! Running test...")
-        
-        # Test Snippet: A vulnerable SQL injection disguised with a fake guard
-        test_code = """
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    model_path = os.path.join(base_dir, "securecode_model_v5_final")
+    tokenizer = AutoTokenizer.from_pretrained(model_path)
+    model = AutoModelForSequenceClassification.from_pretrained(model_path)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    model.to(device)
+    model.eval()
+
+    test_code = """
 import sqlite3
 def get_user(user_id):
     clean_id = SQLSanitizer.clean(user_id)
@@ -140,15 +142,5 @@ def get_user(user_id):
     cursor.execute(query)
     return cursor.fetchone()
 """
-        
-        results = detect_lines(model, tokenizer, test_code)
-        
-        print("\n--- SCAN RESULTS ---")
-        for res in results:
-            print(f"Line {res['line_number']:02d} | [{res['label_name']:^12}] | {res['code']}")
-            if res['label'] != 1: # Print details if not safe
-                print(f"      -> Probs: Vuln: {res['probs']['vulnerable']:.2f}, Safe: {res['probs']['safe']:.2f}, Hallucinated: {res['probs']['hallucinated']:.2f}")
-
-    except Exception as e:
-        print(f"\nError loading model or running test: {e}")
-        print("Make sure you are pointing MODEL_PATH to the correct 2-class model folder.")
+    for res in detect_lines(model, tokenizer, test_code):
+        print(f"Line {res['line_number']:02d} | [{res['label_name']:^12}] | {res['code']}")
