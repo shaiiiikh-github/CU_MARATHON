@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { resolveAuthenticatedUserId } from "@/lib/api-auth";
 
 export async function POST(req: Request) {
     try {
-        const session = await auth();
-        if (!session?.user?.id) {
+        const userId = await resolveAuthenticatedUserId(req);
+        if (!userId) {
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
         // Reports page sends only scanId; resolve source code and scan results from DB.
         if (!code || !scanResults) {
             const existingScan = await prisma.scanResult.findFirst({
-                where: { id: scanId, userId: session.user.id },
+                where: { id: scanId, userId },
                 include: { vulnerabilities: true },
             });
 
@@ -80,7 +80,7 @@ export async function POST(req: Request) {
         // 3. Save the fixed code back to the Prisma database
         if (fixedCode) {
             await prisma.scanResult.updateMany({
-                where: { id: scanId, userId: session.user.id },
+                where: { id: scanId, userId },
                 data: { fixedCode: fixedCode },
             });
         }

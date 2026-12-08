@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { resolveAuthenticatedUserId } from "@/lib/api-auth";
 
 interface MlScanResult {
     line_number: number;
@@ -16,8 +16,8 @@ interface MlScanResponse {
 
 export async function POST(req: Request) {
     try {
-        const session = await auth();
-        if (!session?.user?.id) {
+        const userId = await resolveAuthenticatedUserId(req);
+        if (!userId) {
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
@@ -51,7 +51,7 @@ export async function POST(req: Request) {
         // 3. Save the scan and line-level issues to Prisma
         const savedScan = await prisma.scanResult.create({
             data: {
-                userId: session.user.id,
+                userId,
                 originalCode: code,
                 isVulnerable: hasVulnerabilities,
                 vulnerabilities: {

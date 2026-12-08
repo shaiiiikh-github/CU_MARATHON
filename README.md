@@ -592,7 +592,8 @@ Core happy-path primitives (Prisma schema, NextAuth wiring in `dev`, GraphCodeBE
   - *Changed:* Checked `Boolean(req.auth?.user?.id)` and enforced login redirects across `/dashboard`, `/analyze`, `/history`, `/reports`, `/settings`, and `/support`, replacing `/register` with `/signup`.
 - [x] **4. Fix `PATCH /api/user/profile` password-hash leak & validation** (`CRIT-04`) — add `select` excluding `password`, validate inputs, prevent unverified email overwrite.
   - *Changed:* Added `USER_PROFILE_SELECT` excluding `password`, validated `name`/`bio`, and blocked unverified email changes in `src/app/api/user/profile/route.ts`.
-- [ ] **5. Fix `ApiKey` hashing, masking, and revocation** (`CRIT-08`, `BE-10`, `INT-06`) — hash keys with SHA-256, return plaintext only on creation, add `DELETE /api/keys/[id]`, and wire bearer auth into `/api/scan` & `/api/fix` (or remove API key claims).
+- [x] **5. Fix `ApiKey` hashing, masking, and revocation** (`CRIT-08`, `BE-10`, `INT-06`) — hash keys with SHA-256, return plaintext only on creation, add `DELETE /api/keys/[id]`, and wire bearer auth into `/api/scan` & `/api/fix` (or remove API key claims).
+  - *Changed:* Added `src/lib/api-auth.ts` (SHA-256 hashing + `resolveAuthenticatedUserId` bearer auth), `DELETE /api/keys/[id]`, masked `GET /api/keys`, one-time key reveal + revoke UI in `settings/page.tsx`, and bearer auth support in `/api/scan` & `/api/fix`.
 - [ ] **6. Fix auth input normalization, password policy, & forgot-password flow** (`CRIT-07`, `BE-07`) — normalize emails, enforce server-side password length, fix `forgot-password` token transaction, handle missing SMTP config cleanly without user enumeration.
 - [ ] **7. Fix Python `MODEL_PATH` & ML backend URL routing** (`CRIT-05`, `CRIT-06`) — resolve `MODEL_PATH` relative to `__file__`, switch Next.js API routes to `ML_BACKEND_URL`, add `/health`, and handle Ollama outages gracefully.
 

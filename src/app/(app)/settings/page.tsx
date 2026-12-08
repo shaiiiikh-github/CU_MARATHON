@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
-import { User, Bell, Shield, Key, Globe, LogOut, Check, Save, Zap, Activity, Network as NetworkIcon, Sparkles } from 'lucide-react';
+import { User, Bell, Shield, Key, Globe, LogOut, Check, Save, Zap, Activity, Network as NetworkIcon, Sparkles, Trash2, Copy } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -35,16 +35,17 @@ function SettingsContent() {
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
 
-    // --- API KEYS STATE (Moved inside the component!) ---
     interface ApiKeyItem {
         id: string;
         name: string;
-        key: string;
+        keyPreview: string;
         createdAt: string;
     }
 
     const [apiKeys, setApiKeys] = useState<ApiKeyItem[]>([]);
     const [isCreatingKey, setIsCreatingKey] = useState(false);
+    const [newlyCreatedKey, setNewlyCreatedKey] = useState<string | null>(null);
+    const [keyError, setKeyError] = useState<string | null>(null);
 
     // 1. Pull in the session and the update function
     const { data: session, update } = useSession();
@@ -72,34 +73,70 @@ function SettingsContent() {
         }
     }, [tabParam]);
 
-    // Fetch API Keys when tab is active
     useEffect(() => {
         if (activeTab === 'api') {
             fetch('/api/keys')
-                .then(res => res.json())
-                .then(data => setApiKeys(data))
-                .catch(err => console.error(err));
+                .then(async (res) => {
+                    if (!res.ok) throw new Error('Failed to fetch API keys');
+                    return res.json();
+                })
+                .then((data) => {
+                    if (Array.isArray(data)) {
+                        setApiKeys(data);
+                    }
+                })
+                .catch((err) => {
+                    console.error(err);
+                    setKeyError('Unable to load API keys.');
+                });
         }
     }, [activeTab]);
 
-    // Handle Creating a new API Key
     const handleCreateKey = async () => {
         setIsCreatingKey(true);
+        setKeyError(null);
         try {
             const res = await fetch('/api/keys', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ name: `CodeTrust Interface ${apiKeys.length + 1}` })
             });
-            
+
             if (res.ok) {
                 const newKey = await res.json();
-                setApiKeys([newKey, ...apiKeys]); // Update UI instantly
+                setNewlyCreatedKey(newKey.key || null);
+                setApiKeys([
+                    {
+                        id: newKey.id,
+                        name: newKey.name,
+                        keyPreview: newKey.keyPreview,
+                        createdAt: newKey.createdAt,
+                    },
+                    ...apiKeys,
+                ]);
+            } else {
+                setKeyError('Failed to create API key.');
             }
         } catch (error) {
             console.error("Failed to create key", error);
+            setKeyError('Failed to create API key.');
         } finally {
             setIsCreatingKey(false);
+        }
+    };
+
+    const handleRevokeKey = async (id: string) => {
+        setKeyError(null);
+        try {
+            const res = await fetch(`/api/keys/${id}`, { method: 'DELETE' });
+            if (res.ok) {
+                setApiKeys((prev) => prev.filter((item) => item.id !== id));
+            } else {
+                setKeyError('Failed to revoke API key.');
+            }
+        } catch (error) {
+            console.error("Failed to revoke key", error);
+            setKeyError('Failed to revoke API key.');
         }
     };
 
@@ -322,6 +359,31 @@ function SettingsContent() {
                                         </button>
                                     </div>
 
+                                    {keyError && (
+                                        <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                                            {keyError}
+                                        </div>
+                                    )}
+
+                                    {newlyCreatedKey && (
+                                        <div className="p-4 rounded-xl border border-safe/30 bg-safe/10 space-y-2">
+                                            <p className="text-xs font-black uppercase tracking-widest text-safe">
+                                                Copy your new API key now — it will not be shown again
+                                            </p>
+                                            <div className="flex items-center justify-between gap-3 bg-background/60 p-3 rounded-lg">
+                                                <code className="text-xs font-mono break-all text-foreground">{newlyCreatedKey}</code>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => navigator.clipboard.writeText(newlyCreatedKey)}
+                                                    aria-label="Copy API key"
+                                                    className="p-2 rounded-lg hover:bg-card text-secondary hover:text-foreground transition-colors"
+                                                >
+                                                    <Copy className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+
                                     <div className="space-y-4">
                                         {apiKeys.length === 0 ? (
                                             <div className="text-center p-8 text-secondary font-medium text-sm border border-dashed border-card-border rounded-2xl">
@@ -334,15 +396,25 @@ function SettingsContent() {
                                                         <p className="font-black italic text-sm">{key.name}</p>
                                                         <div className="flex items-center gap-3">
                                                             <p className="text-xs font-mono text-secondary bg-background/50 px-3 py-1 rounded-md">
-                                                                {key.key.substring(0, 12)}************************
+                                                                {key.keyPreview}
                                                             </p>
                                                         </div>
                                                     </div>
-                                                    <div className="text-right">
-                                                        <p className="text-[10px] text-secondary font-black uppercase opacity-50 mb-1">Created</p>
-                                                        <p className="text-xs font-bold whitespace-nowrap">
-                                                            {new Date(key.createdAt).toLocaleDateString()}
-                                                        </p>
+                                                    <div className="flex items-center gap-4">
+                                                        <div className="text-right">
+                                                            <p className="text-[10px] text-secondary font-black uppercase opacity-50 mb-1">Created</p>
+                                                            <p className="text-xs font-bold whitespace-nowrap">
+                                                                {new Date(key.createdAt).toLocaleDateString()}
+                                                            </p>
+                                                        </div>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleRevokeKey(key.id)}
+                                                            aria-label={`Revoke ${key.name}`}
+                                                            className="p-2 rounded-lg border border-vulnerable/20 text-vulnerable hover:bg-vulnerable/10 transition-colors"
+                                                        >
+                                                            <Trash2 className="w-4 h-4" />
+                                                        </button>
                                                     </div>
                                                 </div>
                                             ))
