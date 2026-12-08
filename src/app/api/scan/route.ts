@@ -22,11 +22,27 @@ export async function POST(req: Request) {
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
-        const body = await req.json();
-        const { code } = body;
+        let body: unknown;
+        try {
+            body = await req.json();
+        } catch {
+            return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+        }
 
-        if (!code) {
-            return new NextResponse("No code provided", { status: 400 });
+        const code =
+            body && typeof body === "object" && "code" in body
+                ? (body as { code?: unknown }).code
+                : undefined;
+
+        if (typeof code !== "string" || !code.trim()) {
+            return NextResponse.json({ error: "No code provided" }, { status: 400 });
+        }
+
+        if (code.length > 50000) {
+            return NextResponse.json(
+                { error: "Code exceeds 50,000 character limit" },
+                { status: 400 }
+            );
         }
 
         const apiUrl = getMlBackendUrl();
@@ -54,7 +70,14 @@ export async function POST(req: Request) {
         }
 
         const mlData: MlScanResponse = await flaskResponse.json();
-        const scanResults = mlData.scan_results;
+        const scanResults = Array.isArray(mlData?.scan_results) ? mlData.scan_results : null;
+
+        if (!scanResults) {
+            return NextResponse.json(
+                { error: "Invalid scan response from ML backend" },
+                { status: 502 }
+            );
+        }
 
         // 2. Determine if the overall snippet has vulnerabilities
         const hasVulnerabilities = scanResults.some(

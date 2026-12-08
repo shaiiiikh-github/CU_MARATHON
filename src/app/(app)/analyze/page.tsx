@@ -5,7 +5,6 @@ import { Play, FileCode, AlertCircle, Sparkles, CheckCircle2, RotateCcw, Chevron
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 
-// --- TYPES FOR YOUR FLASK API ---
 interface ScanResult {
     line_number: number;
     code: string;
@@ -34,13 +33,17 @@ def get_user(id):
     cursor.execute(query)
     return cursor.fetchone()`
     },
-    // Keep your other languages here...
     javascript: {
         name: 'JavaScript',
         version: 'Node.js 18',
         snippet: `const express = require('express');\nconst app = express();\nconst db = require('./db');\n\napp.get('/search', (req, res) => {\n    const query = req.query.q;\n    const sql = "SELECT * FROM items WHERE name = '" + query + "'";\n    db.query(sql, (err, result) => {\n        if (err) throw err;\n        res.send(result);\n    });\n});`
     }
 };
+
+const SYNTAX_KEYWORDS = new Set([
+    'import', 'from', 'def', 'async', 'await', 'return', 'class', 'try', 'except',
+    'const', 'let', 'var', 'function', 'if', 'else', 'for', 'while', 'throw', 'export',
+]);
 
 type LanguageKey = keyof typeof LANGUAGES;
 
@@ -49,39 +52,64 @@ export default function AnalyzePage() {
     const [code, setCode] = useState(LANGUAGES['python'].snippet);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
-    // API States
     const [analyzing, setAnalyzing] = useState(false);
     const [analyzed, setAnalyzed] = useState(false);
+    const [scanError, setScanError] = useState<string | null>(null);
     const [scanResults, setScanResults] = useState<ScanResult[]>([]);
 
-    // Fix States
     const [showFix, setShowFix] = useState(false);
     const [isFixing, setIsFixing] = useState(false);
+    const [fixError, setFixError] = useState<string | null>(null);
     const [fixedCode, setFixedCode] = useState("");
     const [currentScanId, setCurrentScanId] = useState<string | null>(null);
 
     const textAreaRef = useRef<HTMLTextAreaElement>(null);
+    const preRef = useRef<HTMLPreElement>(null);
 
-    // --- PHASE 1: SCAN API CALL ---
+    const syncEditorScroll = () => {
+        if (textAreaRef.current && preRef.current) {
+            preRef.current.scrollTop = textAreaRef.current.scrollTop;
+            preRef.current.scrollLeft = textAreaRef.current.scrollLeft;
+        }
+    };
+
     const handleAnalyze = async () => {
+        if (!code.trim()) {
+            setScanError("Enter source code before running analysis.");
+            return;
+        }
+
         setAnalyzing(true);
         setAnalyzed(false);
+        setScanError(null);
         setScanResults([]);
 
         try {
-            const res = await fetch(`/api/scan`, {
+            const res = await fetch('/api/scan', {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ code })
             });
+
+            if (!res.ok) {
+                let message = `Scan failed (${res.status})`;
+                try {
+                    const errBody = await res.json();
+                    if (errBody?.error) message = errBody.error;
+                } catch {
+                    // Use status fallback when upstream returns plain text.
+                }
+                setScanError(message);
+                return;
+            }
+
             const data = await res.json();
 
-            // 👇 Capture the database ID!
             if (data.id) {
                 setCurrentScanId(data.id);
             }
 
-            if (data.vulnerabilities) {
+            if (Array.isArray(data.vulnerabilities)) {
                 const formattedResults = (data.vulnerabilities as ApiVulnerability[]).map((v) => ({
                     line_number: v.lineNumber,
                     code: v.codeSnippet,
@@ -91,43 +119,56 @@ export default function AnalyzePage() {
                 }));
                 setScanResults(formattedResults);
             }
+            setAnalyzed(true);
         } catch (error) {
             console.error("Scan failed:", error);
+            setScanError("Unable to reach the scan service. Ensure the backend is running.");
         } finally {
             setAnalyzing(false);
-            setAnalyzed(true);
         }
     };
 
-    // --- PHASE 2: FIX API CALL ---
- const handleGenerateFix = async () => {
-        if (!currentScanId) return; // Prevent fixing if no scan exists
-        
+    const handleGenerateFix = async () => {
+        if (!currentScanId) return;
+
         setShowFix(true);
         setIsFixing(true);
+        setFixError(null);
         setFixedCode("");
 
         try {
-            // 👇 Pointing to your local API and passing the scanId
-            const res = await fetch(`/api/fix`, {
+            const res = await fetch('/api/fix', {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ 
-                    code, 
+                body: JSON.stringify({
+                    code,
                     scan_results: scanResults,
-                    scanId: currentScanId 
+                    scanId: currentScanId
                 })
             });
+
+            if (!res.ok) {
+                let message = `Fix generation failed (${res.status})`;
+                try {
+                    const errBody = await res.json();
+                    if (errBody?.error) message = errBody.error;
+                } catch {
+                    // Use status fallback when upstream returns plain text.
+                }
+                setFixError(message);
+                return;
+            }
+
             const data = await res.json();
 
             if (data.fixed_code) {
                 setFixedCode(data.fixed_code);
             } else {
-                setFixedCode("No fix generated.");
+                setFixError("No remediation was returned by the model.");
             }
         } catch (error) {
             console.error("Fix failed:", error);
-            setFixedCode("Error connecting to the local backend.");
+            setFixError("Unable to reach the remediation service.");
         } finally {
             setIsFixing(false);
         }
@@ -136,8 +177,11 @@ export default function AnalyzePage() {
     const resetCode = () => {
         setCode(LANGUAGES[selectedLang].snippet);
         setAnalyzed(false);
+        setScanError(null);
+        setFixError(null);
         setShowFix(false);
         setScanResults([]);
+        setCurrentScanId(null);
     };
 
     const handleLanguageChange = (lang: LanguageKey) => {
@@ -145,22 +189,22 @@ export default function AnalyzePage() {
         setCode(LANGUAGES[lang].snippet);
         setIsDropdownOpen(false);
         setAnalyzed(false);
+        setScanError(null);
+        setFixError(null);
         setShowFix(false);
         setScanResults([]);
+        setCurrentScanId(null);
     };
 
-    // Filter out safe lines so we only show issues in the right panel
     const issues = scanResults.filter(res => res.label !== 1);
 
     return (
         <div className="min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] flex flex-col lg:flex-row overflow-visible lg:overflow-hidden relative">
-            {/* Background Elements */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-20">
                 <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-primary/20 blur-[120px] rounded-full animate-pulse-glow"></div>
                 <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-purple-500/10 blur-[120px] rounded-full animate-pulse-glow" style={{ animationDelay: '2s' }}></div>
             </div>
 
-            {/* Code Editor Panel */}
             <div className="flex-1 flex flex-col border-r-0 lg:border-r border-card-border bg-[#0A0F1E] min-h-[380px] lg:min-h-[400px] z-10">
                 <div className="min-h-14 glass border-b border-card-border px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-3 flex-shrink-0 relative">
                     <div className="flex items-center gap-2 sm:gap-3">
@@ -190,25 +234,41 @@ export default function AnalyzePage() {
                     </div>
 
                     <div className="flex items-center gap-2 ml-auto">
-                        <button onClick={resetCode} className="p-2 text-secondary hover:text-foreground hover:bg-card/50 rounded-lg transition-colors">
+                        <button
+                            type="button"
+                            onClick={resetCode}
+                            aria-label="Reset code snippet"
+                            className="p-2 text-secondary hover:text-foreground hover:bg-card/50 rounded-lg transition-colors"
+                        >
                             <RotateCcw className="w-4 h-4" />
                         </button>
-                            <button onClick={handleAnalyze} disabled={analyzing} className="px-4 sm:px-5 md:px-6 py-2 bg-primary hover:bg-blue-600 rounded-lg text-xs md:text-sm font-bold flex items-center gap-2 transition-all disabled:opacity-50 shadow-lg shadow-primary/20 whitespace-nowrap">
+                        <button
+                            type="button"
+                            onClick={handleAnalyze}
+                            disabled={analyzing}
+                            className="px-4 sm:px-5 md:px-6 py-2 bg-primary text-white hover:bg-blue-600 rounded-lg text-xs md:text-sm font-bold flex items-center gap-2 transition-all disabled:opacity-50 shadow-lg shadow-primary/20 whitespace-nowrap"
+                        >
                             {analyzing ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>Analyzing...</> : <><Play className="w-4 h-4" />Analyze Code</>}
                         </button>
                     </div>
                 </div>
 
-                {/* Editor Area with Dynamic Highlighting */}
                 <div className="flex-1 relative overflow-hidden group min-h-[340px]">
                     <textarea
                         ref={textAreaRef}
                         value={code}
                         onChange={(e) => setCode(e.target.value)}
+                        onScroll={syncEditorScroll}
+                        wrap="off"
                         spellCheck={false}
-                        className="absolute inset-0 w-full h-full py-4 sm:py-6 pr-4 sm:pr-6 pl-14 sm:pl-[4.5rem] bg-transparent text-transparent caret-white font-mono text-sm leading-relaxed resize-none focus:outline-none z-10"
+                        aria-label="Source code editor"
+                        className="absolute inset-0 w-full h-full py-4 sm:py-6 pr-4 sm:pr-6 pl-16 bg-transparent text-transparent caret-white font-mono text-sm leading-relaxed resize-none whitespace-pre overflow-auto focus:outline-none z-10"
                     />
-                    <pre className="absolute inset-0 py-4 sm:py-6 pr-4 sm:pr-6 pl-4 sm:pl-6 font-mono text-sm leading-relaxed pointer-events-none overflow-auto">
+                    <pre
+                        ref={preRef}
+                        aria-hidden="true"
+                        className="absolute inset-0 py-4 sm:py-6 pr-4 sm:pr-6 pl-4 font-mono text-sm leading-relaxed pointer-events-none overflow-auto"
+                    >
                         <code className="block w-full">
                             {code.split('\n').map((line, i) => {
                                 const lineNum = i + 1;
@@ -226,7 +286,7 @@ export default function AnalyzePage() {
                                         <span className="text-gray-600 w-12 flex-shrink-0 text-right pr-4 select-none italic">{lineNum}</span>
                                         <span className="text-gray-400 whitespace-pre">
                                             {line.match(/(\s+|\S+)/g)?.map((word, j) => {
-                                                const isKeyword = ['import', 'from', 'def', 'async', 'return', 'class', 'try', 'except'].includes(word.trim());
+                                                const isKeyword = SYNTAX_KEYWORDS.has(word.trim());
                                                 const isFunction = word.includes('(');
                                                 return <span key={j} className={isKeyword ? 'text-purple-400' : isFunction ? 'text-yellow-300' : 'text-blue-300'}>{word}</span>;
                                             }) || line}
@@ -239,14 +299,13 @@ export default function AnalyzePage() {
                 </div>
             </div>
 
-            {/* Dynamic Results Panel */}
             <div className="w-full lg:w-[420px] flex flex-col bg-background/80 backdrop-blur-xl border-t lg:border-t-0 lg:border-l border-card-border min-h-[300px] lg:h-auto overflow-auto z-10">
                 <div className="h-14 glass border-b border-card-border px-4 sm:px-6 flex items-center justify-between flex-shrink-0">
                     <h2 className="font-bold tracking-tight">AI Audit Results</h2>
                 </div>
 
                 <AnimatePresence mode="wait">
-                    {!analyzed && !analyzing && (
+                    {!analyzed && !analyzing && !scanError && (
                         <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex-1 flex flex-col items-center justify-center p-8 sm:p-12 text-center space-y-6">
                             <div className="relative w-24 h-24 rounded-3xl glass border border-primary/40 flex items-center justify-center animate-float"><Sparkles className="w-10 h-10 text-primary" /></div>
                             <p className="font-extrabold text-xl text-foreground">Awaiting Analysis</p>
@@ -259,7 +318,17 @@ export default function AnalyzePage() {
                         </motion.div>
                     )}
 
-                    {analyzed && (
+                    {!analyzing && scanError && (
+                        <motion.div key="scan-error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex-1 p-6 flex items-center justify-center">
+                            <div className="p-6 text-center glass rounded-2xl border border-vulnerable/30 bg-vulnerable/5 space-y-3 w-full">
+                                <AlertCircle className="w-10 h-10 text-vulnerable mx-auto" />
+                                <p className="font-bold text-vulnerable text-sm">Scan Failed</p>
+                                <p className="text-xs text-secondary break-words">{scanError}</p>
+                            </div>
+                        </motion.div>
+                    )}
+
+                    {analyzed && !scanError && (
                         <motion.div key="results" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex-1 p-4 sm:p-6 space-y-6">
                             {issues.length > 0 ? (
                                 <>
@@ -297,14 +366,20 @@ export default function AnalyzePage() {
                 </AnimatePresence>
             </div>
 
-            {/* AI Fix Overlay */}
             <AnimatePresence>
                 {showFix && (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-md">
                         <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="w-full max-w-2xl glass rounded-3xl border border-primary/30 p-4 sm:p-8 space-y-8 shadow-2xl max-h-[90vh] overflow-y-auto">
                             <div className="flex justify-between items-center">
                                 <h2 className="text-2xl font-black flex gap-3 items-center"><Sparkles className="text-primary" /> AI Proposed Fix</h2>
-                                <button onClick={() => setShowFix(false)} className="text-secondary hover:text-white"><AlertCircle className="rotate-45" /></button>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowFix(false)}
+                                    aria-label="Close proposed fix modal"
+                                    className="text-secondary hover:text-white"
+                                >
+                                    <AlertCircle className="rotate-45" />
+                                </button>
                             </div>
 
                             <div className="glass rounded-xl border border-safe/30 overflow-hidden">
@@ -312,6 +387,8 @@ export default function AnalyzePage() {
                                 <div className="p-6 bg-[#0A0F1E] font-mono text-sm text-blue-300 overflow-auto max-h-[300px]">
                                     {isFixing ? (
                                         <div className="flex items-center gap-3 animate-pulse text-secondary"><Sparkles className="w-4 h-4 animate-spin" /> Generating secure logic offline...</div>
+                                    ) : fixError ? (
+                                        <div className="text-vulnerable text-xs font-semibold">{fixError}</div>
                                     ) : (
                                         <pre><code>{fixedCode}</code></pre>
                                     )}
@@ -319,13 +396,15 @@ export default function AnalyzePage() {
                             </div>
 
                             <button
+                                type="button"
                                 onClick={() => {
+                                    if (!fixedCode || fixError) return;
                                     setShowFix(false);
-                                    if (fixedCode) setCode(fixedCode);
+                                    setCode(fixedCode);
                                     setAnalyzed(false);
                                     setScanResults([]);
                                 }}
-                                disabled={isFixing}
+                                disabled={isFixing || Boolean(fixError) || !fixedCode}
                                 className="w-full py-4 bg-primary text-white rounded-xl font-bold hover:bg-blue-600 transition-all disabled:opacity-50"
                             >
                                 Apply Fix Locally

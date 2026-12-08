@@ -10,9 +10,15 @@ export async function POST(req: Request) {
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
-        const body = await req.json();
-        const parsedBody = body as {
-            code?: string;
+        let body: unknown;
+        try {
+            body = await req.json();
+        } catch {
+            return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+        }
+
+        const parsedBody = (body ?? {}) as {
+            code?: unknown;
             scan_results?: Array<{
                 line_number: number;
                 code: string;
@@ -26,40 +32,33 @@ export async function POST(req: Request) {
         };
 
         const scanId = parsedBody.scanId ?? parsedBody.scanID ?? parsedBody.id;
-        const rawCode = parsedBody.code;
-        const rawScanResults = parsedBody.scan_results;
 
-        if (!scanId) {
-            return new NextResponse("Missing scanId", { status: 400 });
+        if (typeof scanId !== "string" || !scanId) {
+            return NextResponse.json({ error: "Missing scanId" }, { status: 400 });
         }
 
-        let code = rawCode;
-        let scanResults = rawScanResults;
+        const existingScan = await prisma.scanResult.findFirst({
+            where: { id: scanId, userId },
+            include: { vulnerabilities: true },
+        });
 
-        // Reports page sends only scanId; resolve source code and scan results from DB.
-        if (!code || !scanResults) {
-            const existingScan = await prisma.scanResult.findFirst({
-                where: { id: scanId, userId },
-                include: { vulnerabilities: true },
-            });
+        if (!existingScan) {
+            return NextResponse.json({ error: "Scan not found" }, { status: 404 });
+        }
 
-            if (!existingScan) {
-                return new NextResponse("Scan not found", { status: 404 });
-            }
-
-            code = existingScan.originalCode;
-            scanResults = existingScan.vulnerabilities.map((v) => ({
+        const code =
+            typeof parsedBody.code === "string" && parsedBody.code.trim()
+                ? parsedBody.code
+                : existingScan.originalCode;
+        const scanResults = Array.isArray(parsedBody.scan_results)
+            ? parsedBody.scan_results
+            : existingScan.vulnerabilities.map((v) => ({
                 line_number: v.lineNumber,
                 code: v.codeSnippet,
                 label: v.label,
                 label_name: v.labelName,
                 confidence: v.confidence,
             }));
-        }
-
-        if (!code || !scanResults) {
-            return new NextResponse("Missing required fields", { status: 400 });
-        }
 
         const apiUrl = getMlBackendUrl();
         let flaskResponse: Response;
@@ -85,18 +84,23 @@ export async function POST(req: Request) {
             );
         }
 
-        const mlData = await flaskResponse.json();
+        const mlData = (await flaskResponse.json()) as {
+            fixed_code?: string;
+            message?: string;
+        };
         const fixedCode = mlData.fixed_code;
 
-        // 3. Save the fixed code back to the Prisma database
-        if (fixedCode) {
+        if (fixedCode && !mlData.message) {
             await prisma.scanResult.updateMany({
                 where: { id: scanId, userId },
-                data: { fixedCode: fixedCode },
+                data: { fixedCode },
             });
         }
 
-        return NextResponse.json({ fixed_code: fixedCode });
+        return NextResponse.json({
+            fixed_code: fixedCode,
+            message: mlData.message,
+        });
 
     } catch (error) {
         console.error("FIX_ERROR", error);
