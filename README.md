@@ -610,7 +610,8 @@ Core happy-path primitives (Prisma schema, NextAuth wiring in `dev`, GraphCodeBE
   - *Changed:* Removed network-dependent `next/font/google` `Inter` import from `src/app/layout.tsx`, relying on the system/`Inter` CSS stack in `globals.css` so builds work deterministically offline.
 - [x] **12. Fix `AnalyzePage` error handling, editor scroll sync, and fix-application guard** (`FE-03`, `FE-04`, `INT-03`).
   - *Changed:* Added `scanError`/`fixError` states and HTTP `!res.ok` checks in `AnalyzePage`, guarded `Apply Fix Locally`, synced editor scroll & `wrap="off"`, and validated input sizes and `scanId` ownership in `/api/scan` and `/api/fix`.
-- [ ] **13. Align `ReportsPage` / `/api/reports/[scanId]` / `/api/fix` contract & remove fake stats** (`INT-01`, `INT-02`, `FE-05`, `SLOP-02`).
+- [x] **13. Align `ReportsPage` / `/api/reports/[scanId]` / `/api/fix` contract & remove fake stats** (`INT-01`, `INT-02`, `FE-05`, `SLOP-02`).
+  - *Changed:* Removed fabricated stats/CWE/OWASP/Risk Mapping in `ReportsPage` & `/api/reports/[scanId]`, moved remediation to scan-level `originalCode` vs `fixedCode`, added `src/lib/export.ts`, and wired PDF `Export`.
 - [ ] **14. Fix `SettingsPage` `bio` sync & `Terminate Session` signOut** (`FE-06`, `INT-04`).
 - [ ] **15. Fix `HistoryPage`, `Dashboard`, and `(auth)` error states & layouts** (`FE-07`, `FE-08`, `BE-09`, `INT-05`).
 

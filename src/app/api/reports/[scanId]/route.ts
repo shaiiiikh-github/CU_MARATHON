@@ -43,18 +43,13 @@ export async function GET(
         id: `F-${String(index + 1).padStart(3, "0")}`,
         title:
           v.label === 0
-            ? "Critical Code Vulnerability"
-            : "Potential Hallucinated/Unsafe Logic",
+            ? "Vulnerable Code Pattern"
+            : "Potential Hallucinated Guard / Unsafe Logic",
         severity: v.label === 0 ? "CRITICAL" : "HIGH",
-        cwe: v.label === 0 ? "CWE-89" : "CWE-20",
-        owasp: v.label === 0 ? "A03:2021" : "A04:2021",
         description: `Detected at line ${v.lineNumber} with model confidence ${Math.round(v.confidence * 100)}%.`,
         file: "scanned_code",
         line: v.lineNumber,
         unsafeCode: v.codeSnippet,
-        safeCode: scan.fixedCode || "Secure patch not generated yet.",
-        aiRationale:
-          "Use parameterized operations, strict input validation, and explicit allow-lists for untrusted values.",
         label: v.label,
         labelName: v.labelName,
         confidence: v.confidence,
