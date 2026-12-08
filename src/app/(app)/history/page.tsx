@@ -1,22 +1,14 @@
-// src/app/(app)/history/page.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
 import { Search, Filter, ChevronRight, Clock, Download, FileText, Database, ShieldCheck, AlertCircle, Loader2 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
+import type { ScanHistoryItem } from '@/types/scan';
+import { downloadForensicReport } from '@/lib/export';
 
-interface ScanHistoryItem {
-    id: string;
-    realId: string;
-    project: string;
-    branch: string;
-    status: string;
-    risk: string;
-    score: string;
-    date: string;
-    language: string;
-}
+const RISK_FILTERS = ['ALL', 'SAFE', 'HALLUCINATED', 'CRITICAL'] as const;
+type RiskFilter = (typeof RISK_FILTERS)[number];
 
 const getStatusStyles = (risk: string) => {
     switch (risk) {
@@ -33,30 +25,38 @@ const getStatusStyles = (risk: string) => {
 export default function HistoryPage() {
     const [history, setHistory] = useState<ScanHistoryItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
+    const [exportError, setExportError] = useState<string | null>(null);
     const [searchTerm, setSearchTerm] = useState('');
+    const [riskFilter, setRiskFilter] = useState<RiskFilter>('ALL');
     const [isExporting, setIsExporting] = useState(false);
 
     useEffect(() => {
         const fetchHistory = async () => {
             try {
                 const res = await fetch('/api/history');
-                if (res.ok) {
-                    const data = await res.json();
-                    setHistory(data);
+                if (!res.ok) {
+                    throw new Error(`Failed to fetch history (${res.status})`);
                 }
+                const data = await res.json();
+                setHistory(Array.isArray(data) ? data : []);
             } catch (error) {
                 console.error("Failed to fetch history:", error);
+                setLoadError("Unable to load scan history right now.");
             } finally {
                 setIsLoading(false);
             }
         };
 
-        fetchHistory();
+        void fetchHistory();
     }, []);
 
     const normalizedSearch = searchTerm.trim().toLowerCase();
 
     const filteredHistory = history.filter((item) => {
+        if (riskFilter !== 'ALL' && item.risk !== riskFilter) {
+            return false;
+        }
         if (!normalizedSearch) {
             return true;
         }
@@ -74,31 +74,19 @@ export default function HistoryPage() {
         ].some((value) => value.toLowerCase().includes(normalizedSearch));
     });
 
+    const cycleFilter = () => {
+        const idx = RISK_FILTERS.indexOf(riskFilter);
+        setRiskFilter(RISK_FILTERS[(idx + 1) % RISK_FILTERS.length]);
+    };
+
     const handleExport = async () => {
         setIsExporting(true);
+        setExportError(null);
         try {
-            const res = await fetch('/api/history/export');
-            if (!res.ok) {
-                throw new Error('Failed to generate report');
-            }
-
-            const blob = await res.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-
-            const contentDisposition = res.headers.get('Content-Disposition');
-            const fileNameMatch = contentDisposition?.match(/filename=([^;]+)/i);
-            const fileName = fileNameMatch?.[1]?.replace(/"/g, '') || `codetrust-forensic-report-${Date.now()}.pdf`;
-
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            window.URL.revokeObjectURL(url);
+            await downloadForensicReport();
         } catch (error) {
             console.error('HISTORY_EXPORT_ERROR', error);
-            alert('Unable to download report right now. Please try again.');
+            setExportError('Unable to download report right now. Please try again.');
         } finally {
             setIsExporting(false);
         }
@@ -124,20 +112,21 @@ export default function HistoryPage() {
 
     return (
         <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto relative min-h-screen">
-            <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden opacity-30">
-                <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/5 blur-[120px] rounded-full animate-drift"></div>
-            </div>
-
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
                 <div>
                     <h1 className="text-3xl md:text-4xl font-black italic mb-3">Audit <span className="gradient-text">Log</span></h1>
                     <p className="text-secondary text-sm font-medium">Archival record of every neural security audit performed by the AI engine.</p>
                 </div>
                 <div className="flex gap-3">
-                    <button className="px-5 py-3 glass border border-card-border rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2 hover:bg-card hover:border-primary/20 transition-all active:scale-95">
-                        <Filter className="w-4 h-4" /> Filter
+                    <button
+                        type="button"
+                        onClick={cycleFilter}
+                        className="px-5 py-3 glass border border-card-border rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2 hover:bg-card hover:border-primary/20 transition-all active:scale-95"
+                    >
+                        <Filter className="w-4 h-4" /> Filter: {riskFilter}
                     </button>
                     <button
+                        type="button"
                         onClick={handleExport}
                         disabled={isExporting}
                         className="px-5 py-3 glass border border-card-border rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2 hover:bg-primary/10 hover:border-primary/30 transition-all active:scale-95 disabled:opacity-50"
@@ -147,6 +136,12 @@ export default function HistoryPage() {
                     </button>
                 </div>
             </div>
+
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold relative z-10">
+                    {loadError || exportError}
+                </div>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative z-10">
                 {[
@@ -189,15 +184,21 @@ export default function HistoryPage() {
                             className="w-full pl-12 pr-4 py-3 bg-background/50 border border-card-border rounded-xl text-sm font-bold focus:outline-none focus:border-primary/50 focus:bg-background transition-all"
                         />
                     </div>
-                    <div className="hidden lg:flex gap-6">
-                        {['safe', 'hallucinated', 'vulnerable'].map((type) => (
-                            <div key={type} className="flex items-center gap-2 group cursor-pointer">
-                                <span className={`w-2.5 h-2.5 rounded-full ${type === 'safe' ? 'bg-safe shadow-[0_0_8px_rgba(34,197,94,0.4)]' :
-                                        type === 'vulnerable' ? 'bg-vulnerable shadow-[0_0_8px_rgba(239,68,68,0.4)]' :
-                                            'bg-hallucinated shadow-[0_0_8px_rgba(245,158,11,0.4)]'
-                                    }`}></span>
-                                <span className="text-[10px] text-secondary font-black uppercase tracking-widest group-hover:text-foreground transition-colors">{type === 'hallucinated' ? 'Warning' : type}</span>
-                            </div>
+                    <div className="hidden lg:flex gap-4">
+                        {[
+                            { filter: 'SAFE' as const, label: 'Safe', dot: 'bg-safe shadow-[0_0_8px_rgba(34,197,94,0.4)]' },
+                            { filter: 'HALLUCINATED' as const, label: 'Warning', dot: 'bg-hallucinated shadow-[0_0_8px_rgba(245,158,11,0.4)]' },
+                            { filter: 'CRITICAL' as const, label: 'Critical', dot: 'bg-vulnerable shadow-[0_0_8px_rgba(239,68,68,0.4)]' },
+                        ].map((item) => (
+                            <button
+                                key={item.filter}
+                                type="button"
+                                onClick={() => setRiskFilter(riskFilter === item.filter ? 'ALL' : item.filter)}
+                                className={`flex items-center gap-2 px-2.5 py-1 rounded-lg transition-colors ${riskFilter === item.filter ? 'bg-card border border-primary/30 text-foreground' : 'text-secondary hover:text-foreground'}`}
+                            >
+                                <span className={`w-2.5 h-2.5 rounded-full ${item.dot}`}></span>
+                                <span className="text-[10px] font-black uppercase tracking-widest">{item.label}</span>
+                            </button>
                         ))}
                     </div>
                 </div>

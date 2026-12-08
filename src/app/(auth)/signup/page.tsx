@@ -17,42 +17,47 @@ export default function SignupPage() {
     const [error, setError] = useState("");
     const [isLoading, setIsLoading] = useState(false);
 
-    // ✅ Create account
     const handleSignup = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsLoading(true);
         setError("");
 
-        const res = await fetch("/api/auth/signup", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name, email, password }),
-        });
+        try {
+            const res = await fetch("/api/auth/signup", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name, email, password }),
+            });
 
-        const data = await res.json();
+            let data: { error?: string } = {};
+            try {
+                data = await res.json();
+            } catch {
+                // Keep empty object when error response is non-JSON.
+            }
 
-        if (!res.ok) {
-            setError(data.error || "Signup failed");
+            if (!res.ok) {
+                setError(data.error || "Signup failed");
+                return;
+            }
+
+            const loginRes = await signIn("credentials", {
+                email,
+                password,
+                redirect: false,
+            });
+
+            if (loginRes?.error) {
+                setError("Account created but login failed");
+                return;
+            }
+
+            router.replace("/dashboard");
+        } catch {
+            setError("Unable to create account right now. Please try again.");
+        } finally {
             setIsLoading(false);
-            return;
         }
-
-        // ✅ auto login after signup
-        const loginRes = await signIn("credentials", {
-            email,
-            password,
-            redirect: false,
-        });
-
-        setIsLoading(false);
-
-        if (loginRes?.error) {
-            setError("Account created but login failed");
-            return;
-        }
-
-        router.replace("/dashboard");
-
     };
 
     return (

@@ -614,7 +614,8 @@ Core happy-path primitives (Prisma schema, NextAuth wiring in `dev`, GraphCodeBE
   - *Changed:* Removed fabricated stats/CWE/OWASP/Risk Mapping in `ReportsPage` & `/api/reports/[scanId]`, moved remediation to scan-level `originalCode` vs `fixedCode`, added `src/lib/export.ts`, and wired PDF `Export`.
 - [x] **14. Fix `SettingsPage` `bio` sync & `Terminate Session` signOut** (`FE-06`, `INT-04`).
   - *Changed:* Synced `bio` from `session.user.bio` and passed `bio` in `update()`, replaced `Terminate Session` link with `signOut({ callbackUrl: '/login' })`, surfaced save errors, and removed unbacked fake settings tabs/badges.
-- [ ] **15. Fix `HistoryPage`, `Dashboard`, and `(auth)` error states & layouts** (`FE-07`, `FE-08`, `BE-09`, `INT-05`).
+- [x] **15. Fix `HistoryPage`, `Dashboard`, and `(auth)` error states & layouts** (`FE-07`, `FE-08`, `BE-09`, `INT-05`).
+  - *Changed:* Extracted shared `ScanHistoryItem` & `computeScanRisk`, sanitized WinAnsi PDF export text, wired `HistoryPage` risk filter & inline error states (removing `alert()`), fixed `Dashboard` CTA contrast, and removed nested `min-h-screen` + added error handling on `(auth)` pages.
 
 ### P2 — Optimizations, Cleanup, Accessibility & Tests
 - [ ] **16. Fix `AppLayout` mousemove re-renders & heavy animations** (`OPT-01`, `OPT-02`, `OPT-03`).

@@ -20,22 +20,24 @@ export default function LoginPage() {
         setIsLoading(true);
         setError("");
 
-        const res = await signIn("credentials", {
-            email,
-            password,
-            redirect: false,
-        });
+        try {
+            const res = await signIn("credentials", {
+                email,
+                password,
+                redirect: false,
+            });
 
-        console.log("SIGNIN RESPONSE:", res);
+            if (res?.error) {
+                setError("Invalid email or password");
+                return;
+            }
 
-        setIsLoading(false);
-
-        if (res?.error) {
-            setError("Invalid email or password");
-            return;
+            router.replace("/dashboard");
+        } catch {
+            setError("Unable to sign in right now. Please try again.");
+        } finally {
+            setIsLoading(false);
         }
-
-        router.replace("/dashboard");
     };
 
     return (

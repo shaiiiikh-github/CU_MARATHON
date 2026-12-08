@@ -1,73 +1,49 @@
-// src/app/(app)/dashboard/page.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
-import { 
-    ShieldCheck, AlertTriangle, Code2, 
-    Terminal, Download, Activity, Zap, ChevronRight 
+import {
+    ShieldCheck, AlertTriangle, Code2,
+    Terminal, Download, Activity, Zap, ChevronRight
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-
-interface ScanHistoryItem {
-    id: string;
-    realId: string;
-    project: string;
-    branch: string;
-    status: string;
-    risk: string;
-    score: string;
-    date: string;
-    language: string;
-}
+import type { ScanHistoryItem } from '@/types/scan';
+import { downloadForensicReport } from '@/lib/export';
 
 export default function Dashboard() {
     const [scans, setScans] = useState<ScanHistoryItem[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [loadError, setLoadError] = useState<string | null>(null);
+    const [exportError, setExportError] = useState<string | null>(null);
     const [isGenerating, setIsGenerating] = useState(false);
 
     useEffect(() => {
         const fetchDashboardData = async () => {
             try {
                 const res = await fetch('/api/history');
-                if (res.ok) {
-                    const data = await res.json();
-                    setScans(data);
+                if (!res.ok) {
+                    throw new Error(`Failed to load dashboard data (${res.status})`);
                 }
+                const data = await res.json();
+                setScans(Array.isArray(data) ? data : []);
             } catch (error) {
                 console.error("Failed to load dashboard data", error);
+                setLoadError("Unable to load scan telemetry right now.");
             } finally {
                 setIsLoading(false);
             }
         };
-        fetchDashboardData();
+        void fetchDashboardData();
     }, []);
 
     const handleGeneratePDF = async () => {
         setIsGenerating(true);
+        setExportError(null);
         try {
-            const res = await fetch('/api/history/export');
-            if (!res.ok) {
-                throw new Error('Failed to generate report');
-            }
-
-            const blob = await res.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-
-            const contentDisposition = res.headers.get('Content-Disposition');
-            const fileNameMatch = contentDisposition?.match(/filename=([^;]+)/i);
-            const fileName = fileNameMatch?.[1]?.replace(/"/g, '') || `codetrust-forensic-report-${Date.now()}.pdf`;
-
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            window.URL.revokeObjectURL(url);
+            await downloadForensicReport();
         } catch (error) {
             console.error('REPORT_EXPORT_ERROR', error);
-            alert('Unable to download report right now. Please try again.');
+            setExportError('Unable to download report right now. Please try again.');
         } finally {
             setIsGenerating(false);
         }
@@ -126,6 +102,12 @@ export default function Dashboard() {
                         </span>
                         System Online
                     </div>
+
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                    {loadError || exportError}
+                </div>
+            )}
                     <h1 className="text-3xl md:text-5xl font-black italic tracking-tight leading-[1.15] pb-1">
                         Neural <span className="gradient-text">Command</span>
                     </h1>
@@ -134,8 +116,14 @@ export default function Dashboard() {
                     </p>
                 </div>
 
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                    {loadError || exportError}
+                </div>
+            )}
+
                 <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                    <Link href="/analyze" className="px-5 sm:px-6 py-3 bg-primary text-background rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary/90 transition-all shadow-[0_0_20px_rgba(255,255,255,0.3)] active:scale-95 flex items-center justify-center gap-2">
+                    <Link href="/analyze" className="px-5 sm:px-6 py-3 bg-primary text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary/90 transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)] active:scale-95 flex items-center justify-center gap-2">
                         <Terminal className="w-4 h-4" /> New Audit
                     </Link>
                     <button 
@@ -147,7 +135,19 @@ export default function Dashboard() {
                         Report
                     </button>
                 </div>
+
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                    {loadError || exportError}
+                </div>
+            )}
             </div>
+
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                    {loadError || exportError}
+                </div>
+            )}
 
             {/* Stats Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -164,13 +164,31 @@ export default function Dashboard() {
                             <p className="text-[10px] text-secondary uppercase font-black tracking-widest">{stat.title}</p>
                             <stat.icon className={`w-5 h-5 ${stat.color} opacity-80`} />
                         </div>
+
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                    {loadError || exportError}
+                </div>
+            )}
                         <div className="relative z-10">
                             <h3 className={`text-4xl font-black mb-1 ${stat.color}`}>{stat.value}</h3>
                             <p className="text-xs text-secondary font-medium">{stat.sub}</p>
                         </div>
+
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                    {loadError || exportError}
+                </div>
+            )}
                     </motion.div>
                 ))}
             </div>
+
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                    {loadError || exportError}
+                </div>
+            )}
 
             {/* Recent Scans Table */}
             <div className="glass rounded-3xl border border-card-border overflow-hidden shadow-2xl shadow-primary/5">
@@ -179,8 +197,20 @@ export default function Dashboard() {
                         <h3 className="text-lg font-black italic">Recent Audits</h3>
                         <p className="text-xs text-secondary font-medium">Latest forensic scans across your repositories</p>
                     </div>
+
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                    {loadError || exportError}
+                </div>
+            )}
                     <Link href="/history" className="text-xs text-primary font-bold hover:underline hidden sm:block">View All Archives</Link>
                 </div>
+
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                    {loadError || exportError}
+                </div>
+            )}
                 
                 <div className="overflow-x-auto">
                     <table className="w-full min-w-[620px] text-left border-collapse">
@@ -222,6 +252,12 @@ export default function Dashboard() {
                                                 <Code2 className="w-4 h-4 text-secondary group-hover:text-primary transition-colors" />
                                                 <span className="text-sm font-bold">{scan.project}</span>
                                             </div>
+
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                    {loadError || exportError}
+                </div>
+            )}
                                         </td>
                                         <td className="px-6 py-4">
                                             <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-secondary">
@@ -249,7 +285,19 @@ export default function Dashboard() {
                         </tbody>
                     </table>
                 </div>
+
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                    {loadError || exportError}
+                </div>
+            )}
             </div>
+
+            {(loadError || exportError) && (
+                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                    {loadError || exportError}
+                </div>
+            )}
         </div>
     );
 }

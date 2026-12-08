@@ -2,12 +2,10 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { computeScanRisk } from "@/lib/scan-utils";
 
-function getRisk(vulns: Array<{ label: number }>) {
-  if (!vulns.length) return "SAFE";
-  if (vulns.some((v) => v.label === 0)) return "CRITICAL";
-  if (vulns.some((v) => v.label === 2)) return "HALLUCINATED";
-  return "HIGH";
+function sanitizeWinAnsi(text: string): string {
+  return text.replace(/[^\x20-\xFF]/g, "?");
 }
 
 export async function GET() {
@@ -34,7 +32,7 @@ export async function GET() {
         return {
           id: scan.id,
           createdAt: new Date(scan.createdAt).toISOString(),
-          risk: getRisk(scan.vulnerabilities),
+          risk: computeScanRisk(scan.vulnerabilities),
           vulnerabilityCount,
           fixedCodeAvailable: scan.fixedCode ? "yes" : "no",
         };
@@ -58,7 +56,7 @@ export async function GET() {
     };
 
     const drawText = (text: string, x: number, y: number, isBold = false, size = 11) => {
-      page.drawText(text, {
+      page.drawText(sanitizeWinAnsi(text), {
         x,
         y,
         size,
@@ -100,7 +98,7 @@ export async function GET() {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename=codetrust-forensic-report-${Date.now()}.pdf`,
+        "Content-Disposition": `attachment; filename="codetrust-forensic-report-${Date.now()}.pdf"`,
       },
     });
   } catch (error) {

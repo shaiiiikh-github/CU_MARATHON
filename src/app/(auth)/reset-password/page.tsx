@@ -175,16 +175,8 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
     return (
-        <div className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
-            {/* Background Elements similar to login/signup if you want consistency */}
-            <div className="absolute inset-0 pointer-events-none">
-                <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 blur-[100px] rounded-full animate-float"></div>
-                <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-purple-500/10 blur-[100px] rounded-full animate-float" style={{ animationDelay: '2s' }}></div>
-            </div>
-
-            <Suspense fallback={<div className="text-center"><Loader2 className="w-10 h-10 animate-spin mx-auto text-primary" /></div>}>
-                <ResetPasswordForm />
-            </Suspense>
-        </div>
+        <Suspense fallback={<div className="text-center"><Loader2 className="w-10 h-10 animate-spin mx-auto text-primary" /></div>}>
+            <ResetPasswordForm />
+        </Suspense>
     );
 }
