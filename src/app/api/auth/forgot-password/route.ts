@@ -2,9 +2,12 @@ import { prisma } from "@/lib/prisma";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { sendPasswordResetEmail } from "@/lib/mail";
+import { checkMultiKeyRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const UNIFORM_RESPONSE_MESSAGE =
   "If an account with that email exists, a reset link has been sent.";
+const FORGOT_LIMIT = 5;
+const FORGOT_WINDOW_MS = 15 * 60 * 1000;
 
 export async function POST(req: Request) {
   try {
@@ -25,6 +28,22 @@ export async function POST(req: Request) {
     }
 
     const normalizedEmail = rawEmail.trim().toLowerCase();
+    const clientIp = getClientIp(req);
+    const rateLimit = checkMultiKeyRateLimit(
+      [`forgot:ip:${clientIp}`, `forgot:email:${normalizedEmail}`],
+      FORGOT_LIMIT,
+      FORGOT_WINDOW_MS
+    );
+
+    if (!rateLimit.allowed) {
+      return NextResponse.json(
+        { message: "Too many reset requests. Please try again later." },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+        }
+      );
+    }
 
     const user = await prisma.user.findUnique({
       where: { email: normalizedEmail },

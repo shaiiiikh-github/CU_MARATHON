@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { computeScanRisk, deriveScanLabel } from "../src/lib/scan-utils.ts";
 import { getMlBackendUrl, readUpstreamError } from "../src/lib/ml-client.ts";
 import { authConfig } from "../src/auth.config.ts";
+import { checkMultiKeyRateLimit, clearRateLimitBuckets } from "../src/lib/rate-limit.ts";
 
 describe("scan-utils", () => {
   it("returns SAFE when all vulnerabilities are label 1", () => {
@@ -76,5 +77,41 @@ describe("authConfig callbacks", () => {
       baseUrl: "http://localhost:3000",
     });
     assert.equal(result, "http://localhost:3000/analyze");
+  });
+});
+
+describe("rate-limit", () => {
+  it("enforces per-key limits with Retry-After and resets after window", () => {
+    clearRateLimitBuckets();
+    const baseNow = 1_000_000;
+    for (let i = 0; i < 3; i++) {
+      const res = checkMultiKeyRateLimit(["login:ip:1.1.1.1", "login:email:a@b.com"], 3, 60_000, baseNow + i);
+      assert.equal(res.allowed, true);
+    }
+
+    const blockedSameIp = checkMultiKeyRateLimit(
+      ["login:ip:1.1.1.1", "login:email:other@b.com"],
+      3,
+      60_000,
+      baseNow + 1000
+    );
+    assert.equal(blockedSameIp.allowed, false);
+    assert.ok(blockedSameIp.retryAfterSeconds >= 59);
+
+    const blockedSameEmail = checkMultiKeyRateLimit(
+      ["login:ip:2.2.2.2", "login:email:a@b.com"],
+      3,
+      60_000,
+      baseNow + 1000
+    );
+    assert.equal(blockedSameEmail.allowed, false);
+
+    const afterWindow = checkMultiKeyRateLimit(
+      ["login:ip:1.1.1.1", "login:email:a@b.com"],
+      3,
+      60_000,
+      baseNow + 60_001
+    );
+    assert.equal(afterWindow.allowed, true);
   });
 });
