@@ -1,19 +1,21 @@
 'use client';
 
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo, useEffect, useSyncExternalStore } from 'react';
+import { useSession } from 'next-auth/react';
 import { Play, FileCode, AlertCircle, Sparkles, CheckCircle2, RotateCcw, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import { normalizeConfidence, parseRuleName } from '@/lib/scan-utils';
+import {
+    clearAllAnalyzeStates,
+    clearAnalyzeState,
+    loadAnalyzeState,
+    saveAnalyzeState,
+    type AnalyzeLanguageKey,
+    type StoredAnalyzeScanResult,
+} from '@/lib/analyze-storage';
 
-interface ScanResult {
-    line_number: number;
-    code: string;
-    label: number;
-    label_name: string;
-    rule_name?: string | null;
-    confidence: number | null;
-}
+type ScanResult = StoredAnalyzeScanResult;
 
 interface ApiVulnerability {
     lineNumber: number;
@@ -22,6 +24,15 @@ interface ApiVulnerability {
     labelName: string;
     ruleName?: string | null;
     confidence: number | null;
+}
+
+interface AnalyzeDraft {
+    ownerKey: string | null;
+    selectedLang: AnalyzeLanguageKey;
+    code: string;
+    scanResults: ScanResult[];
+    currentScanId: string | null;
+    analyzed: boolean;
 }
 
 const LANGUAGES = {
@@ -48,32 +59,99 @@ const SYNTAX_KEYWORDS = new Set([
     'const', 'let', 'var', 'function', 'if', 'else', 'for', 'while', 'throw', 'export',
 ]);
 
-type LanguageKey = keyof typeof LANGUAGES;
+type LanguageKey = AnalyzeLanguageKey;
+
+const subscribeNoop = () => () => {};
 
 export default function AnalyzePage() {
-    const [selectedLang, setSelectedLang] = useState<LanguageKey>('python');
-    const [code, setCode] = useState(LANGUAGES['python'].snippet);
+    const isClient = useSyncExternalStore(
+        subscribeNoop,
+        () => true,
+        () => false
+    );
+    const { data: session, status } = useSession();
+    const userKey =
+        isClient && status === 'authenticated'
+            ? session?.user?.id || session?.user?.email || null
+            : null;
+
+    const [storageRevision, setStorageRevision] = useState(0);
+    const [localDraft, setLocalDraft] = useState<AnalyzeDraft | null>(null);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
     const [analyzing, setAnalyzing] = useState(false);
-    const [analyzed, setAnalyzed] = useState(false);
     const [scanError, setScanError] = useState<string | null>(null);
-    const [scanResults, setScanResults] = useState<ScanResult[]>([]);
 
     const [showFix, setShowFix] = useState(false);
     const [isFixing, setIsFixing] = useState(false);
     const [fixError, setFixError] = useState<string | null>(null);
     const [fixedCode, setFixedCode] = useState("");
-    const [currentScanId, setCurrentScanId] = useState<string | null>(null);
 
     const textAreaRef = useRef<HTMLTextAreaElement>(null);
     const preRef = useRef<HTMLPreElement>(null);
+
+    useEffect(() => {
+        if (!isClient) return;
+        if (status === 'unauthenticated') {
+            clearAllAnalyzeStates();
+        } else if (status === 'authenticated' && userKey) {
+            clearAllAnalyzeStates(userKey);
+        }
+    }, [isClient, status, userKey]);
+
+    const storedState = useMemo(() => {
+        void storageRevision;
+        if (!userKey) return null;
+        return loadAnalyzeState(userKey);
+    }, [userKey, storageRevision]);
+
+    const activeDraft =
+        localDraft && localDraft.ownerKey === userKey ? localDraft : null;
+
+    const selectedLang: LanguageKey =
+        activeDraft?.selectedLang ?? storedState?.selectedLang ?? 'python';
+    const code: string =
+        activeDraft?.code ?? storedState?.code ?? LANGUAGES[selectedLang].snippet;
+    const scanResults: ScanResult[] = useMemo(
+        () => activeDraft?.scanResults ?? storedState?.scanResults ?? [],
+        [activeDraft, storedState]
+    );
+    const currentScanId: string | null =
+        activeDraft !== null
+            ? activeDraft.currentScanId
+            : (storedState?.currentScanId ?? null);
+    const analyzed: boolean =
+        activeDraft !== null
+            ? activeDraft.analyzed
+            : (storedState?.analyzed ?? false);
+
+    const persistDraft = (next: Omit<AnalyzeDraft, 'ownerKey'>) => {
+        setLocalDraft({ ownerKey: userKey, ...next });
+        if (userKey) {
+            saveAnalyzeState({ userId: userKey, ...next });
+        }
+    };
 
     const syncEditorScroll = () => {
         if (textAreaRef.current && preRef.current) {
             preRef.current.scrollTop = textAreaRef.current.scrollTop;
             preRef.current.scrollLeft = textAreaRef.current.scrollLeft;
         }
+    };
+
+    const handleCodeChange = (nextCode: string) => {
+        if (nextCode === code) return;
+        setScanError(null);
+        setFixError(null);
+        setFixedCode("");
+        setShowFix(false);
+        persistDraft({
+            selectedLang,
+            code: nextCode,
+            scanResults: [],
+            currentScanId: null,
+            analyzed: false,
+        });
     };
 
     const handleAnalyze = async () => {
@@ -83,9 +161,14 @@ export default function AnalyzePage() {
         }
 
         setAnalyzing(true);
-        setAnalyzed(false);
         setScanError(null);
-        setScanResults([]);
+        persistDraft({
+            selectedLang,
+            code,
+            scanResults: [],
+            currentScanId: null,
+            analyzed: false,
+        });
 
         try {
             const res = await fetch('/api/scan', {
@@ -108,25 +191,28 @@ export default function AnalyzePage() {
 
             const data = await res.json();
 
-            if (data.id) {
-                setCurrentScanId(data.id);
-            }
+            const nextScanId = typeof data.id === 'string' ? data.id : null;
+            const formattedResults: ScanResult[] = Array.isArray(data.vulnerabilities)
+                ? (data.vulnerabilities as ApiVulnerability[]).map((v) => {
+                      const ruleName = v.ruleName ?? parseRuleName(v.labelName);
+                      return {
+                          line_number: v.lineNumber,
+                          code: v.codeSnippet,
+                          label: v.label,
+                          label_name: ruleName ? 'VULNERABLE' : v.labelName,
+                          rule_name: ruleName,
+                          confidence: normalizeConfidence(v.confidence, v.labelName),
+                      };
+                  })
+                : [];
 
-            if (Array.isArray(data.vulnerabilities)) {
-                const formattedResults = (data.vulnerabilities as ApiVulnerability[]).map((v) => {
-                    const ruleName = v.ruleName ?? parseRuleName(v.labelName);
-                    return {
-                        line_number: v.lineNumber,
-                        code: v.codeSnippet,
-                        label: v.label,
-                        label_name: ruleName ? 'VULNERABLE' : v.labelName,
-                        rule_name: ruleName,
-                        confidence: normalizeConfidence(v.confidence, v.labelName),
-                    };
-                });
-                setScanResults(formattedResults);
-            }
-            setAnalyzed(true);
+            persistDraft({
+                selectedLang,
+                code,
+                scanResults: formattedResults,
+                currentScanId: nextScanId,
+                analyzed: true,
+            });
         } catch (error) {
             console.error("Scan failed:", error);
             setScanError("Unable to reach the scan service. Ensure the backend is running.");
@@ -182,25 +268,39 @@ export default function AnalyzePage() {
     };
 
     const resetCode = () => {
-        setCode(LANGUAGES[selectedLang].snippet);
-        setAnalyzed(false);
+        if (userKey) {
+            clearAnalyzeState(userKey);
+        } else {
+            clearAllAnalyzeStates();
+        }
+        setStorageRevision((rev) => rev + 1);
+        setLocalDraft({
+            ownerKey: userKey,
+            selectedLang,
+            code: LANGUAGES[selectedLang].snippet,
+            scanResults: [],
+            currentScanId: null,
+            analyzed: false,
+        });
         setScanError(null);
         setFixError(null);
+        setFixedCode("");
         setShowFix(false);
-        setScanResults([]);
-        setCurrentScanId(null);
     };
 
     const handleLanguageChange = (lang: LanguageKey) => {
-        setSelectedLang(lang);
-        setCode(LANGUAGES[lang].snippet);
         setIsDropdownOpen(false);
-        setAnalyzed(false);
         setScanError(null);
         setFixError(null);
+        setFixedCode("");
         setShowFix(false);
-        setScanResults([]);
-        setCurrentScanId(null);
+        persistDraft({
+            selectedLang: lang,
+            code: LANGUAGES[lang].snippet,
+            scanResults: [],
+            currentScanId: null,
+            analyzed: false,
+        });
     };
 
     const issues = useMemo(
@@ -315,7 +415,7 @@ export default function AnalyzePage() {
                     <textarea
                         ref={textAreaRef}
                         value={code}
-                        onChange={(e) => setCode(e.target.value)}
+                        onChange={(e) => handleCodeChange(e.target.value)}
                         onScroll={syncEditorScroll}
                         wrap="off"
                         spellCheck={false}
@@ -446,9 +546,7 @@ export default function AnalyzePage() {
                                 onClick={() => {
                                     if (!fixedCode || fixError) return;
                                     setShowFix(false);
-                                    setCode(fixedCode);
-                                    setAnalyzed(false);
-                                    setScanResults([]);
+                                    handleCodeChange(fixedCode);
                                 }}
                                 disabled={isFixing || Boolean(fixError) || !fixedCode}
                                 className="w-full py-4 bg-primary text-white rounded-xl font-bold hover:bg-blue-600 transition-all disabled:opacity-50"

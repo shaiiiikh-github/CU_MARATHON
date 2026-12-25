@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSession, signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { clearAllAnalyzeStates } from "@/lib/analyze-storage";
 import {
   Search, User, Menu, Settings,
   LogOut, ChevronDown
@@ -56,6 +57,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
   const handleLogout = async () => {
     setShowProfile(false);
+    clearAllAnalyzeStates();
     await signOut({ callbackUrl: "/login" });
   };
 

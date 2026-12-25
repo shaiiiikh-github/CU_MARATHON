@@ -1,3 +1,11 @@
+import {
+  clearAllAnalyzeStates,
+  clearAnalyzeState,
+  getAnalyzeStorageKey,
+  loadAnalyzeState,
+  saveAnalyzeState,
+  type StorageLike,
+} from "../src/lib/analyze-storage.ts";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -155,5 +163,139 @@ describe("rule-detection scan utils", () => {
     assert.equal(normalizeConfidence(0.95, encoded), null);
     assert.equal(normalizeConfidence(-1, "VULNERABLE"), null);
     assert.equal(normalizeConfidence(0.94, "VULNERABLE"), 0.94);
+  });
+});
+
+function createMemoryStorage(): StorageLike {
+  const map = new Map<string, string>();
+  return {
+    getItem(key) {
+      return map.has(key) ? (map.get(key) ?? null) : null;
+    },
+    setItem(key, value) {
+      map.set(key, value);
+    },
+    removeItem(key) {
+      map.delete(key);
+    },
+    get length() {
+      return map.size;
+    },
+    key(index) {
+      return Array.from(map.keys())[index] ?? null;
+    },
+  };
+}
+
+describe("analyze-storage", () => {
+  it("saves and restores user-scoped code, language, scan results, and scanId", () => {
+    const storage = createMemoryStorage();
+    const state = {
+      userId: "user-1",
+      code: "os.system(cmd)",
+      selectedLang: "python" as const,
+      scanResults: [
+        {
+          line_number: 1,
+          code: "os.system(cmd)",
+          label: 0,
+          label_name: "VULNERABLE",
+          rule_name: "Command Injection (os.system)",
+          confidence: null,
+        },
+      ],
+      currentScanId: "scan_123",
+      analyzed: true,
+    };
+
+    saveAnalyzeState(state, storage);
+
+    const restored = loadAnalyzeState("user-1", storage);
+    assert.deepEqual(restored, state);
+    assert.equal(loadAnalyzeState("user-2", storage), null);
+  });
+
+  it("clears specific user state on reset and clears all users on logout", () => {
+    const storage = createMemoryStorage();
+    saveAnalyzeState(
+      {
+        userId: "user-1",
+        code: "eval(x)",
+        selectedLang: "javascript",
+        scanResults: [],
+        currentScanId: null,
+        analyzed: false,
+      },
+      storage
+    );
+    saveAnalyzeState(
+      {
+        userId: "user-2",
+        code: "print(1)",
+        selectedLang: "python",
+        scanResults: [],
+        currentScanId: null,
+        analyzed: false,
+      },
+      storage
+    );
+
+    clearAnalyzeState("user-1", storage);
+    assert.equal(loadAnalyzeState("user-1", storage), null);
+    assert.notEqual(loadAnalyzeState("user-2", storage), null);
+
+    clearAllAnalyzeStates(undefined, storage);
+    assert.equal(storage.length, 0);
+  });
+
+  it("handles empty, malformed, mismatched, and throwing storage safely without crashing", () => {
+    const storage = createMemoryStorage();
+    const key = getAnalyzeStorageKey("user-1");
+
+    storage.setItem(key, "");
+    assert.equal(loadAnalyzeState("user-1", storage), null);
+
+    storage.setItem(key, "{invalid-json");
+    assert.equal(loadAnalyzeState("user-1", storage), null);
+    assert.equal(storage.getItem(key), null);
+
+    storage.setItem(key, JSON.stringify({ userId: "other-user", code: "x", selectedLang: "python", scanResults: [], analyzed: false }));
+    assert.equal(loadAnalyzeState("user-1", storage), null);
+    assert.equal(storage.getItem(key), null);
+
+    storage.setItem(key, JSON.stringify({ userId: "user-1", code: "x", selectedLang: "ruby", scanResults: [], analyzed: false }));
+    assert.equal(loadAnalyzeState("user-1", storage), null);
+
+    const throwingStorage: StorageLike = {
+      getItem() {
+        throw new Error("SecurityError");
+      },
+      setItem() {
+        throw new Error("QuotaExceededError");
+      },
+      removeItem() {
+        throw new Error("SecurityError");
+      },
+      length: 0,
+      key() {
+        return null;
+      },
+    };
+    assert.equal(loadAnalyzeState("user-1", throwingStorage), null);
+    assert.doesNotThrow(() =>
+      saveAnalyzeState(
+        {
+          userId: "user-1",
+          code: "x",
+          selectedLang: "python",
+          scanResults: [],
+          currentScanId: null,
+          analyzed: false,
+        },
+        throwingStorage
+      )
+    );
+    assert.doesNotThrow(() => clearAnalyzeState("user-1", throwingStorage));
+    assert.doesNotThrow(() => clearAllAnalyzeStates(undefined, throwingStorage));
   });
 });

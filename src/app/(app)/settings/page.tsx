@@ -14,6 +14,7 @@ import {
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSearchParams } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
+import { clearAllAnalyzeStates } from '@/lib/analyze-storage';
 
 interface ApiKeyItem {
   id: string;
@@ -295,7 +296,10 @@ function SettingsContent() {
           <div className="pt-3 lg:pt-8 px-0 lg:px-4">
             <button
               type="button"
-              onClick={() => signOut({ callbackUrl: '/login' })}
+              onClick={() => {
+                clearAllAnalyzeStates();
+                signOut({ callbackUrl: '/login' });
+              }}
               className="w-full flex items-center gap-3 p-4 rounded-2xl text-vulnerable hover:bg-vulnerable/10 transition-all font-black text-xs uppercase tracking-widest border border-vulnerable/20"
             >
               <LogOut className="w-4 h-4" /> Terminate Session
