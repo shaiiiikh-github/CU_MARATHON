@@ -1,7 +1,14 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Secrets & Private Keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
 
-# dependencies
-/node_modules
+# Dependencies & Builds (Next.js / Node)
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -9,50 +16,50 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
+.next/
+out/
+build/
+coverage/
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+/src/generated/prisma
 
-# testing
-/coverage
+# Python (Flask ML Backend & Audit Venv)
+__pycache__/
+*.pyc
+venv/
+.venv/
+.pytest_cache/
 
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
+# Logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
-!.env.example
+# QA Test Data, Reports & Screenshots
+qa-audit/pgdata/
+qa-audit/screenshots/
+qa-audit/test-results/
+qa-audit/playwright-report/
+qa-audit/playwright-report.json
+qa-audit/evidence.jsonl
+qa-audit/lighthouse-results.json
+qa-audit/npm-audit.json
+qa-audit/pip-audit.txt
+qa-audit/static-checks.txt
 
-# vercel
-.vercel
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
-
-
-
-
-# Prisma generated files
-/src/generated/prisma
-
-# AI Models and heavy backend files
+# AI Model Weights (kept from existing .gitignore; confirm for deployment)
 *.safetensors
 *.bin
 *.pt
 *.onnx
 backend/securecode_model_v5_final/
-__pycache__/
-*.pyc
-.pytest_cache/
