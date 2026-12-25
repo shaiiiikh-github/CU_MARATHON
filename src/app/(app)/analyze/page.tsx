@@ -250,6 +250,7 @@ export default function AnalyzePage() {
 
     return (
         <div className="min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] flex flex-col lg:flex-row overflow-visible lg:overflow-hidden relative">
+            <h1 className="sr-only">Code Security Analyzer</h1>
             <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-20">
                 <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-primary/20 blur-[120px] rounded-full animate-pulse-glow"></div>
                 <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-purple-500/10 blur-[120px] rounded-full animate-pulse-glow" style={{ animationDelay: '2s' }}></div>
@@ -296,7 +297,7 @@ export default function AnalyzePage() {
                             type="button"
                             onClick={handleAnalyze}
                             disabled={analyzing}
-                            className="px-3.5 sm:px-5 md:px-6 py-2 bg-primary text-white hover:bg-blue-600 rounded-lg text-xs md:text-sm font-bold flex items-center gap-2 transition-all disabled:opacity-50 shadow-lg shadow-primary/20 whitespace-nowrap"
+                            className="px-3.5 sm:px-5 md:px-6 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs md:text-sm font-bold flex items-center gap-2 transition-all disabled:opacity-50 shadow-lg shadow-primary/20 whitespace-nowrap"
                         >
                             {analyzing ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>Analyzing...</> : <><Play className="w-4 h-4" />Analyze Code</>}
                         </button>

@@ -110,7 +110,7 @@ export default function LoginPage() {
             <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3.5 sm:py-4 bg-primary text-white rounded-xl font-bold flex items-center justify-center gap-2 text-sm sm:text-base"
+                className="w-full py-3.5 sm:py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 text-sm sm:text-base transition-colors"
             >
                 {isLoading ? "Signing in..." : "Sign In"}
                 <ArrowRight className="w-4 h-4" />

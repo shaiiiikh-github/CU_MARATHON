@@ -103,9 +103,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               onClick={() => setShowProfile((prev) => !prev)}
               aria-expanded={showProfile}
               aria-haspopup="menu"
-              aria-label="Account menu"
               className="flex items-center gap-2 sm:gap-3 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl cursor-pointer border border-card-border max-w-[60vw] text-left"
             >
+              <span className="sr-only">Account menu</span>
               <div className="w-8 h-8 rounded-full bg-linear-to-br from-blue-500 to-purple-600 flex items-center justify-center shrink-0 overflow-hidden">
                 {session?.user?.image ? (
                   <Image

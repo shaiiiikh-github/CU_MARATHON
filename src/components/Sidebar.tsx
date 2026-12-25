@@ -37,9 +37,9 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                         <Shield className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                        <h1 className="text-xl font-black text-foreground tracking-tighter">
+                        <span className="text-xl font-black text-foreground tracking-tighter">
                             CodeTrust <span className="gradient-text">AI</span>
-                        </h1>
+                        </span>
                     </div>
                 </Link>
                 <button
@@ -54,7 +54,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
 
             {/* Navigation */}
             <nav className="flex-1 p-3 md:p-4 space-y-1 relative z-10 overflow-y-auto">
-                <p className="text-[10px] text-secondary uppercase font-black tracking-widest px-4 mb-4 opacity-50">Main Menu</p>
+                <p className="text-[10px] text-secondary uppercase font-black tracking-widest px-4 mb-4">Main Menu</p>
                 {navItems.map((item) => {
                     const Icon = item.icon;
                     const isActive = pathname === item.href;
@@ -88,7 +88,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
 
             {/* Preferences */}
             <div className="p-4 border-t border-card-border space-y-1 relative z-10 bg-card/10">
-                <p className="text-[10px] text-secondary uppercase font-black tracking-widest px-4 mb-3 opacity-50">Preferences</p>
+                <p className="text-[10px] text-secondary uppercase font-black tracking-widest px-4 mb-3">Preferences</p>
                 {preferenceItems.map((item) => {
                     const Icon = item.icon;
                     const isActive = pathname === item.href;

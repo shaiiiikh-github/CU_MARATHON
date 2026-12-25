@@ -285,7 +285,7 @@ function ReportsPageContent() {
             type="button"
             onClick={handleExport}
             disabled={isExporting}
-            className="flex-1 md:flex-none px-4 sm:px-6 py-3 bg-primary hover:bg-blue-600 rounded-xl text-xs font-black uppercase tracking-widest text-white transition-all shadow-xl shadow-primary/20 active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
+            className="flex-1 md:flex-none px-4 sm:px-6 py-3 bg-blue-600 hover:bg-blue-500 rounded-xl text-xs font-black uppercase tracking-widest text-white transition-all shadow-xl shadow-primary/20 active:scale-95 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {isExporting ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -315,7 +315,7 @@ function ReportsPageContent() {
             transition={{ delay: idx * 0.05 }}
             className="glass p-4 sm:p-5 rounded-2xl border border-card-border bg-card/10 group hover:border-primary/20 transition-all"
           >
-            <p className="text-[10px] text-secondary uppercase font-black tracking-widest mb-1 opacity-60">
+            <p className="text-[10px] text-secondary uppercase font-black tracking-widest mb-1">
               {stat.label}
             </p>
             <p
@@ -377,7 +377,7 @@ function ReportsPageContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="glass rounded-xl border border-vulnerable/20 overflow-hidden flex flex-col">
               <div className="px-4 py-3 bg-vulnerable/5 border-b border-vulnerable/10 flex justify-between items-center">
-                <span className="text-[10px] font-mono font-bold text-vulnerable/70">
+                <span className="text-[10px] font-mono font-bold text-vulnerable">
                   Original Code
                 </span>
                 <span className="text-[10px] font-black text-vulnerable tracking-widest uppercase">
@@ -393,7 +393,7 @@ function ReportsPageContent() {
 
             <div className="glass rounded-xl border border-safe/30 overflow-hidden flex flex-col bg-safe/5">
               <div className="px-4 py-3 bg-safe/10 border-b border-safe/20 flex justify-between items-center">
-                <span className="text-[10px] font-mono font-bold text-safe/70">
+                <span className="text-[10px] font-mono font-bold text-safe">
                   Remediated Code
                 </span>
                 <span className="text-[10px] font-black text-safe tracking-widest uppercase">
@@ -536,7 +536,7 @@ function ReportsPageContent() {
 
                       <div className="glass rounded-xl border border-vulnerable/20 overflow-hidden">
                         <div className="px-4 py-3 bg-vulnerable/5 border-b border-vulnerable/10 flex justify-between items-center">
-                          <span className="text-[10px] font-mono font-bold text-vulnerable/70">
+                          <span className="text-[10px] font-mono font-bold text-vulnerable">
                             Line {finding.line}
                           </span>
                           <span className="text-[10px] font-black text-vulnerable tracking-widest uppercase">

@@ -76,7 +76,7 @@ export default function LandingPage() {
                                 <Link
                                     href="/login"
                                     onClick={() => setIsMenuOpen(false)}
-                                    className="w-full py-4 bg-primary text-white rounded-xl font-bold text-center"
+                                    className="w-full py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-center"
                                 >
                                     Sign In
                                 </Link>
@@ -86,6 +86,7 @@ export default function LandingPage() {
                 </AnimatePresence>
             </nav>
 
+            <main>
             {/* Hero Section */}
             <section className="relative pt-28 md:pt-32 pb-16 md:pb-20 px-4 sm:px-6 md:px-8 overflow-hidden">
                 {/* Background Gradients */}
@@ -128,7 +129,7 @@ export default function LandingPage() {
                         >
                             <Link
                                 href="/signup"
-                                className="w-full sm:w-auto px-8 py-4 bg-primary hover:bg-blue-600 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-xl shadow-primary/20"
+                                className="w-full sm:w-auto px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-xl shadow-primary/20"
                             >
                                 Get Started Free <ArrowRight className="w-5 h-5" />
                             </Link>
@@ -318,7 +319,7 @@ export default function LandingPage() {
                                 className={`relative glass p-6 sm:p-8 rounded-3xl border ${plan.highlight ? 'border-primary shadow-2xl shadow-primary/20' : 'border-card-border'} flex flex-col`}
                             >
                                 {plan.highlight && (
-                                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-primary text-white text-[10px] font-bold rounded-full">
+                                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-blue-600 text-white text-[10px] font-bold rounded-full">
                                         MOST POPULAR
                                     </div>
                                 )}
@@ -340,7 +341,7 @@ export default function LandingPage() {
                                 </div>
                                 <Link
                                     href="/signup"
-                                    className={`w-full py-4 rounded-xl font-bold transition-all text-center ${plan.highlight ? 'bg-primary text-white hover:bg-blue-600 shadow-xl' : 'glass border border-card-border hover:bg-card'}`}
+                                    className={`w-full py-4 rounded-xl font-bold transition-all text-center ${plan.highlight ? 'bg-blue-600 text-white hover:bg-blue-500 shadow-xl' : 'glass border border-card-border hover:bg-card'}`}
                                 >
                                     Get Started
                                 </Link>
@@ -349,6 +350,7 @@ export default function LandingPage() {
                     </div>
                 </div>
             </section>
+            </main>
 
             {/* Footer */}
             <footer className="py-12 px-4 sm:px-6 md:px-8 border-t border-card-border">

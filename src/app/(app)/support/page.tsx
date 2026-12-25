@@ -94,7 +94,7 @@ export default function SupportPage() {
             className="glass p-6 md:p-8 rounded-3xl border border-card-border hover:border-primary/30 transition-all group block"
           >
             <item.icon className={`w-8 h-8 ${item.color} mb-6 group-hover:scale-110 transition-transform`} />
-            <h3 className="text-lg font-black italic mb-2 tracking-tight">{item.label}</h3>
+            <h2 className="text-lg font-black italic mb-2 tracking-tight">{item.label}</h2>
             <p className="text-xs text-secondary leading-relaxed mb-6 font-medium">{item.desc}</p>
             <div className="flex items-center gap-2 text-[10px] font-black text-primary uppercase tracking-widest group-hover:gap-3 transition-all">
               Open <ArrowRight className="w-3 h-3" />

@@ -70,7 +70,7 @@ function ResetPasswordForm() {
                 <p className="text-secondary">You can now log in with your new password.</p>
                 <Link
                     href="/login"
-                    className="inline-block w-full py-3.5 sm:py-4 bg-primary text-white rounded-xl font-bold hover:bg-blue-600 transition-all text-center"
+                    className="inline-block w-full py-3.5 sm:py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-500 transition-all text-center"
                 >
                     Go to Login
                 </Link>
@@ -92,7 +92,7 @@ function ResetPasswordForm() {
                 <motion.div
                     initial={{ opacity: 0, y: -10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3 text-red-500 text-sm"
+                    className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3 text-red-400 text-sm"
                 >
                     <AlertCircle className="w-5 h-5 flex-shrink-0" />
                     {displayError}
@@ -153,7 +153,7 @@ function ResetPasswordForm() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full py-4 bg-primary text-white rounded-xl font-bold hover:bg-blue-600 transition-all shadow-lg hover:shadow-primary/25 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="w-full py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-500 transition-all shadow-lg hover:shadow-primary/25 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
                         {loading ? (
                             <>

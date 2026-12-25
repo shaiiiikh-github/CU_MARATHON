@@ -319,9 +319,9 @@ function SettingsContent() {
                       {userInitials}
                     </div>
                     <div className="text-center sm:text-left space-y-1.5 sm:space-y-2 min-w-0">
-                      <h3 className="text-xl sm:text-2xl font-black italic wrap-break-word">
+                      <h2 className="text-xl sm:text-2xl font-black italic wrap-break-word">
                         {name || 'CodeTrust User'}
-                      </h3>
+                      </h2>
                       <p className="text-sm text-secondary font-medium break-all">
                         {email}
                       </p>
@@ -383,12 +383,12 @@ function SettingsContent() {
               {activeTab === 'api' && (
                 <div className="space-y-6 sm:space-y-8">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-card-border pb-6">
-                    <h3 className="text-xl font-black italic">API Keys</h3>
+                    <h2 className="text-xl font-black italic">API Keys</h2>
                     <button
                       type="button"
                       onClick={handleCreateKey}
                       disabled={isCreatingKey}
-                      className="px-4 sm:px-6 py-2.5 bg-primary text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-blue-600 transition-all active:scale-95 disabled:opacity-50"
+                      className="px-4 sm:px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 transition-all active:scale-95 disabled:opacity-50"
                     >
                       {isCreatingKey ? (
                         <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
@@ -449,7 +449,7 @@ function SettingsContent() {
                           </div>
                           <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-card-border/50">
                             <div className="text-left sm:text-right">
-                              <p className="text-[10px] text-secondary font-black uppercase opacity-50 mb-0.5 sm:mb-1">
+                              <p className="text-[10px] text-secondary font-black uppercase mb-0.5 sm:mb-1">
                                 Created
                               </p>
                               <p className="text-xs font-bold whitespace-nowrap">

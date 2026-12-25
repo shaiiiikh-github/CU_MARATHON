@@ -172,7 +172,7 @@ function HistoryContent() {
                         className="glass p-4 sm:p-5 rounded-2xl border border-card-border bg-card/10 group hover:border-primary/20 transition-all"
                     >
                         <div className="flex justify-between items-start mb-2">
-                            <p className="text-[10px] text-secondary uppercase font-black tracking-[0.15em] opacity-60">{stat.label}</p>
+                            <p className="text-[10px] text-secondary uppercase font-black tracking-[0.15em]">{stat.label}</p>
                             <stat.icon className={`w-4 h-4 ${stat.color === 'safe' ? 'text-safe' :
                                     stat.color === 'vulnerable' ? 'text-vulnerable' :
                                         stat.color === 'hallucinated' ? 'text-hallucinated' : 'text-secondary'
@@ -303,7 +303,7 @@ function HistoryContent() {
                                             </div>
                                             <div>
                                                 <p className="text-sm font-black tracking-tight">{scan.project}</p>
-                                                <p className="text-[10px] text-secondary font-bold font-mono opacity-50">{scan.branch}</p>
+                                                <p className="text-[10px] text-secondary font-bold font-mono">{scan.branch}</p>
                                             </div>
                                         </div>
                                     </td>
@@ -335,7 +335,7 @@ function HistoryContent() {
                                         </div>
                                     </td>
                                     <td className="px-4 md:px-8 py-4 md:py-5 text-right">
-                                        <Link href={`/reports?scanId=${scan.realId}`} className="inline-flex p-3 glass border border-card-border rounded-xl hover:bg-primary hover:border-primary group/btn transition-all shadow-xl active:scale-95">
+                                        <Link href={`/reports?scanId=${scan.realId}`} aria-label={`View report for ${scan.id}`} className="inline-flex p-3 glass border border-card-border rounded-xl hover:bg-primary hover:border-primary group/btn transition-all shadow-xl active:scale-95">
                                             <ChevronRight className="w-5 h-5 text-secondary group-hover/btn:text-background" />
                                         </Link>
                                     </td>

@@ -5,11 +5,11 @@
   --foreground: #F8FAFC;
   --card: rgba(30, 41, 59, 0.4);
   --card-border: rgba(255, 255, 255, 0.08);
-  --primary: #3B82F6;
-  --secondary: #64748B;
+  --primary: #60A5FA;
+  --secondary: #94A3B8;
   --accent-safe: #22C55E;
-  --accent-vulnerable: #EF4444;
-  --accent-hallucinated: #F59E0B;
+  --accent-vulnerable: #FCA5A5;
+  --accent-hallucinated: #FBBF24;
 }
 
 .light {
@@ -17,7 +17,11 @@
   --foreground: #0F172A;
   --card: rgba(255, 255, 255, 0.7);
   --card-border: rgba(0, 0, 0, 0.08);
+  --primary: #1D4ED8;
   --secondary: #475569;
+  --accent-safe: #14532D;
+  --accent-vulnerable: #991B1B;
+  --accent-hallucinated: #92400E;
 }
 
 @theme {

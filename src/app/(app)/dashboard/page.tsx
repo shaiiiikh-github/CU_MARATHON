@@ -112,7 +112,7 @@ export default function Dashboard() {
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                    <Link href="/analyze" className="px-5 sm:px-6 py-3 bg-primary text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-primary/90 transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)] active:scale-95 flex items-center justify-center gap-2">
+                    <Link href="/analyze" className="px-5 sm:px-6 py-3 bg-blue-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-blue-500 transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)] active:scale-95 flex items-center justify-center gap-2">
                         <Terminal className="w-4 h-4" /> New Audit
                     </Link>
                     <button 
@@ -148,7 +148,7 @@ export default function Dashboard() {
                             <stat.icon className={`w-5 h-5 ${stat.color} opacity-80`} />
                         </div>
                         <div className="relative z-10">
-                            <h3 className={`text-3xl sm:text-4xl font-black mb-1 ${stat.color}`}>{stat.value}</h3>
+                            <p className={`text-3xl sm:text-4xl font-black mb-1 ${stat.color}`}>{stat.value}</p>
                             <p className="text-xs text-secondary font-medium">{stat.sub}</p>
                         </div>
                     </motion.div>
@@ -159,7 +159,7 @@ export default function Dashboard() {
             <div className="glass rounded-3xl border border-card-border overflow-hidden shadow-2xl shadow-primary/5">
                 <div className="p-4 sm:p-6 border-b border-card-border bg-card/30 flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                        <h3 className="text-base sm:text-lg font-black italic">Recent Audits</h3>
+                        <h2 className="text-base sm:text-lg font-black italic">Recent Audits</h2>
                         <p className="text-xs text-secondary font-medium">Latest forensic scans across your repositories</p>
                     </div>
                     <Link href="/history" className="text-xs text-primary font-bold hover:underline shrink-0">View All</Link>
@@ -262,7 +262,7 @@ export default function Dashboard() {
                                             </span>
                                         </td>
                                         <td className="px-6 py-4 text-right">
-                                            <Link href={`/reports?scanId=${scan.realId}`} className="inline-flex p-2 rounded-lg hover:bg-card border border-transparent hover:border-card-border transition-all text-secondary hover:text-primary">
+                                            <Link href={`/reports?scanId=${scan.realId}`} aria-label={`View report for ${scan.id}`} className="inline-flex p-2 rounded-lg hover:bg-card border border-transparent hover:border-card-border transition-all text-secondary hover:text-primary">
                                                 <ChevronRight className="w-4 h-4" />
                                             </Link>
                                         </td>
