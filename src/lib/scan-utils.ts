@@ -1,3 +1,34 @@
+export const RULE_LABEL_PREFIX = "VULNERABLE: ";
+
+export function formatRuleLabelName(
+  ruleName?: string | null,
+  fallbackLabelName = "VULNERABLE"
+): string {
+  const trimmed = ruleName?.trim();
+  return trimmed ? `${RULE_LABEL_PREFIX}${trimmed}` : fallbackLabelName;
+}
+
+export function parseRuleName(labelName?: string | null): string | null {
+  if (!labelName || !labelName.startsWith(RULE_LABEL_PREFIX)) return null;
+  const parsed = labelName.slice(RULE_LABEL_PREFIX.length).trim();
+  return parsed || null;
+}
+
+export function normalizeConfidence(
+  confidence: number | null | undefined,
+  labelName?: string | null
+): number | null {
+  if (parseRuleName(labelName)) return null;
+  if (
+    typeof confidence !== "number" ||
+    !Number.isFinite(confidence) ||
+    confidence < 0
+  ) {
+    return null;
+  }
+  return confidence;
+}
+
 export function computeScanRisk(
   vulnerabilities: Array<{ label: number }>,
   isVulnerable?: boolean

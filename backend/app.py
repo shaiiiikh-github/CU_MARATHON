@@ -1,3 +1,4 @@
+import hmac
 import os
 import re
 import requests
@@ -7,7 +8,7 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
-from line_level_detect import detect_lines
+from line_level_detect import detect_lines, find_rule_violations
 
 
 app = Flask(__name__)
@@ -46,6 +47,23 @@ model.eval()
 print(f"Scanner loaded successfully on {device}!")
 
 
+def _check_ml_secret():
+    """Validates X-ML-Secret for /scan and /fix when configured or running in HF Spaces."""
+    expected = os.environ.get("ML_API_SECRET", "").strip()
+    in_hf_space = bool(os.environ.get("SPACE_ID", "").strip())
+    require_secret = os.environ.get("REQUIRE_ML_SECRET", "").strip().lower() == "true"
+
+    if not expected:
+        if in_hf_space or require_secret:
+            return jsonify({"error": "Server misconfigured: ML_API_SECRET is not set"}), 503
+        return None
+
+    provided = request.headers.get("X-ML-Secret", "").strip()
+    if not provided or not hmac.compare_digest(provided, expected):
+        return jsonify({"error": "Unauthorized"}), 401
+    return None
+
+
 # -------------------------------
 # Vulnerability Scan Endpoint
 # -------------------------------
@@ -73,6 +91,9 @@ def scan_code():
     """
     Scans code using GraphCodeBERT and returns line-level labels.
     """
+    auth_error = _check_ml_secret()
+    if auth_error is not None:
+        return auth_error
 
     data = request.get_json(silent=True)
 
@@ -98,6 +119,9 @@ def fix_code():
     """
     Uses local Ollama model (Qwen) to fix vulnerabilities.
     """
+    auth_error = _check_ml_secret()
+    if auth_error is not None:
+        return auth_error
 
     data = request.get_json(silent=True)
 
@@ -124,12 +148,14 @@ def fix_code():
 You are a strict secure coding assistant. Rewrite the following code to fix the security vulnerabilities.
 Maintain the exact same functionality, but ensure proper secure coding practices.
 
-CRITICAL RULES:
-1. Do not include fake security wrappers or explanations.
-2. Return ONLY the raw fixed code, ready to compile.
-3. For SQL, strictly use parameterized queries.
-4. For OS commands, NEVER use `os.system` or string formatting.
-5. Use subprocess.run(["command", arg]) style calls.
+CRITICAL RULES (FORBIDDEN PATTERNS):
+1. Return ONLY raw, runnable fixed code with NO explanations and NO fake security wrappers.
+2. NEVER use eval() or exec() on variables or dynamic expressions; use safe parsers or static lookups instead.
+3. NEVER run python -c, python3 -c, sh -c, or bash -c with variables or interpolated strings.
+4. NEVER use os.system() or shell=True / shell: true; use argument-array calls like subprocess.run(["cmd", arg], shell=False) or execFile/spawn without a shell.
+5. NEVER use pickle.loads() or pickle.load() on untrusted data; use JSON (json.loads) or strict schema validation.
+6. NEVER assign dynamic or user-controlled data to .innerHTML; use .textContent, document.createTextNode(), or safe DOM APIs.
+7. NEVER build SQL queries with f-strings, + concatenation, ${{...}} template literals, %, or .format(); strictly use parameterized queries (?, %s tuple params, or $1 bindings).
 
 Original Code:
 {original_code}
@@ -165,6 +191,22 @@ Vulnerable Lines to Fix:
             )
 
             fixed_code = match.group(1).strip() if match else raw_response.strip()
+
+            if not fixed_code:
+                return jsonify({
+                    "error": "Generated fix was rejected because the model returned empty code."
+                }), 422
+
+            violations = find_rule_violations(fixed_code)
+            if violations:
+                summary = "; ".join(
+                    f"line {v['line_number']} ({v['rule_name']})"
+                    for v in violations
+                )
+                return jsonify({
+                    "error": f"Generated fix rejected because it contains unsafe patterns: {summary}.",
+                    "violations": violations,
+                }), 422
 
             return jsonify({"fixed_code": fixed_code}), 200
 

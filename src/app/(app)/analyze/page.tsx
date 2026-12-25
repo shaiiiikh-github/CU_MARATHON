@@ -4,13 +4,15 @@ import { useState, useRef, useMemo } from 'react';
 import { Play, FileCode, AlertCircle, Sparkles, CheckCircle2, RotateCcw, ChevronDown } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
+import { normalizeConfidence, parseRuleName } from '@/lib/scan-utils';
 
 interface ScanResult {
     line_number: number;
     code: string;
     label: number;
     label_name: string;
-    confidence: number;
+    rule_name?: string | null;
+    confidence: number | null;
 }
 
 interface ApiVulnerability {
@@ -18,7 +20,8 @@ interface ApiVulnerability {
     codeSnippet: string;
     label: number;
     labelName: string;
-    confidence: number;
+    ruleName?: string | null;
+    confidence: number | null;
 }
 
 const LANGUAGES = {
@@ -110,13 +113,17 @@ export default function AnalyzePage() {
             }
 
             if (Array.isArray(data.vulnerabilities)) {
-                const formattedResults = (data.vulnerabilities as ApiVulnerability[]).map((v) => ({
-                    line_number: v.lineNumber,
-                    code: v.codeSnippet,
-                    label: v.label,
-                    label_name: v.labelName,
-                    confidence: v.confidence
-                }));
+                const formattedResults = (data.vulnerabilities as ApiVulnerability[]).map((v) => {
+                    const ruleName = v.ruleName ?? parseRuleName(v.labelName);
+                    return {
+                        line_number: v.lineNumber,
+                        code: v.codeSnippet,
+                        label: v.label,
+                        label_name: ruleName ? 'VULNERABLE' : v.labelName,
+                        rule_name: ruleName,
+                        confidence: normalizeConfidence(v.confidence, v.labelName),
+                    };
+                });
                 setScanResults(formattedResults);
             }
             setAnalyzed(true);
@@ -362,9 +369,20 @@ export default function AnalyzePage() {
                                 <>
                                     {issues.map((issue, idx) => (
                                         <motion.div key={idx} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`glass p-4 sm:p-6 rounded-2xl border ${issue.label === 0 ? 'border-red-500/30 bg-red-500/5' : 'border-yellow-500/30 bg-yellow-500/5'}`}>
-                                            <span className={`text-[10px] font-black tracking-widest uppercase mb-1 ${issue.label === 0 ? 'text-red-500' : 'text-yellow-500'}`}>
-                                                {issue.label_name} (Line {issue.line_number})
-                                            </span>
+                                            <div className="flex flex-wrap items-center gap-2 mb-1">
+                                                <span className={`text-[10px] font-black tracking-widest uppercase ${issue.label === 0 ? 'text-red-500' : 'text-yellow-500'}`}>
+                                                    {issue.label_name} (Line {issue.line_number})
+                                                </span>
+                                                {issue.rule_name ? (
+                                                    <span className="px-2 py-0.5 rounded-md bg-primary/15 border border-primary/30 text-[10px] font-bold text-primary">
+                                                        Rule: {issue.rule_name}
+                                                    </span>
+                                                ) : typeof issue.confidence === 'number' ? (
+                                                    <span className="text-[10px] font-bold text-secondary">
+                                                        {Math.round(issue.confidence * 100)}% confidence
+                                                    </span>
+                                                ) : null}
+                                            </div>
                                             <div className="mt-2 p-3 rounded-xl bg-black/20 border border-white/5 font-mono text-xs text-secondary whitespace-pre-wrap wrap-break-word">
                                                 {issue.code}
                                             </div>
@@ -386,7 +404,7 @@ export default function AnalyzePage() {
                             ) : (
                                 <div className="p-8 text-center glass rounded-2xl border border-safe/30">
                                     <CheckCircle2 className="w-12 h-12 text-safe mx-auto mb-4" />
-                                    <p className="font-bold text-safe">Zero vulnerabilities detected!</p>
+                                    <p className="font-bold text-safe">No issues found. This does not guarantee the code is safe.</p>
                                 </div>
                             )}
                         </motion.div>

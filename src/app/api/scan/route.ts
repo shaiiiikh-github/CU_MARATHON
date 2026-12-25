@@ -1,14 +1,20 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { resolveAuthenticatedUserId } from "@/lib/api-auth";
-import { getMlBackendUrl, readUpstreamError } from "@/lib/ml-client";
+import { getMlBackendHeaders, getMlBackendUrl, readUpstreamError } from "@/lib/ml-client";
+import {
+    formatRuleLabelName,
+    normalizeConfidence,
+    parseRuleName,
+} from "@/lib/scan-utils";
 
 interface MlScanResult {
     line_number: number;
     code: string;
     label: number;
     label_name: string;
-    confidence: number;
+    rule_name?: string | null;
+    confidence: number | null;
 }
 
 interface MlScanResponse {
@@ -63,7 +69,7 @@ export async function POST(req: Request) {
         try {
             flaskResponse = await fetch(`${apiUrl}/scan`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: getMlBackendHeaders(),
                 body: JSON.stringify({ code }),
                 signal: AbortSignal.timeout(30000),
             });
@@ -109,8 +115,8 @@ export async function POST(req: Request) {
                         lineNumber: res.line_number,
                         codeSnippet: res.code,
                         label: res.label,
-                        labelName: res.label_name,
-                        confidence: res.confidence,
+                        labelName: formatRuleLabelName(res.rule_name, res.label_name),
+                        confidence: typeof res.confidence === "number" ? res.confidence : -1,
                     })),
                 },
             },
@@ -119,7 +125,14 @@ export async function POST(req: Request) {
             }
         });
 
-        return NextResponse.json(savedScan);
+        return NextResponse.json({
+            ...savedScan,
+            vulnerabilities: savedScan.vulnerabilities.map((v) => ({
+                ...v,
+                ruleName: parseRuleName(v.labelName),
+                confidence: normalizeConfidence(v.confidence, v.labelName),
+            })),
+        });
 
     } catch (error) {
         console.error("SCAN_ERROR", error);

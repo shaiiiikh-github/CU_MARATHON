@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { normalizeConfidence, parseRuleName } from "@/lib/scan-utils";
 
 export async function GET(
   _req: Request,
@@ -39,21 +40,33 @@ export async function GET(
         label: number;
         labelName: string;
         confidence: number;
-      }, index: number) => ({
-        id: `F-${String(index + 1).padStart(3, "0")}`,
-        title:
-          v.label === 0
-            ? "Vulnerable Code Pattern"
-            : "Potential Hallucinated Guard / Unsafe Logic",
-        severity: v.label === 0 ? "CRITICAL" : "HIGH",
-        description: `Detected at line ${v.lineNumber} with model confidence ${Math.round(v.confidence * 100)}%.`,
-        file: "scanned_code",
-        line: v.lineNumber,
-        unsafeCode: v.codeSnippet,
-        label: v.label,
-        labelName: v.labelName,
-        confidence: v.confidence,
-      }));
+      }, index: number) => {
+        const ruleName = parseRuleName(v.labelName);
+        const confidence = normalizeConfidence(v.confidence, v.labelName);
+        const description = ruleName
+          ? `Matched rule "${ruleName}" at line ${v.lineNumber}.`
+          : confidence !== null
+            ? `Detected at line ${v.lineNumber} with model confidence ${Math.round(confidence * 100)}%.`
+            : `Detected at line ${v.lineNumber}.`;
+
+        return {
+          id: `F-${String(index + 1).padStart(3, "0")}`,
+          title:
+            ruleName ??
+            (v.label === 0
+              ? "Vulnerable Code Pattern"
+              : "Potential Hallucinated Guard / Unsafe Logic"),
+          severity: v.label === 0 ? "CRITICAL" : "HIGH",
+          description,
+          file: "scanned_code",
+          line: v.lineNumber,
+          unsafeCode: v.codeSnippet,
+          label: v.label,
+          labelName: ruleName ? "VULNERABLE" : v.labelName,
+          ruleName,
+          confidence,
+        };
+      });
 
     const createdAt = new Date(scan.createdAt);
 

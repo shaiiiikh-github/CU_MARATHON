@@ -30,7 +30,8 @@ interface Finding {
   unsafeCode: string;
   label?: number;
   labelName?: string;
-  confidence?: number;
+  ruleName?: string | null;
+  confidence?: number | null;
 }
 
 interface ReportResponse {
@@ -191,7 +192,11 @@ function ReportsPageContent() {
             code: f.unsafeCode,
             label: f.label ?? (f.severity === 'CRITICAL' ? 0 : 2),
             label_name: f.labelName ?? f.severity,
-            confidence: f.confidence ?? 0.9,
+            rule_name: f.ruleName ?? null,
+            confidence:
+              typeof f.confidence === 'number' && f.confidence >= 0
+                ? f.confidence
+                : null,
           })),
         }),
       });
@@ -234,14 +239,19 @@ function ReportsPageContent() {
 
   const criticalCount = findings.filter((f) => f.severity === 'CRITICAL').length;
   const highCount = findings.filter((f) => f.severity === 'HIGH').length;
+  const modelFindings = findings.filter(
+    (f) => typeof f.confidence === 'number' && f.confidence >= 0
+  );
   const avgConfidence =
-    findings.length > 0
+    modelFindings.length > 0
       ? `${Math.round(
-          (findings.reduce((sum, f) => sum + (f.confidence ?? 0), 0) /
-            findings.length) *
+          (modelFindings.reduce((sum, f) => sum + (f.confidence ?? 0), 0) /
+            modelFindings.length) *
             100
         )}%`
-      : 'N/A';
+      : findings.length > 0
+        ? 'Rule-based'
+        : 'N/A';
 
   return (
     <div className="p-4 md:p-8 space-y-6 md:space-y-8 max-w-6xl mx-auto relative">
@@ -262,8 +272,17 @@ function ReportsPageContent() {
             {scanCreatedAt
               ? `Scanned on ${new Date(scanCreatedAt).toLocaleString()}. `
               : ''}
-            Average detection confidence:{' '}
-            <span className="text-primary font-bold">{avgConfidence}</span>.
+            {avgConfidence === 'Rule-based' ? (
+              <>
+                Detection method:{' '}
+                <span className="text-primary font-bold">Deterministic rules</span>.
+              </>
+            ) : (
+              <>
+                Average detection confidence:{' '}
+                <span className="text-primary font-bold">{avgConfidence}</span>.
+              </>
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-3 w-full md:w-auto">
@@ -502,6 +521,14 @@ function ReportsPageContent() {
                         <>
                           <span className="opacity-30">|</span>
                           <span className="font-mono">{finding.labelName}</span>
+                        </>
+                      )}
+                      {finding.ruleName && (
+                        <>
+                          <span className="opacity-30">|</span>
+                          <span className="font-mono text-primary">
+                            Rule: {finding.ruleName}
+                          </span>
                         </>
                       )}
                     </div>

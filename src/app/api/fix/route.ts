@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { resolveAuthenticatedUserId } from "@/lib/api-auth";
-import { getMlBackendUrl, readUpstreamError } from "@/lib/ml-client";
+import { getMlBackendHeaders, getMlBackendUrl, readUpstreamError } from "@/lib/ml-client";
+import { normalizeConfidence, parseRuleName } from "@/lib/scan-utils";
 
 export async function POST(req: Request) {
     try {
@@ -24,7 +25,8 @@ export async function POST(req: Request) {
                 code: string;
                 label: number;
                 label_name: string;
-                confidence: number;
+                rule_name?: string | null;
+                confidence: number | null;
             }>;
             scanId?: string;
             scanID?: string;
@@ -52,20 +54,24 @@ export async function POST(req: Request) {
                 : existingScan.originalCode;
         const scanResults = Array.isArray(parsedBody.scan_results)
             ? parsedBody.scan_results
-            : existingScan.vulnerabilities.map((v) => ({
-                line_number: v.lineNumber,
-                code: v.codeSnippet,
-                label: v.label,
-                label_name: v.labelName,
-                confidence: v.confidence,
-            }));
+            : existingScan.vulnerabilities.map((v) => {
+                const ruleName = parseRuleName(v.labelName);
+                return {
+                    line_number: v.lineNumber,
+                    code: v.codeSnippet,
+                    label: v.label,
+                    label_name: ruleName ? "VULNERABLE" : v.labelName,
+                    rule_name: ruleName,
+                    confidence: normalizeConfidence(v.confidence, v.labelName),
+                };
+            });
 
         const apiUrl = getMlBackendUrl();
         let flaskResponse: Response;
         try {
             flaskResponse = await fetch(`${apiUrl}/fix`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: getMlBackendHeaders(),
                 body: JSON.stringify({ code, scan_results: scanResults }),
                 signal: AbortSignal.timeout(60000),
             });

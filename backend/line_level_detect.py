@@ -1,5 +1,6 @@
 import ast
 import os
+import re
 import torch
 from transformers import AutoTokenizer, AutoModelForSequenceClassification
 
@@ -13,6 +14,48 @@ LABEL_NAMES = {
     1: "SAFE",
     2: "HALLUCINATED",
 }
+
+RULE_NAMES = {
+    "eval_exec": "Code Injection (eval/exec)",
+    "shell_c": "Command Injection (python -c / sh -c)",
+    "os_system": "Command Injection (os.system)",
+    "shell_true": "Command Injection (shell=True)",
+    "pickle_loads": "Insecure Deserialization (pickle.loads)",
+    "inner_html": "DOM XSS (innerHTML)",
+    "sql_string": "SQL Injection (string-built query)",
+}
+
+_EVAL_EXEC_RE = re.compile(
+    r"(?<![.\w])(?:eval|exec)\s*\(|(?:\b(?:window|global|globalThis)\.)eval\s*\("
+)
+_EVAL_EXEC_DEF_RE = re.compile(
+    r"^\s*(?:def|function|async\s+function)\s+(?:eval|exec)\s*\("
+)
+_SHELL_C_LIST_RE = re.compile(
+    r"""['"](?:python(?:3(?:\.\d+)?)?|bash|sh|zsh|dash)['"]\s*,\s*['"]-c['"]\s*,\s*"""
+)
+_SHELL_C_CMD_RE = re.compile(
+    r"""\b(?:python(?:3(?:\.\d+)?)?|bash|sh|zsh|dash)\s+-c\b"""
+)
+_OS_SYSTEM_RE = re.compile(r"\bos\.system\s*\(")
+_SHELL_TRUE_RE = re.compile(r"\bshell\s*=\s*True\b|\bshell\s*:\s*true\b")
+_PICKLE_LOADS_RE = re.compile(r"\bpickle\.loads?\s*\(")
+_INNER_HTML_RE = re.compile(r"\.innerHTML\s*(?:\+=|=(?!=))\s*(.+)")
+_SQL_STMT_RE = re.compile(
+    r"\b(?:SELECT\b.+\bFROM\b|INSERT\s+INTO\b|UPDATE\b.+\bSET\b|DELETE\s+FROM\b)",
+    re.IGNORECASE,
+)
+_FSTRING_INTERP_RE = re.compile(
+    r"""\bf"[^"]*\{[^}]+\}[^"]*"|\bf'[^']*\{[^}]+\}[^']*'"""
+)
+_JS_TEMPLATE_INTERP_RE = re.compile(r"`[^`]*\$\{[^}]+\}[^`]*`")
+_STRING_FORMAT_OR_MOD_RE = re.compile(
+    r"""(?:"[^"]*"|'[^']*')\s*(?:\.format\s*\(|%\s*[^=])"""
+)
+_STRING_LIT_RE = re.compile(
+    r"""(?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)"""
+)
+_SHELL_VAR_RE = re.compile(r"\$(?:[A-Za-z_]\w*|\{[^}]+\})")
 
 FAKE_GUARDS = [
     "SQLSanitizer.clean", "InputValidator.sanitize", "QueryGuard.escape",
@@ -72,6 +115,136 @@ def _is_trivial_safe_return(stripped):
     return True
 
 
+def _is_comment_line(stripped):
+    return stripped.startswith(("#", "//", "/*", "*/", "* ")) or stripped == "*"
+
+
+def _is_static_literal_expr(expr):
+    s = expr.strip().rstrip(";").strip()
+    if not s or s in ("true", "false", "null", "undefined"):
+        return True
+    if re.fullmatch(r"`[^$`]*`", s):
+        return True
+    try:
+        node = ast.parse(s, mode="eval").body
+    except SyntaxError:
+        return False
+    return isinstance(node, ast.Constant)
+
+
+def _extract_expr(line, expr_start_idx):
+    depth = 0
+    quote = None
+    escaped = False
+    for idx in range(expr_start_idx, len(line)):
+        ch = line[idx]
+        if escaped:
+            escaped = False
+            continue
+        if quote:
+            if ch == "\\":
+                escaped = True
+            elif ch == quote:
+                quote = None
+            continue
+        if ch in ("'", '"', "`"):
+            quote = ch
+        elif ch in ("(", "[", "{"):
+            depth += 1
+        elif ch in (")", "]", "}"):
+            if depth == 0:
+                return line[expr_start_idx:idx]
+            depth -= 1
+        elif ch == "," and depth == 0:
+            return line[expr_start_idx:idx]
+    return line[expr_start_idx:]
+
+
+def _has_dynamic_concat(stripped):
+    masked = _STRING_LIT_RE.sub("<STR>", stripped)
+    for match in re.finditer(r"\+", masked):
+        left = masked[:match.start()].rstrip()
+        right = masked[match.end():].lstrip()
+        left_is_str = left.endswith("<STR>")
+        right_is_str = right.startswith("<STR>")
+        if left_is_str != right_is_str:
+            return True
+    return False
+
+
+def _has_dynamic_string_building(stripped):
+    return bool(
+        _FSTRING_INTERP_RE.search(stripped)
+        or _JS_TEMPLATE_INTERP_RE.search(stripped)
+        or _STRING_FORMAT_OR_MOD_RE.search(stripped)
+        or _has_dynamic_concat(stripped)
+    )
+
+
+def check_rules(line):
+    """
+    Deterministic rule checks for Python and JavaScript dangerous patterns.
+    Returns a rule name string on match, or None otherwise.
+    """
+    stripped = line.strip()
+    if not stripped or _is_comment_line(stripped):
+        return None
+
+    shell_list_match = _SHELL_C_LIST_RE.search(stripped)
+    if shell_list_match:
+        captured_arg = _extract_expr(stripped, shell_list_match.end()).strip()
+        if captured_arg and not _is_static_literal_expr(captured_arg):
+            return RULE_NAMES["shell_c"]
+    if _SHELL_C_CMD_RE.search(stripped) and (
+        _has_dynamic_string_building(stripped) or _SHELL_VAR_RE.search(stripped)
+    ):
+        return RULE_NAMES["shell_c"]
+
+    if _OS_SYSTEM_RE.search(stripped):
+        return RULE_NAMES["os_system"]
+
+    if _SHELL_TRUE_RE.search(stripped):
+        return RULE_NAMES["shell_true"]
+
+    if not _EVAL_EXEC_DEF_RE.match(stripped):
+        for match in _EVAL_EXEC_RE.finditer(stripped):
+            open_paren = stripped.find("(", match.start())
+            if open_paren != -1:
+                first_arg = _extract_expr(stripped, open_paren + 1)
+                if not _is_static_literal_expr(first_arg):
+                    return RULE_NAMES["eval_exec"]
+
+    if _PICKLE_LOADS_RE.search(stripped):
+        return RULE_NAMES["pickle_loads"]
+
+    inner_html_match = _INNER_HTML_RE.search(stripped)
+    if inner_html_match and not _is_static_literal_expr(inner_html_match.group(1)):
+        return RULE_NAMES["inner_html"]
+
+    if (
+        _SQL_STMT_RE.search(stripped)
+        and any(q in stripped for q in ("'", '"', "`"))
+        and _has_dynamic_string_building(stripped)
+    ):
+        return RULE_NAMES["sql_string"]
+
+    return None
+
+
+def find_rule_violations(code):
+    """Checks every line of code with check_rules and returns matched violations."""
+    violations = []
+    for i, line in enumerate(code.split("\n")):
+        rule_name = check_rules(line)
+        if rule_name:
+            violations.append({
+                "line_number": i + 1,
+                "code": line.strip(),
+                "rule_name": rule_name,
+            })
+    return violations
+
+
 def is_boilerplate(line):
     """Returns True if the line is an import, declaration header, brace, comment, or trivial safe return."""
     stripped = line.strip()
@@ -102,8 +275,8 @@ def predict_window(model, tokenizer, text):
 
 def detect_lines(model, tokenizer, code):
     """
-    Scans code line-by-line using the 3-class model plus fake-guard cascade.
-    Returns JSON-ready list for the Next.js frontend.
+    Scans code line-by-line using deterministic rules alongside the 3-class model
+    plus fake-guard cascade. Returns JSON-ready list for the Next.js frontend.
     """
     lines = code.split("\n")
     results = []
@@ -113,12 +286,28 @@ def detect_lines(model, tokenizer, code):
         if not stripped:
             continue
 
+        rule_name = check_rules(line)
+        if rule_name:
+            results.append({
+                "line_number": i + 1,
+                "code": stripped,
+                "label": 0,
+                "label_name": LABEL_NAMES[0],
+                "rule_name": rule_name,
+                "detection_source": "rule",
+                "confidence": None,
+                "probs": None,
+            })
+            continue
+
         if is_boilerplate(line):
             results.append({
                 "line_number": i + 1,
                 "code": stripped,
                 "label": 1,
                 "label_name": LABEL_NAMES[1],
+                "rule_name": None,
+                "detection_source": "boilerplate",
                 "confidence": 1.0,
                 "probs": {
                     "vulnerable": 0.0,
@@ -151,6 +340,8 @@ def detect_lines(model, tokenizer, code):
             "code": stripped,
             "label": label,
             "label_name": label_name,
+            "rule_name": None,
+            "detection_source": "model",
             "confidence": round(confidence, 4),
             "probs": {
                 "vulnerable": round(prob_vuln, 4),

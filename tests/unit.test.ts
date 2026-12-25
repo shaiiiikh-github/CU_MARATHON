@@ -1,7 +1,17 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { computeScanRisk, deriveScanLabel } from "../src/lib/scan-utils.ts";
-import { getMlBackendUrl, readUpstreamError } from "../src/lib/ml-client.ts";
+import {
+  computeScanRisk,
+  deriveScanLabel,
+  formatRuleLabelName,
+  normalizeConfidence,
+  parseRuleName,
+} from "../src/lib/scan-utils.ts";
+import {
+  getMlBackendHeaders,
+  getMlBackendUrl,
+  readUpstreamError,
+} from "../src/lib/ml-client.ts";
 import { authConfig } from "../src/auth.config.ts";
 import { checkMultiKeyRateLimit, clearRateLimitBuckets } from "../src/lib/rate-limit.ts";
 
@@ -55,6 +65,25 @@ describe("ml-client", () => {
       headers: { "Content-Type": "application/json" },
     });
     assert.equal(await readUpstreamError(res), "Ollama offline");
+  });
+
+  it("includes X-ML-Secret only when ML_API_SECRET is configured", () => {
+    const prev = process.env.ML_API_SECRET;
+    delete process.env.ML_API_SECRET;
+    try {
+      assert.deepEqual(getMlBackendHeaders(), {
+        "Content-Type": "application/json",
+      });
+
+      process.env.ML_API_SECRET = "  test-shared-secret  ";
+      assert.deepEqual(getMlBackendHeaders(), {
+        "Content-Type": "application/json",
+        "X-ML-Secret": "test-shared-secret",
+      });
+    } finally {
+      if (prev !== undefined) process.env.ML_API_SECRET = prev;
+      else delete process.env.ML_API_SECRET;
+    }
   });
 });
 
@@ -113,5 +142,18 @@ describe("rate-limit", () => {
       baseNow + 60_001
     );
     assert.equal(afterWindow.allowed, true);
+  });
+});
+
+describe("rule-detection scan utils", () => {
+  it("encodes and parses rule names without exposing fake confidence", () => {
+    const encoded = formatRuleLabelName("SQL Injection (string-built query)");
+    assert.equal(encoded, "VULNERABLE: SQL Injection (string-built query)");
+    assert.equal(parseRuleName(encoded), "SQL Injection (string-built query)");
+    assert.equal(parseRuleName("VULNERABLE"), null);
+    assert.equal(normalizeConfidence(-1, encoded), null);
+    assert.equal(normalizeConfidence(0.95, encoded), null);
+    assert.equal(normalizeConfidence(-1, "VULNERABLE"), null);
+    assert.equal(normalizeConfidence(0.94, "VULNERABLE"), 0.94);
   });
 });
