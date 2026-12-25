@@ -29,13 +29,26 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
         }
 
-        const code =
+        const rawCode =
             body && typeof body === "object" && "code" in body
                 ? (body as { code?: unknown }).code
                 : undefined;
+        const rawLanguage =
+            body && typeof body === "object" && "language" in body
+                ? (body as { language?: unknown }).language
+                : undefined;
 
-        if (typeof code !== "string" || !code.trim()) {
+        if (typeof rawCode !== "string" || !rawCode.trim()) {
             return NextResponse.json({ error: "No code provided" }, { status: 400 });
+        }
+        const code = rawCode;
+
+        let normalizedLanguage: string | null = null;
+        if (typeof rawLanguage === "string" && rawLanguage.trim()) {
+            const lower = rawLanguage.trim().toLowerCase();
+            if (lower === "python" || lower === "py") normalizedLanguage = "Python";
+            else if (lower === "javascript" || lower === "js") normalizedLanguage = "JavaScript";
+            else normalizedLanguage = rawLanguage.trim().slice(0, 32);
         }
 
         if (code.length > 50000) {
@@ -89,6 +102,7 @@ export async function POST(req: Request) {
             data: {
                 userId,
                 originalCode: code,
+                language: normalizedLanguage,
                 isVulnerable: hasVulnerabilities,
                 vulnerabilities: {
                     create: scanResults.map((res) => ({

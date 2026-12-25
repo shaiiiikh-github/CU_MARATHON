@@ -88,7 +88,7 @@ export default function AnalyzePage() {
             const res = await fetch('/api/scan', {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ code })
+                body: JSON.stringify({ code, language: LANGUAGES[selectedLang].name })
             });
 
             if (!res.ok) {

@@ -67,6 +67,7 @@ model ScanResult {
   
   originalCode   String          @db.Text
   fixedCode      String?         @db.Text  // Will be null until the user requests a fix
+  language       String?
   
   isVulnerable   Boolean         @default(false)
   vulnerabilities Vulnerability[]

@@ -36,7 +36,7 @@ export async function GET() {
           hour: "2-digit",
           minute: "2-digit",
         }),
-        language: "Code",
+        language: scan.language || "Code",
       };
     });
 
