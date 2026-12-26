@@ -198,15 +198,13 @@ function HistoryContent() {
                                 key={stat.label}
                                 className="flex items-center justify-between gap-4 px-4 py-3"
                             >
-                                <div className="flex items-start gap-3 min-w-0">
+                                <dt className="flex items-center gap-3 min-w-0 text-sm font-medium text-foreground">
                                     <Icon
-                                        className={`w-4 h-4 mt-0.5 shrink-0 ${stat.color}`}
+                                        className={`w-4 h-4 shrink-0 ${stat.color}`}
                                         aria-hidden="true"
                                     />
-                                    <dt className="text-sm font-medium text-foreground">
-                                        {stat.label}
-                                    </dt>
-                                </div>
+                                    <span>{stat.label}</span>
+                                </dt>
                                 <dd className={`text-lg font-semibold shrink-0 ${stat.color}`}>
                                     {stat.value}
                                 </dd>

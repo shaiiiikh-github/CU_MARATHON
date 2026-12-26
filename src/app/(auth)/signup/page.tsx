@@ -1,3 +1,4 @@
+// src/app/(auth)/signup/page.tsx
 'use client';
 
 import { Mail, Lock, ArrowRight, User, Github } from 'lucide-react';
@@ -63,32 +64,39 @@ export default function SignupPage() {
     return (
         <form
             onSubmit={handleSignup}
-            className="glass p-5 sm:p-8 rounded-3xl border border-card-border shadow-2xl space-y-6 sm:space-y-8"
+            className="bg-card border border-card-border rounded-md p-6 space-y-5"
         >
-
-            <div className="text-center space-y-2">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                    Create Account
+            <div className="space-y-1">
+                <h1 className="text-lg font-semibold text-foreground">
+                    Create account
                 </h1>
-                <p className="text-secondary text-sm">
-                    Join the next generation of AI code security
+                <p className="text-sm text-secondary">
+                    Create an account to start scanning code.
                 </p>
             </div>
 
-            {/* Error message */}
             {error && (
-                <div className="text-red-500 text-sm text-center">
+                <p
+                    role="alert"
+                    className="text-sm text-vulnerable bg-vulnerable/10 border border-vulnerable/30 rounded-md px-3 py-2"
+                >
                     {error}
-                </div>
+                </p>
             )}
 
             <div className="space-y-4">
-                <div className="space-y-2">
-                    <label htmlFor="signup-name" className="text-xs font-black uppercase text-secondary ml-1">
-                        Full Name
+                <div className="space-y-1.5">
+                    <label
+                        htmlFor="signup-name"
+                        className="block text-sm font-medium text-foreground"
+                    >
+                        Full name
                     </label>
                     <div className="relative">
-                        <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
+                        <User
+                            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary"
+                            aria-hidden="true"
+                        />
                         <input
                             id="signup-name"
                             type="text"
@@ -96,17 +104,24 @@ export default function SignupPage() {
                             value={name}
                             onChange={(e) => setName(e.target.value)}
                             placeholder="Alex Rivera"
-                            className="w-full pl-12 pr-4 py-3 border rounded-xl text-sm"
+                            autoComplete="name"
+                            className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
                         />
                     </div>
                 </div>
 
-                <div className="space-y-2">
-                    <label htmlFor="signup-email" className="text-xs font-black uppercase text-secondary ml-1">
-                        Work Email
+                <div className="space-y-1.5">
+                    <label
+                        htmlFor="signup-email"
+                        className="block text-sm font-medium text-foreground"
+                    >
+                        Email
                     </label>
                     <div className="relative">
-                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
+                        <Mail
+                            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary"
+                            aria-hidden="true"
+                        />
                         <input
                             id="signup-email"
                             type="email"
@@ -114,17 +129,24 @@ export default function SignupPage() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="name@company.com"
-                            className="w-full pl-12 pr-4 py-3 border rounded-xl text-sm"
+                            autoComplete="email"
+                            className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
                         />
                     </div>
                 </div>
 
-                <div className="space-y-2">
-                    <label htmlFor="signup-password" className="text-xs font-black uppercase text-secondary ml-1">
+                <div className="space-y-1.5">
+                    <label
+                        htmlFor="signup-password"
+                        className="block text-sm font-medium text-foreground"
+                    >
                         Password
                     </label>
                     <div className="relative">
-                        <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
+                        <Lock
+                            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary"
+                            aria-hidden="true"
+                        />
                         <input
                             id="signup-password"
                             type="password"
@@ -132,56 +154,62 @@ export default function SignupPage() {
                             minLength={8}
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="••••••••"
-                            className="w-full pl-12 pr-4 py-3 border rounded-xl text-sm"
+                            placeholder="At least 8 characters"
+                            autoComplete="new-password"
+                            className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
                         />
                     </div>
+                    <p className="text-xs text-secondary">
+                        Use at least 8 characters.
+                    </p>
                 </div>
             </div>
 
-            {/* Signup button */}
             <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3.5 sm:py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 text-sm sm:text-base transition-colors"
+                className="w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
             >
-                {isLoading ? "Creating account..." : "Create Account"}
-                <ArrowRight className="w-4 h-4" />
+                {isLoading ? "Creating account..." : "Create account"}
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
 
-            {/* Divider */}
-            <div className="text-center text-xs uppercase font-bold text-secondary">
-                OR
+            <div className="relative">
+                <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                    <div className="w-full border-t border-card-border" />
+                </div>
+                <div className="relative flex justify-center">
+                    <span className="bg-card px-2 text-xs text-secondary">
+                        Or continue with
+                    </span>
+                </div>
             </div>
 
-            {/* OAuth */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                     type="button"
                     onClick={() => signIn("github", { callbackUrl: "/dashboard" })}
-                    className="w-full py-3 border rounded-xl font-bold flex items-center justify-center gap-3"
+                    className="w-full py-2 px-3 bg-background border border-card-border rounded-md text-sm font-medium text-foreground inline-flex items-center justify-center gap-2 hover:bg-background/60 transition-colors"
                 >
-                    <Github className="w-5 h-5" /> GitHub
+                    <Github className="w-4 h-4" aria-hidden="true" />
+                    GitHub
                 </button>
 
                 <button
                     type="button"
                     onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
-                    className="w-full py-3 border rounded-xl font-bold"
+                    className="w-full py-2 px-3 bg-background border border-card-border rounded-md text-sm font-medium text-foreground hover:bg-background/60 transition-colors"
                 >
                     Google
                 </button>
-
             </div>
 
             <p className="text-center text-sm text-secondary">
                 Already have an account?{" "}
-                <Link href="/login" className="text-primary font-bold">
-                    Sign In
+                <Link href="/login" className="text-primary underline underline-offset-2">
+                    Sign in
                 </Link>
             </p>
-
         </form>
     );
 }

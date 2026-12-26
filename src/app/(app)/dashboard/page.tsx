@@ -1,3 +1,4 @@
+// src/app/(app)/dashboard/page.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -5,10 +6,16 @@ import {
     ShieldCheck, AlertTriangle, Code2,
     Terminal, Download, Activity, Zap, ChevronRight
 } from 'lucide-react';
-import { motion } from 'framer-motion';
 import Link from 'next/link';
 import type { ScanHistoryItem } from '@/types/scan';
 import { downloadForensicReport } from '@/lib/export';
+
+const riskBadgeClass = (risk: string) =>
+    risk === 'CRITICAL'
+        ? 'bg-vulnerable/10 text-vulnerable border-vulnerable/30'
+        : risk === 'HALLUCINATED' || risk === 'HIGH'
+            ? 'bg-hallucinated/10 text-hallucinated border-hallucinated/30'
+            : 'bg-safe/10 text-safe border-safe/30';
 
 export default function Dashboard() {
     const [scans, setScans] = useState<ScanHistoryItem[]>([]);
@@ -28,7 +35,7 @@ export default function Dashboard() {
                 setScans(Array.isArray(data) ? data : []);
             } catch (error) {
                 console.error("Failed to load dashboard data", error);
-                setLoadError("Unable to load scan telemetry right now.");
+                setLoadError("Unable to load scan history right now.");
             } finally {
                 setIsLoading(false);
             }
@@ -52,227 +59,252 @@ export default function Dashboard() {
     // Calculate Dynamic Stats
     const totalScans = scans.length;
     const criticalScans = scans.filter(s => s.risk === 'CRITICAL' || s.risk === 'HIGH').length;
-    const avgScore = totalScans > 0 
-        ? (scans.reduce((acc, curr) => acc + parseFloat(curr.score), 0) / totalScans).toFixed(1) 
+    const avgScore = totalScans > 0
+        ? (scans.reduce((acc, curr) => acc + parseFloat(curr.score), 0) / totalScans).toFixed(1)
         : '10.0';
-    
+
     // Determine overall system health color
     const healthColor = parseFloat(avgScore) >= 8.5 ? 'text-safe' : parseFloat(avgScore) >= 6.0 ? 'text-hallucinated' : 'text-vulnerable';
 
     const topStats = [
-        { 
-            title: "System Integrity", 
-            value: `${avgScore}/10`, 
-            sub: "Overall Codebase Health", 
+        {
+            title: "Average score",
+            value: `${avgScore}/10`,
+            sub: "Overall codebase health",
             icon: Activity,
             color: healthColor
         },
-        { 
-            title: "Active Threats", 
-            value: criticalScans.toString(), 
-            sub: "Critical & High Risk", 
+        {
+            title: "High-risk scans",
+            value: criticalScans.toString(),
+            sub: "Critical and high risk",
             icon: AlertTriangle,
             color: criticalScans > 0 ? "text-vulnerable" : "text-safe"
         },
-        { 
-            title: "Secure Archives", 
-            value: (totalScans - criticalScans).toString(), 
-            sub: "Passed Neural Audit", 
+        {
+            title: "Safe scans",
+            value: (totalScans - criticalScans).toString(),
+            sub: "No critical or high risk findings",
             icon: ShieldCheck,
             color: "text-safe"
         },
-        { 
-            title: "Total Audits", 
-            value: totalScans.toString(), 
-            sub: "All-time Scans", 
+        {
+            title: "Total scans",
+            value: totalScans.toString(),
+            sub: "All time",
             icon: Zap,
-            color: "text-primary"
+            color: "text-foreground"
         }
     ];
 
     return (
-        <div className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto">
-            {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 relative z-10">
-                <div className="space-y-2">
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-black uppercase tracking-widest mb-2">
-                        <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                        </span>
-                        System Online
-                    </div>
-
-                    <h1 className="text-3xl md:text-5xl font-black italic tracking-tight leading-[1.15] pb-1">
-                        Neural <span className="gradient-text">Command</span>
+        <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto">
+            <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div>
+                    <h1 className="text-lg font-semibold text-foreground">
+                        Dashboard
                     </h1>
-                    <p className="text-secondary text-sm md:text-base font-medium max-w-xl">
-                        Real-time forensic analysis and autonomous threat detection for your AI-generated infrastructure.
+                    <p className="mt-1 text-sm text-secondary">
+                        Overview of your scan history.
                     </p>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-                    <Link href="/analyze" className="px-5 sm:px-6 py-3 bg-blue-600 text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-blue-500 transition-all shadow-[0_0_20px_rgba(59,130,246,0.3)] active:scale-95 flex items-center justify-center gap-2">
-                        <Terminal className="w-4 h-4" /> New Audit
+                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <Link
+                        href="/analyze"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-primary text-background rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
+                    >
+                        <Terminal className="w-4 h-4" aria-hidden="true" />
+                        New scan
                     </Link>
-                    <button 
+                    <button
+                        type="button"
                         onClick={handleGeneratePDF}
                         disabled={isGenerating}
-                        className="px-5 sm:px-6 py-3 glass border border-card-border rounded-xl text-xs font-black uppercase tracking-widest hover:bg-card hover:border-primary/30 transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-background border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
                     >
-                        {isGenerating ? <Activity className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-                        Report
+                        {isGenerating ? (
+                            <Activity className="w-4 h-4 animate-spin" aria-hidden="true" />
+                        ) : (
+                            <Download className="w-4 h-4" aria-hidden="true" />
+                        )}
+                        Export report
                     </button>
                 </div>
-            </div>
+            </header>
 
             {(loadError || exportError) && (
-                <div className="p-4 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-xs font-bold">
+                <div
+                    role="alert"
+                    className="px-3 py-2 rounded-md border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
+                >
                     {loadError || exportError}
                 </div>
             )}
 
-            {/* Stats Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {topStats.map((stat, i) => (
-                    <motion.div 
-                        key={i}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.1 }}
-                        className="glass p-5 sm:p-6 rounded-3xl border border-card-border hover:border-primary/30 transition-all group relative overflow-hidden"
-                    >
-                        <div className="absolute -right-4 -top-4 w-24 h-24 bg-card/30 rounded-full blur-2xl group-hover:bg-primary/10 transition-colors duration-500"></div>
-                        <div className="flex justify-between items-start mb-4 relative z-10">
-                            <p className="text-[10px] text-secondary uppercase font-black tracking-widest">{stat.title}</p>
-                            <stat.icon className={`w-5 h-5 ${stat.color} opacity-80`} />
-                        </div>
-                        <div className="relative z-10">
-                            <p className={`text-3xl sm:text-4xl font-black mb-1 ${stat.color}`}>{stat.value}</p>
-                            <p className="text-xs text-secondary font-medium">{stat.sub}</p>
-                        </div>
-                    </motion.div>
-                ))}
-            </div>
-
-            {/* Recent Scans Table */}
-            <div className="glass rounded-3xl border border-card-border overflow-hidden shadow-2xl shadow-primary/5">
-                <div className="p-4 sm:p-6 border-b border-card-border bg-card/30 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                        <h2 className="text-base sm:text-lg font-black italic">Recent Audits</h2>
-                        <p className="text-xs text-secondary font-medium">Latest forensic scans across your repositories</p>
-                    </div>
-                    <Link href="/history" className="text-xs text-primary font-bold hover:underline shrink-0">View All</Link>
-                </div>
-
-                {/* Mobile card view */}
-                <div className="md:hidden divide-y divide-card-border/50">
-                    {isLoading ? (
-                        <div className="px-4 py-10 text-center text-secondary">
-                            <Activity className="w-6 h-6 animate-spin mx-auto mb-2" />
-                            <p className="text-xs font-bold uppercase tracking-widest">Loading Telemetry...</p>
-                        </div>
-                    ) : scans.length === 0 ? (
-                        <div className="px-4 py-10 text-center text-secondary text-sm font-medium">
-                            No recent audits found. Run a new scan to populate telemetry.
-                        </div>
-                    ) : (
-                        scans.slice(0, 5).map((scan) => (
-                            <Link
-                                key={scan.realId}
-                                href={`/reports?scanId=${scan.realId}`}
-                                className="flex items-center justify-between gap-3 p-4 hover:bg-primary/5 transition-colors"
+            <section aria-label="Summary">
+                <dl className="border border-card-border rounded-md divide-y divide-card-border">
+                    {topStats.map((stat) => {
+                        const Icon = stat.icon;
+                        return (
+                            <div
+                                key={stat.title}
+                                className="flex items-center justify-between gap-4 px-4 py-3"
                             >
-                                <div className="min-w-0 flex-1 space-y-1.5">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                        <span className="font-mono text-xs text-primary font-bold">{scan.id}</span>
-                                        <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md border ${
-                                            scan.risk === 'CRITICAL' ? 'bg-vulnerable/10 text-vulnerable border-vulnerable/30' :
-                                            scan.risk === 'HALLUCINATED' || scan.risk === 'HIGH' ? 'bg-hallucinated/10 text-hallucinated border-hallucinated/30' :
-                                            'bg-safe/10 text-safe border-safe/30'
-                                        }`}>
-                                            {scan.risk}
+                                <dt className="flex items-start gap-3 min-w-0 text-sm font-medium text-foreground">
+                                    <Icon
+                                        className={`w-4 h-4 mt-0.5 shrink-0 ${stat.color}`}
+                                        aria-hidden="true"
+                                    />
+                                    <span className="min-w-0">
+                                        <span className="block">{stat.title}</span>
+                                        <span className="block mt-0.5 text-xs font-normal text-secondary">
+                                            {stat.sub}
                                         </span>
-                                    </div>
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <Code2 className="w-4 h-4 text-secondary shrink-0" />
-                                        <span className="text-sm font-bold truncate">{scan.project}</span>
-                                    </div>
-                                </div>
-                                <ChevronRight className="w-4 h-4 text-secondary shrink-0" />
-                            </Link>
-                        ))
-                    )}
+                                    </span>
+                                </dt>
+                                <dd className={`text-lg font-semibold shrink-0 ${stat.color}`}>
+                                    {stat.value}
+                                </dd>
+                            </div>
+                        );
+                    })}
+                </dl>
+            </section>
+
+            <section aria-labelledby="recent-scans-heading">
+                <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                        <h2
+                            id="recent-scans-heading"
+                            className="text-sm font-medium text-foreground"
+                        >
+                            Recent scans
+                        </h2>
+                        <p className="text-xs text-secondary">
+                            Latest scans across your account
+                        </p>
+                    </div>
+                    <Link
+                        href="/history"
+                        className="text-xs text-primary hover:underline shrink-0"
+                    >
+                        View all
+                    </Link>
                 </div>
 
-                <div className="hidden md:block overflow-x-auto">
-                    <table className="w-full min-w-[620px] text-left border-collapse">
-                        <thead>
-                            <tr className="bg-card/20 text-[10px] font-black uppercase tracking-widest text-secondary border-b border-card-border">
-                                <th className="px-6 py-4">ID</th>
-                                <th className="px-6 py-4">Target</th>
-                                <th className="px-6 py-4">Status</th>
-                                <th className="px-6 py-4">Risk</th>
-                                <th className="px-6 py-4 text-right">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-card-border/50">
-                            {isLoading ? (
-                                <tr>
-                                    <td colSpan={5} className="px-6 py-12 text-center text-secondary">
-                                        <Activity className="w-6 h-6 animate-spin mx-auto mb-2" />
-                                        <p className="text-xs font-bold uppercase tracking-widest">Loading Telemetry...</p>
-                                    </td>
-                                </tr>
-                            ) : scans.length === 0 ? (
-                                <tr>
-                                    <td colSpan={5} className="px-6 py-12 text-center text-secondary font-medium">
-                                        No recent audits found. Run a new scan to populate telemetry.
-                                    </td>
-                                </tr>
-                            ) : (
-                                scans.slice(0, 5).map((scan, i) => (
-                                    <motion.tr 
-                                        key={scan.realId}
-                                        initial={{ opacity: 0 }}
-                                        animate={{ opacity: 1 }}
-                                        transition={{ delay: i * 0.1 }}
-                                        className="hover:bg-primary/5 transition-colors group"
-                                    >
-                                        <td className="px-6 py-4 font-mono text-xs text-primary font-bold">{scan.id}</td>
-                                        <td className="px-6 py-4">
-                                            <div className="flex items-center gap-3">
-                                                <Code2 className="w-4 h-4 text-secondary group-hover:text-primary transition-colors" />
-                                                <span className="text-sm font-bold">{scan.project}</span>
-                                            </div>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-secondary">
-                                                <span className="w-1.5 h-1.5 rounded-full bg-safe shadow-[0_0_8px_rgba(34,197,94,0.5)]"></span>
-                                                Completed
+                <div className="mt-3 border border-card-border rounded-md overflow-hidden">
+                    {/* Mobile list */}
+                    <div className="md:hidden divide-y divide-card-border">
+                        {isLoading ? (
+                            <div className="px-4 py-8 text-center text-secondary">
+                                <Activity className="w-5 h-5 animate-spin mx-auto mb-2" aria-hidden="true" />
+                                <p className="text-xs">Loading...</p>
+                            </div>
+                        ) : scans.length === 0 ? (
+                            <div className="px-4 py-8 text-center text-secondary text-sm">
+                                No scans yet. Run a scan to see it here.
+                            </div>
+                        ) : (
+                            scans.slice(0, 5).map((scan) => (
+                                <Link
+                                    key={scan.realId}
+                                    href={`/reports?scanId=${scan.realId}`}
+                                    className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-card transition-colors"
+                                >
+                                    <div className="min-w-0 flex-1 space-y-1">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <span className="font-mono text-xs text-primary">
+                                                {scan.id}
                                             </span>
-                                        </td>
-                                        <td className="px-6 py-4">
-                                            <span className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-md border ${
-                                                scan.risk === 'CRITICAL' ? 'bg-vulnerable/10 text-vulnerable border-vulnerable/30' :
-                                                scan.risk === 'HALLUCINATED' || scan.risk === 'HIGH' ? 'bg-hallucinated/10 text-hallucinated border-hallucinated/30' :
-                                                'bg-safe/10 text-safe border-safe/30'
-                                            }`}>
+                                            <span className={`text-xs font-medium px-1.5 py-0.5 rounded border ${riskBadgeClass(scan.risk)}`}>
                                                 {scan.risk}
                                             </span>
+                                        </div>
+                                        <div className="flex items-center gap-2 min-w-0">
+                                            <Code2 className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden="true" />
+                                            <span className="text-sm text-foreground truncate">
+                                                {scan.project}
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <ChevronRight className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
+                                </Link>
+                            ))
+                        )}
+                    </div>
+
+                    {/* Desktop table */}
+                    <div className="hidden md:block overflow-x-auto">
+                        <table className="w-full min-w-[620px] text-left border-collapse">
+                            <thead>
+                                <tr className="bg-card text-xs font-medium text-secondary border-b border-card-border">
+                                    <th className="px-4 py-2.5 font-medium">ID</th>
+                                    <th className="px-4 py-2.5 font-medium">Target</th>
+                                    <th className="px-4 py-2.5 font-medium">Status</th>
+                                    <th className="px-4 py-2.5 font-medium">Risk</th>
+                                    <th className="px-4 py-2.5 font-medium text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-card-border">
+                                {isLoading ? (
+                                    <tr>
+                                        <td colSpan={5} className="px-4 py-10 text-center text-secondary">
+                                            <Activity className="w-5 h-5 animate-spin mx-auto mb-2" aria-hidden="true" />
+                                            <p className="text-xs">Loading...</p>
                                         </td>
-                                        <td className="px-6 py-4 text-right">
-                                            <Link href={`/reports?scanId=${scan.realId}`} aria-label={`View report for ${scan.id}`} className="inline-flex p-2 rounded-lg hover:bg-card border border-transparent hover:border-card-border transition-all text-secondary hover:text-primary">
-                                                <ChevronRight className="w-4 h-4" />
-                                            </Link>
+                                    </tr>
+                                ) : scans.length === 0 ? (
+                                    <tr>
+                                        <td colSpan={5} className="px-4 py-10 text-center text-secondary text-sm">
+                                            No scans yet. Run a scan to see it here.
                                         </td>
-                                    </motion.tr>
-                                ))
-                            )}
-                        </tbody>
-                    </table>
+                                    </tr>
+                                ) : (
+                                    scans.slice(0, 5).map((scan) => (
+                                        <tr
+                                            key={scan.realId}
+                                            className="hover:bg-card transition-colors"
+                                        >
+                                            <td className="px-4 py-3 font-mono text-xs text-primary">
+                                                {scan.id}
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <div className="flex items-center gap-2">
+                                                    <Code2 className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden="true" />
+                                                    <span className="text-sm text-foreground">
+                                                        {scan.project}
+                                                    </span>
+                                                </div>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <span className="inline-flex items-center gap-1.5 text-xs text-secondary">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-safe" aria-hidden="true" />
+                                                    Completed
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3">
+                                                <span className={`text-xs font-medium px-1.5 py-0.5 rounded border ${riskBadgeClass(scan.risk)}`}>
+                                                    {scan.risk}
+                                                </span>
+                                            </td>
+                                            <td className="px-4 py-3 text-right">
+                                                <Link
+                                                    href={`/reports?scanId=${scan.realId}`}
+                                                    aria-label={`View report for ${scan.id}`}
+                                                    className="inline-flex p-1.5 rounded-md text-secondary hover:text-primary hover:bg-card transition-colors"
+                                                >
+                                                    <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    ))
+                                )}
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-            </div>
+            </section>
         </div>
     );
 }

@@ -1,3 +1,4 @@
+// src/app/(auth)/login/page.tsx
 'use client';
 
 import { Mail, Lock, ArrowRight, Github } from 'lucide-react';
@@ -43,110 +44,129 @@ export default function LoginPage() {
     return (
         <form
             onSubmit={handleLogin}
-            className="glass p-5 sm:p-8 rounded-3xl border border-card-border shadow-2xl space-y-6 sm:space-y-8"
+            className="bg-card border border-card-border rounded-md p-6 space-y-5"
         >
-
-            <div className="text-center space-y-2">
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                    Welcome Back
+            <div className="space-y-1">
+                <h1 className="text-lg font-semibold text-foreground">
+                    Sign in
                 </h1>
-                <p className="text-secondary text-sm">
-                    Enter your credentials to access your dashboard
+                <p className="text-sm text-secondary">
+                    Enter your credentials to access your dashboard.
                 </p>
             </div>
 
             {error && (
-                <div className="text-red-500 text-sm text-center">
+                <p
+                    role="alert"
+                    className="text-sm text-vulnerable bg-vulnerable/10 border border-vulnerable/30 rounded-md px-3 py-2"
+                >
                     {error}
-                </div>
+                </p>
             )}
 
             <div className="space-y-4">
-
-                <div className="space-y-2">
-                    <label htmlFor="login-email" className="text-xs font-black uppercase text-secondary ml-1">
-                        Email Address
+                <div className="space-y-1.5">
+                    <label
+                        htmlFor="login-email"
+                        className="block text-sm font-medium text-foreground"
+                    >
+                        Email
                     </label>
                     <div className="relative">
-                        <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
+                        <Mail
+                            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary"
+                            aria-hidden="true"
+                        />
                         <input
                             id="login-email"
                             type="email"
                             required
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            className="w-full pl-12 pr-4 py-3 border rounded-xl text-sm"
+                            autoComplete="email"
+                            className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground focus:outline-none focus:border-primary"
                         />
                     </div>
                 </div>
 
-                <div className="space-y-2">
-                    <div className="flex items-center justify-between ml-1">
-                        <label htmlFor="login-password" className="text-xs font-black uppercase text-secondary">
+                <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                        <label
+                            htmlFor="login-password"
+                            className="block text-sm font-medium text-foreground"
+                        >
                             Password
                         </label>
                         <Link
                             href="/forgot-password"
-                            className="text-xs font-bold text-primary hover:underline transition-all"
+                            className="text-xs text-primary hover:underline"
                         >
-                            Forgot Password?
+                            Forgot password?
                         </Link>
                     </div>
                     <div className="relative">
-                        <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" />
+                        <Lock
+                            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary"
+                            aria-hidden="true"
+                        />
                         <input
                             id="login-password"
                             type="password"
                             required
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="w-full pl-12 pr-4 py-3 bg-background/50 border border-card-border rounded-xl text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                            autoComplete="current-password"
+                            className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground focus:outline-none focus:border-primary"
                         />
                     </div>
                 </div>
-
             </div>
 
             <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-3.5 sm:py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold flex items-center justify-center gap-2 text-sm sm:text-base transition-colors"
+                className="w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
             >
-                {isLoading ? "Signing in..." : "Sign In"}
-                <ArrowRight className="w-4 h-4" />
+                {isLoading ? "Signing in..." : "Sign in"}
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
 
-            <div className="text-center text-xs uppercase font-bold text-secondary">
-                OR
+            <div className="relative">
+                <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                    <div className="w-full border-t border-card-border" />
+                </div>
+                <div className="relative flex justify-center">
+                    <span className="bg-card px-2 text-xs text-secondary">
+                        Or continue with
+                    </span>
+                </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <button
                     type="button"
                     onClick={() => signIn("github", { callbackUrl: "/dashboard" })}
-                    className="w-full py-3 border rounded-xl font-bold flex items-center justify-center gap-3"
+                    className="w-full py-2 px-3 bg-background border border-card-border rounded-md text-sm font-medium text-foreground inline-flex items-center justify-center gap-2 hover:bg-background/60 transition-colors"
                 >
-                    <Github className="w-5 h-5" /> GitHub
+                    <Github className="w-4 h-4" aria-hidden="true" />
+                    GitHub
                 </button>
 
                 <button
                     type="button"
                     onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
-                    className="w-full py-3 border rounded-xl font-bold"
+                    className="w-full py-2 px-3 bg-background border border-card-border rounded-md text-sm font-medium text-foreground hover:bg-background/60 transition-colors"
                 >
                     Google
                 </button>
-
             </div>
 
             <p className="text-center text-sm text-secondary">
                 Don&apos;t have an account?{" "}
-                <Link href="/signup" className="text-primary font-bold">
-                    Create Account
+                <Link href="/signup" className="text-primary underline underline-offset-2">
+                    Create account
                 </Link>
             </p>
-
         </form>
     );
 }
