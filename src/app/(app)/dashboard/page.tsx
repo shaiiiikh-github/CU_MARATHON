@@ -59,17 +59,23 @@ export default function Dashboard() {
     // Calculate Dynamic Stats
     const totalScans = scans.length;
     const criticalScans = scans.filter(s => s.risk === 'CRITICAL' || s.risk === 'HIGH').length;
-    const avgScore = totalScans > 0
+    const avgScoreValue = totalScans > 0
         ? (scans.reduce((acc, curr) => acc + parseFloat(curr.score), 0) / totalScans).toFixed(1)
-        : '10.0';
+        : null;
 
     // Determine overall system health color
-    const healthColor = parseFloat(avgScore) >= 8.5 ? 'text-safe' : parseFloat(avgScore) >= 6.0 ? 'text-hallucinated' : 'text-vulnerable';
+    const healthColor = avgScoreValue === null
+        ? 'text-secondary'
+        : parseFloat(avgScoreValue) >= 8.5
+            ? 'text-safe'
+            : parseFloat(avgScoreValue) >= 6.0
+                ? 'text-hallucinated'
+                : 'text-vulnerable';
 
     const topStats = [
         {
             title: "Average score",
-            value: `${avgScore}/10`,
+            value: avgScoreValue !== null ? `${avgScoreValue}/10` : "N/A",
             sub: "Overall codebase health",
             icon: Activity,
             color: healthColor

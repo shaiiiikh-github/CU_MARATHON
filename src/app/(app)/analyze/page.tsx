@@ -1,9 +1,9 @@
+// src/app/(app)/analyze/page.tsx
 'use client';
 
 import { useState, useRef, useMemo, useEffect, useSyncExternalStore } from 'react';
 import { useSession } from 'next-auth/react';
-import { Play, FileCode, AlertCircle, Sparkles, CheckCircle2, RotateCcw, ChevronDown } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { Play, FileCode, AlertCircle, Sparkles, CheckCircle2, RotateCcw, ChevronDown, Loader2, X } from 'lucide-react';
 import Link from 'next/link';
 import { normalizeConfidence, parseRuleName } from '@/lib/scan-utils';
 import {
@@ -320,16 +320,16 @@ export default function AnalyzePage() {
                 if (analyzed && flaggedIssue) {
                     highlightClass =
                         flaggedIssue.label === 0
-                            ? 'bg-red-500/20 border-l-2 border-red-500'
-                            : 'bg-yellow-500/20 border-l-2 border-yellow-500';
+                            ? 'bg-vulnerable/10 border-l-2 border-vulnerable'
+                            : 'bg-hallucinated/10 border-l-2 border-hallucinated';
                 }
 
                 return (
                     <div key={i} className={`flex w-full ${highlightClass}`}>
-                        <span className="text-gray-600 w-9 sm:w-12 flex-shrink-0 text-right pr-2 sm:pr-4 select-none italic">
+                        <span className="text-secondary w-9 sm:w-12 flex-shrink-0 text-right pr-2 sm:pr-4 select-none">
                             {lineNum}
                         </span>
-                        <span className="text-gray-400 whitespace-pre">
+                        <span className="text-foreground whitespace-pre">
                             {line.match(/(\s+|\S+)/g)?.map((word, j) => {
                                 const isKeyword = SYNTAX_KEYWORDS.has(word.trim());
                                 const isFunction = word.includes('(');
@@ -338,10 +338,10 @@ export default function AnalyzePage() {
                                         key={j}
                                         className={
                                             isKeyword
-                                                ? 'text-purple-400'
+                                                ? 'text-primary font-medium'
                                                 : isFunction
-                                                    ? 'text-yellow-300'
-                                                    : 'text-blue-300'
+                                                    ? 'text-hallucinated'
+                                                    : 'text-foreground'
                                         }
                                     >
                                         {word}
@@ -356,38 +356,51 @@ export default function AnalyzePage() {
     );
 
     return (
-        <div className="min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] flex flex-col lg:flex-row overflow-visible lg:overflow-hidden relative">
-            <h1 className="sr-only">Code Security Analyzer</h1>
-            <div className="absolute inset-0 pointer-events-none overflow-hidden opacity-20">
-                <div className="absolute top-1/4 right-1/4 w-96 h-96 bg-primary/20 blur-[120px] rounded-full animate-pulse-glow"></div>
-                <div className="absolute bottom-1/4 left-1/4 w-96 h-96 bg-purple-500/10 blur-[120px] rounded-full animate-pulse-glow" style={{ animationDelay: '2s' }}></div>
-            </div>
+        <div className="min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] flex flex-col lg:flex-row overflow-visible lg:overflow-hidden">
+            <h1 className="sr-only">Code security analyzer</h1>
 
-            <div className="flex-1 flex flex-col border-r-0 lg:border-r border-card-border bg-[#0A0F1E] h-[380px] sm:h-[440px] lg:h-auto lg:min-h-[400px] z-10 min-w-0">
-                <div className="min-h-14 glass border-b border-card-border px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-3 flex-shrink-0 relative">
+            <div className="flex-1 flex flex-col border-r-0 lg:border-r border-card-border bg-card h-[380px] sm:h-[440px] lg:h-auto lg:min-h-[400px] min-w-0">
+                <div className="min-h-14 border-b border-card-border px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-3 flex-shrink-0">
                     <div className="flex items-center gap-2 sm:gap-3">
-                        <div className="p-1.5 rounded bg-blue-500/10 border border-blue-500/20">
-                            <FileCode className="w-4 h-4 text-primary" />
-                        </div>
+                        <span className="p-1.5 rounded-md bg-background border border-card-border">
+                            <FileCode className="w-4 h-4 text-secondary" aria-hidden="true" />
+                        </span>
                         <div className="relative">
-                            <button onClick={() => setIsDropdownOpen(!isDropdownOpen)} className="flex items-center gap-2 font-medium text-sm hover:text-primary transition-colors focus:outline-none">
+                            <button
+                                type="button"
+                                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                                aria-haspopup="menu"
+                                aria-expanded={isDropdownOpen}
+                                className="flex items-center gap-1.5 text-sm text-foreground hover:text-primary transition-colors"
+                            >
                                 {LANGUAGES[selectedLang].name}
-                                <ChevronDown className={`w-3 h-3 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+                                <ChevronDown
+                                    className={`w-3.5 h-3.5 text-secondary transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`}
+                                    aria-hidden="true"
+                                />
                             </button>
-                            <AnimatePresence>
-                                {isDropdownOpen && (
-                                    <motion.div
-                                        initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}
-                                        className="absolute top-full left-0 mt-2 w-48 bg-[#0A0F1E] border border-card-border rounded-xl shadow-2xl overflow-hidden z-50 py-1"
-                                    >
-                                        {(Object.keys(LANGUAGES) as LanguageKey[]).map((lang) => (
-                                            <button key={lang} onClick={() => handleLanguageChange(lang)} className={`w-full px-4 py-2 text-left text-xs font-bold uppercase tracking-widest hover:bg-white/5 transition-colors ${selectedLang === lang ? 'text-primary bg-white/5' : 'text-secondary'}`}>
-                                                {LANGUAGES[lang].name}
-                                            </button>
-                                        ))}
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
+                            {isDropdownOpen && (
+                                <div
+                                    role="menu"
+                                    className="absolute top-full left-0 mt-1 w-44 bg-background border border-card-border rounded-md overflow-hidden z-50 py-1"
+                                >
+                                    {(Object.keys(LANGUAGES) as LanguageKey[]).map((lang) => (
+                                        <button
+                                            key={lang}
+                                            type="button"
+                                            role="menuitem"
+                                            onClick={() => handleLanguageChange(lang)}
+                                            className={`w-full px-3 py-1.5 text-left text-sm hover:bg-card transition-colors ${
+                                                selectedLang === lang
+                                                    ? 'text-primary'
+                                                    : 'text-foreground'
+                                            }`}
+                                        >
+                                            {LANGUAGES[lang].name}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
                     </div>
 
@@ -396,22 +409,32 @@ export default function AnalyzePage() {
                             type="button"
                             onClick={resetCode}
                             aria-label="Reset code snippet"
-                            className="p-2 text-secondary hover:text-foreground hover:bg-card/50 rounded-lg transition-colors"
+                            className="p-2 text-secondary hover:text-foreground hover:bg-background rounded-md transition-colors"
                         >
-                            <RotateCcw className="w-4 h-4" />
+                            <RotateCcw className="w-4 h-4" aria-hidden="true" />
                         </button>
                         <button
                             type="button"
                             onClick={handleAnalyze}
                             disabled={analyzing}
-                            className="px-3.5 sm:px-5 md:px-6 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs md:text-sm font-bold flex items-center gap-2 transition-all disabled:opacity-50 shadow-lg shadow-primary/20 whitespace-nowrap"
+                            className="px-3 sm:px-4 py-2 bg-primary text-background rounded-md text-sm font-medium flex items-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity whitespace-nowrap"
                         >
-                            {analyzing ? <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>Analyzing...</> : <><Play className="w-4 h-4" />Analyze Code</>}
+                            {analyzing ? (
+                                <>
+                                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                                    Analyzing...
+                                </>
+                            ) : (
+                                <>
+                                    <Play className="w-4 h-4" aria-hidden="true" />
+                                    Analyze code
+                                </>
+                            )}
                         </button>
                     </div>
                 </div>
 
-                <div className="flex-1 relative overflow-hidden group min-h-[280px]">
+                <div className="flex-1 relative overflow-hidden min-h-[280px]">
                     <textarea
                         ref={textAreaRef}
                         value={code}
@@ -420,7 +443,7 @@ export default function AnalyzePage() {
                         wrap="off"
                         spellCheck={false}
                         aria-label="Source code editor"
-                        className="absolute inset-0 w-full h-full py-4 sm:py-6 pr-3 sm:pr-6 pl-11 sm:pl-16 bg-transparent text-transparent caret-white font-mono text-xs sm:text-sm leading-relaxed resize-none whitespace-pre overflow-auto focus:outline-none z-10"
+                        className="absolute inset-0 w-full h-full py-4 sm:py-6 pr-3 sm:pr-6 pl-11 sm:pl-16 bg-transparent text-transparent caret-foreground font-mono text-xs sm:text-sm leading-relaxed resize-none whitespace-pre overflow-auto focus:outline-none z-10"
                     />
                     <pre
                         ref={preRef}
@@ -434,129 +457,184 @@ export default function AnalyzePage() {
                 </div>
             </div>
 
-            <div className="w-full lg:w-[420px] flex flex-col bg-background/80 backdrop-blur-xl border-t lg:border-t-0 lg:border-l border-card-border min-h-[260px] lg:h-auto overflow-auto z-10 min-w-0">
-                <div className="h-14 glass border-b border-card-border px-4 sm:px-6 flex items-center justify-between flex-shrink-0">
-                    <h2 className="font-bold tracking-tight">AI Audit Results</h2>
+            <div className="w-full lg:w-[420px] flex flex-col bg-background border-t lg:border-t-0 lg:border-l border-card-border min-h-[260px] lg:h-auto overflow-auto min-w-0">
+                <div className="h-14 border-b border-card-border px-4 sm:px-6 flex items-center justify-between flex-shrink-0">
+                    <h2 className="text-sm font-medium text-foreground">
+                        Scan results
+                    </h2>
                 </div>
 
-                <AnimatePresence mode="wait">
-                    {!analyzed && !analyzing && !scanError && (
-                        <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex-1 flex flex-col items-center justify-center p-8 sm:p-12 text-center space-y-6">
-                            <div className="relative w-24 h-24 rounded-3xl glass border border-primary/40 flex items-center justify-center animate-float"><Sparkles className="w-10 h-10 text-primary" /></div>
-                            <p className="font-extrabold text-xl text-foreground">Awaiting Analysis</p>
-                        </motion.div>
-                    )}
+                {!analyzed && !analyzing && !scanError && (
+                    <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+                        <p className="text-sm text-secondary">
+                            Run a scan to see findings.
+                        </p>
+                    </div>
+                )}
 
-                    {analyzing && (
-                        <motion.div key="analyzing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex-1 flex flex-col items-center justify-center p-8 sm:p-12 space-y-8">
-                            <p className="text-sm font-bold text-primary animate-pulse tracking-widest uppercase">Scanning Neural Patterns</p>
-                        </motion.div>
-                    )}
+                {analyzing && (
+                    <div className="flex-1 flex flex-col items-center justify-center p-8 gap-2">
+                        <Loader2 className="w-5 h-5 animate-spin text-secondary" aria-hidden="true" />
+                        <p className="text-sm text-secondary">Scanning...</p>
+                    </div>
+                )}
 
-                    {!analyzing && scanError && (
-                        <motion.div key="scan-error" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex-1 p-6 flex items-center justify-center">
-                            <div className="p-6 text-center glass rounded-2xl border border-vulnerable/30 bg-vulnerable/5 space-y-3 w-full">
-                                <AlertCircle className="w-10 h-10 text-vulnerable mx-auto" />
-                                <p className="font-bold text-vulnerable text-sm">Scan Failed</p>
-                                <p className="text-xs text-secondary break-words">{scanError}</p>
-                            </div>
-                        </motion.div>
-                    )}
+                {!analyzing && scanError && (
+                    <div className="flex-1 p-4 flex items-center justify-center">
+                        <div
+                            role="alert"
+                            className="p-4 text-center border border-vulnerable/30 bg-vulnerable/10 rounded-md space-y-2 w-full"
+                        >
+                            <AlertCircle
+                                className="w-5 h-5 text-vulnerable mx-auto"
+                                aria-hidden="true"
+                            />
+                            <p className="text-sm font-medium text-vulnerable">
+                                Scan failed
+                            </p>
+                            <p className="text-xs text-secondary break-words">
+                                {scanError}
+                            </p>
+                        </div>
+                    </div>
+                )}
 
-                    {analyzed && !scanError && (
-                        <motion.div key="results" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex-1 p-4 sm:p-6 space-y-6">
-                            {issues.length > 0 ? (
-                                <>
+                {analyzed && !scanError && (
+                    <div className="flex-1 p-4 space-y-4">
+                        {issues.length > 0 ? (
+                            <>
+                                <ul className="space-y-3">
                                     {issues.map((issue, idx) => (
-                                        <motion.div key={idx} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className={`glass p-4 sm:p-6 rounded-2xl border ${issue.label === 0 ? 'border-red-500/30 bg-red-500/5' : 'border-yellow-500/30 bg-yellow-500/5'}`}>
-                                            <div className="flex flex-wrap items-center gap-2 mb-1">
-                                                <span className={`text-[10px] font-black tracking-widest uppercase ${issue.label === 0 ? 'text-red-500' : 'text-yellow-500'}`}>
-                                                    {issue.label_name} (Line {issue.line_number})
+                                        <li
+                                            key={idx}
+                                            className={`border rounded-md p-3 ${
+                                                issue.label === 0
+                                                    ? 'border-vulnerable/30'
+                                                    : 'border-hallucinated/30'
+                                            }`}
+                                        >
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <span
+                                                    className={`text-xs font-medium ${
+                                                        issue.label === 0
+                                                            ? 'text-vulnerable'
+                                                            : 'text-hallucinated'
+                                                    }`}
+                                                >
+                                                    {issue.label_name} (line {issue.line_number})
                                                 </span>
                                                 {issue.rule_name ? (
-                                                    <span className="px-2 py-0.5 rounded-md bg-primary/15 border border-primary/30 text-[10px] font-bold text-primary">
+                                                    <span className="px-1.5 py-0.5 rounded border border-card-border text-xs font-mono text-foreground">
                                                         Rule: {issue.rule_name}
                                                     </span>
-                                                ) : typeof issue.confidence === 'number' ? (
-                                                    <span className="text-[10px] font-bold text-secondary">
+                                                ) : typeof issue.confidence === 'number' &&
+                                                  issue.confidence >= 0 ? (
+                                                    <span className="text-xs text-secondary">
                                                         {Math.round(issue.confidence * 100)}% confidence
                                                     </span>
                                                 ) : null}
                                             </div>
-                                            <div className="mt-2 p-3 rounded-xl bg-black/20 border border-white/5 font-mono text-xs text-secondary whitespace-pre-wrap wrap-break-word">
+                                            <div className="mt-2 p-2 rounded-md bg-background border border-card-border font-mono text-xs text-foreground whitespace-pre-wrap break-words">
                                                 {issue.code}
                                             </div>
-                                        </motion.div>
+                                        </li>
                                     ))}
+                                </ul>
 
-                                    <button onClick={handleGenerateFix} className="w-full py-4 bg-foreground text-background rounded-xl font-bold hover:bg-gray-200 transition-all shadow-xl flex items-center justify-center gap-3">
-                                        <Sparkles className="w-5 h-5" /> Generate Secure Fix
-                                    </button>
-                                    {currentScanId && (
-                                        <Link
-                                            href={`/reports?scanId=${currentScanId}`}
-                                            className="w-full inline-flex py-3 border border-card-border rounded-xl text-xs font-black uppercase tracking-widest justify-center hover:border-primary/30 hover:bg-card/30 transition-all"
-                                        >
-                                            Open Full Report
-                                        </Link>
-                                    )}
-                                </>
-                            ) : (
-                                <div className="p-8 text-center glass rounded-2xl border border-safe/30">
-                                    <CheckCircle2 className="w-12 h-12 text-safe mx-auto mb-4" />
-                                    <p className="font-bold text-safe">No issues found. This does not guarantee the code is safe.</p>
-                                </div>
-                            )}
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </div>
-
-            <AnimatePresence>
-                {showFix && (
-                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-background/80 backdrop-blur-md">
-                        <motion.div initial={{ scale: 0.9 }} animate={{ scale: 1 }} className="w-full max-w-2xl glass rounded-3xl border border-primary/30 p-4 sm:p-8 space-y-5 sm:space-y-8 shadow-2xl max-h-[90dvh] overflow-y-auto">
-                            <div className="flex justify-between items-center gap-3">
-                                <h2 className="text-lg sm:text-2xl font-black flex gap-2 sm:gap-3 items-center"><Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-primary shrink-0" /> AI Proposed Fix</h2>
                                 <button
                                     type="button"
-                                    onClick={() => setShowFix(false)}
-                                    aria-label="Close proposed fix modal"
-                                    className="text-secondary hover:text-white shrink-0"
+                                    onClick={handleGenerateFix}
+                                    className="w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
                                 >
-                                    <AlertCircle className="rotate-45" />
+                                    <Sparkles className="w-4 h-4" aria-hidden="true" />
+                                    Generate secure fix
                                 </button>
-                            </div>
 
-                            <div className="glass rounded-xl border border-safe/30 overflow-hidden">
-                                <div className="px-4 py-2 border-b border-safe/20 bg-safe/5 text-[10px] font-bold text-safe uppercase tracking-widest">Remediated Code</div>
-                                <div className="p-4 sm:p-6 bg-[#0A0F1E] font-mono text-xs sm:text-sm text-blue-300 overflow-auto max-h-[240px] sm:max-h-[300px]">
-                                    {isFixing ? (
-                                        <div className="flex items-center gap-3 animate-pulse text-secondary"><Sparkles className="w-4 h-4 animate-spin" /> Generating secure logic offline...</div>
-                                    ) : fixError ? (
-                                        <div className="text-vulnerable text-xs font-semibold">{fixError}</div>
-                                    ) : (
-                                        <pre><code>{fixedCode}</code></pre>
-                                    )}
-                                </div>
+                                {currentScanId && (
+                                    <Link
+                                        href={`/reports?scanId=${currentScanId}`}
+                                        className="w-full inline-flex py-2 px-3 border border-card-border rounded-md text-sm text-foreground justify-center hover:bg-card transition-colors"
+                                    >
+                                        Open full report
+                                    </Link>
+                                )}
+                            </>
+                        ) : (
+                            <div className="p-6 text-center border border-card-border rounded-md">
+                                <CheckCircle2
+                                    className="w-6 h-6 text-secondary mx-auto mb-2"
+                                    aria-hidden="true"
+                                />
+                                <p className="text-sm text-secondary">
+                                    No issues found. This does not guarantee the code is safe.
+                                </p>
                             </div>
+                        )}
+                    </div>
+                )}
+            </div>
 
+            {showFix && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50">
+                    <div
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="fix-modal-heading"
+                        className="w-full max-w-2xl bg-background border border-card-border rounded-md p-4 sm:p-6 space-y-5 max-h-[90dvh] overflow-y-auto"
+                    >
+                        <div className="flex justify-between items-center gap-3">
+                            <h2
+                                id="fix-modal-heading"
+                                className="text-base font-medium text-foreground flex gap-2 items-center"
+                            >
+                                <Sparkles className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
+                                Proposed fix
+                            </h2>
                             <button
                                 type="button"
-                                onClick={() => {
-                                    if (!fixedCode || fixError) return;
-                                    setShowFix(false);
-                                    handleCodeChange(fixedCode);
-                                }}
-                                disabled={isFixing || Boolean(fixError) || !fixedCode}
-                                className="w-full py-4 bg-primary text-white rounded-xl font-bold hover:bg-blue-600 transition-all disabled:opacity-50"
+                                onClick={() => setShowFix(false)}
+                                aria-label="Close proposed fix modal"
+                                className="p-1.5 rounded-md text-secondary hover:text-foreground hover:bg-card shrink-0"
                             >
-                                Apply Fix Locally
+                                <X className="w-4 h-4" aria-hidden="true" />
                             </button>
-                        </motion.div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+                        </div>
+
+                        <div className="border border-card-border rounded-md overflow-hidden">
+                            <div className="px-3 py-2 border-b border-card-border text-xs font-medium text-secondary">
+                                Remediated code
+                            </div>
+                            <div className="p-3 bg-background font-mono text-sm text-foreground overflow-auto max-h-[240px] sm:max-h-[300px]">
+                                {isFixing ? (
+                                    <div className="flex items-center gap-2 text-sm text-secondary">
+                                        <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                                        Generating fix...
+                                    </div>
+                                ) : fixError ? (
+                                    <div className="text-vulnerable text-sm">
+                                        {fixError}
+                                    </div>
+                                ) : (
+                                    <pre><code>{fixedCode}</code></pre>
+                                )}
+                            </div>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (!fixedCode || fixError) return;
+                                setShowFix(false);
+                                handleCodeChange(fixedCode);
+                            }}
+                            disabled={isFixing || Boolean(fixError) || !fixedCode}
+                            className="w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                        >
+                            Apply fix locally
+                        </button>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
