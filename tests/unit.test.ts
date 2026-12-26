@@ -6,6 +6,8 @@ import {
   saveAnalyzeState,
   type StorageLike,
 } from "../src/lib/analyze-storage.ts";
+import { createReportExportHandler } from "../src/lib/report-pdf.ts";
+import { PDFDocument } from "pdf-lib";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
@@ -297,5 +299,69 @@ describe("analyze-storage", () => {
     );
     assert.doesNotThrow(() => clearAnalyzeState("user-1", throwingStorage));
     assert.doesNotThrow(() => clearAllAnalyzeStates(undefined, throwingStorage));
+  });
+});
+
+describe("report-pdf export handler", () => {
+  const dummyReq = new Request("http://localhost:3000/api/reports/scan1234/export");
+
+  it("enforces auth and ownership and generates a single-scan PDF", async () => {
+    const unauthHandler = createReportExportHandler({
+      getUserId: async () => null,
+      findScan: async () => null,
+    });
+    const unauthRes = await unauthHandler(dummyReq, {
+      params: Promise.resolve({ scanId: "scan1234" }),
+    });
+    assert.equal(unauthRes.status, 401);
+
+    const missingScanHandler = createReportExportHandler({
+      getUserId: async () => "user-1",
+      findScan: async () => null,
+    });
+    const notFoundRes = await missingScanHandler(dummyReq, {
+      params: Promise.resolve({ scanId: "other-users-scan" }),
+    });
+    assert.equal(notFoundRes.status, 404);
+
+    const ownedHandler = createReportExportHandler({
+      getUserId: async () => "user-1",
+      findScan: async (scanId, userId) => {
+        assert.equal(scanId, "cmyscan1234");
+        assert.equal(userId, "user-1");
+        return {
+          id: "cmyscan1234",
+          originalCode: 'os.system(cmd)\nprint("done")',
+          fixedCode: 'subprocess.run(["echo", cmd], shell=False)',
+          language: "Python",
+          isVulnerable: true,
+          createdAt: new Date("2026-12-26T12:00:00Z"),
+          vulnerabilities: [
+            {
+              lineNumber: 1,
+              codeSnippet: "os.system(cmd)",
+              label: 0,
+              labelName: "VULNERABLE: Command Injection (os.system)",
+              confidence: -1,
+            },
+          ],
+        };
+      },
+    });
+
+    const okRes = await ownedHandler(dummyReq, {
+      params: Promise.resolve({ scanId: "cmyscan1234" }),
+    });
+    assert.equal(okRes.status, 200);
+    assert.equal(okRes.headers.get("content-type"), "application/pdf");
+    assert.match(
+      okRes.headers.get("content-disposition") || "",
+      /codetrust-report-SCN-1234\.pdf/
+    );
+
+    const bytes = new Uint8Array(await okRes.arrayBuffer());
+    assert.equal(Buffer.from(bytes.slice(0, 5)).toString("ascii"), "%PDF-");
+    const parsedPdf = await PDFDocument.load(bytes);
+    assert.ok(parsedPdf.getPageCount() >= 1);
   });
 });
