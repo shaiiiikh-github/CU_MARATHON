@@ -44,11 +44,11 @@ export default function ForgotPasswordPage() {
     };
 
     return (
-        <div className="bg-card border border-card-border rounded-md p-6 space-y-5 w-full">
+        <div className="bg-card border border-card-border rounded-md p-6 sm:p-7 space-y-5 w-full">
             {!isSubmitted ? (
                 <form onSubmit={handleSubmit} className="space-y-5">
-                    <div className="space-y-1">
-                        <h1 className="text-lg font-semibold text-foreground">
+                    <div className="space-y-1 border-b border-card-border pb-4">
+                        <h1 className="text-xl font-semibold tracking-tight text-foreground">
                             Reset password
                         </h1>
                         <p className="text-sm text-secondary">
@@ -86,7 +86,7 @@ export default function ForgotPasswordPage() {
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 autoComplete="email"
-                                className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
+                                className="w-full pl-9 pr-3 py-2 bg-surface-code border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
                             />
                         </div>
                     </div>
@@ -94,7 +94,7 @@ export default function ForgotPasswordPage() {
                     <button
                         type="submit"
                         disabled={loading || !email}
-                        className="w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                        className="w-full py-2 px-3 bg-primary text-primary-foreground rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
                     >
                         {loading ? (
                             <>
@@ -136,7 +136,7 @@ export default function ForgotPasswordPage() {
                     <div className="space-y-3">
                         <Link
                             href="/login"
-                            className="block w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium hover:opacity-90 transition-opacity text-center"
+                            className="block w-full py-2 px-3 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity text-center"
                         >
                             Return to sign in
                         </Link>

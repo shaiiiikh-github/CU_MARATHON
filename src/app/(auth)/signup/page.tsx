@@ -64,14 +64,14 @@ export default function SignupPage() {
     return (
         <form
             onSubmit={handleSignup}
-            className="bg-card border border-card-border rounded-md p-6 space-y-5"
+            className="bg-card border border-card-border rounded-md p-6 sm:p-7 space-y-5"
         >
-            <div className="space-y-1">
-                <h1 className="text-lg font-semibold text-foreground">
+            <div className="space-y-1 border-b border-card-border pb-4">
+                <h1 className="text-xl font-semibold tracking-tight text-foreground">
                     Create account
                 </h1>
                 <p className="text-sm text-secondary">
-                    Create an account to start scanning code.
+                    Create an account to save scan history and manage API keys.
                 </p>
             </div>
 
@@ -105,7 +105,7 @@ export default function SignupPage() {
                             onChange={(e) => setName(e.target.value)}
                             placeholder="Alex Rivera"
                             autoComplete="name"
-                            className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
+                            className="w-full pl-9 pr-3 py-2 bg-surface-code border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
                         />
                     </div>
                 </div>
@@ -130,7 +130,7 @@ export default function SignupPage() {
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="name@company.com"
                             autoComplete="email"
-                            className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
+                            className="w-full pl-9 pr-3 py-2 bg-surface-code border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
                         />
                     </div>
                 </div>
@@ -156,7 +156,7 @@ export default function SignupPage() {
                             onChange={(e) => setPassword(e.target.value)}
                             placeholder="At least 8 characters"
                             autoComplete="new-password"
-                            className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
+                            className="w-full pl-9 pr-3 py-2 bg-surface-code border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
                         />
                     </div>
                     <p className="text-xs text-secondary">
@@ -168,7 +168,7 @@ export default function SignupPage() {
             <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                className="w-full py-2 px-3 bg-primary text-primary-foreground rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
             >
                 {isLoading ? "Creating account..." : "Create account"}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -189,7 +189,7 @@ export default function SignupPage() {
                 <button
                     type="button"
                     onClick={() => signIn("github", { callbackUrl: "/dashboard" })}
-                    className="w-full py-2 px-3 bg-background border border-card-border rounded-md text-sm font-medium text-foreground inline-flex items-center justify-center gap-2 hover:bg-background/60 transition-colors"
+                    className="w-full py-2 px-3 bg-background border border-card-border rounded-md text-sm font-medium text-foreground inline-flex items-center justify-center gap-2 hover:bg-card-elevated hover:border-card-border-strong transition-colors"
                 >
                     <Github className="w-4 h-4" aria-hidden="true" />
                     GitHub
@@ -198,7 +198,7 @@ export default function SignupPage() {
                 <button
                     type="button"
                     onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
-                    className="w-full py-2 px-3 bg-background border border-card-border rounded-md text-sm font-medium text-foreground hover:bg-background/60 transition-colors"
+                    className="w-full py-2 px-3 bg-background border border-card-border rounded-md text-sm font-medium text-foreground hover:bg-card-elevated hover:border-card-border-strong transition-colors"
                 >
                     Google
                 </button>

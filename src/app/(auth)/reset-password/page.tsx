@@ -61,12 +61,12 @@ function ResetPasswordForm() {
 
     if (success) {
         return (
-            <div className="bg-card border border-card-border rounded-md p-6 space-y-5 max-w-md w-full mx-auto text-center">
+            <div className="bg-card border border-card-border rounded-md p-6 sm:p-7 space-y-5 max-w-md w-full mx-auto text-center">
                 <div className="w-12 h-12 bg-safe/10 border border-safe/30 rounded-full flex items-center justify-center mx-auto">
                     <CheckCircle2 className="w-6 h-6 text-safe" aria-hidden="true" />
                 </div>
                 <div className="space-y-1">
-                    <h1 className="text-lg font-semibold text-foreground">
+                    <h1 className="text-xl font-semibold tracking-tight text-foreground">
                         Password reset complete
                     </h1>
                     <p className="text-sm text-secondary">
@@ -75,7 +75,7 @@ function ResetPasswordForm() {
                 </div>
                 <Link
                     href="/login"
-                    className="block w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
+                    className="block w-full py-2 px-3 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
                 >
                     Go to sign in
                 </Link>
@@ -84,9 +84,9 @@ function ResetPasswordForm() {
     }
 
     return (
-        <div className="bg-card border border-card-border rounded-md p-6 space-y-5 max-w-md w-full mx-auto">
-            <div className="space-y-1">
-                <h1 className="text-lg font-semibold text-foreground">
+        <div className="bg-card border border-card-border rounded-md p-6 sm:p-7 space-y-5 max-w-md w-full mx-auto">
+            <div className="space-y-1 border-b border-card-border pb-4">
+                <h1 className="text-xl font-semibold tracking-tight text-foreground">
                     Set new password
                 </h1>
                 <p className="text-sm text-secondary">
@@ -111,7 +111,7 @@ function ResetPasswordForm() {
                     </p>
                     <Link
                         href="/forgot-password"
-                        className="text-primary hover:underline"
+                        className="text-primary underline underline-offset-2"
                     >
                         Request a new reset link
                     </Link>
@@ -137,7 +137,7 @@ function ResetPasswordForm() {
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     autoComplete="new-password"
-                                    className="w-full pl-9 pr-10 py-2 bg-background border border-card-border rounded-md text-sm text-foreground focus:outline-none focus:border-primary"
+                                    className="w-full pl-9 pr-10 py-2 bg-surface-code border border-card-border rounded-md text-sm text-foreground focus:outline-none focus:border-primary"
                                     required
                                 />
                                 <button
@@ -176,7 +176,7 @@ function ResetPasswordForm() {
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
                                     autoComplete="new-password"
-                                    className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground focus:outline-none focus:border-primary"
+                                    className="w-full pl-9 pr-3 py-2 bg-surface-code border border-card-border rounded-md text-sm text-foreground focus:outline-none focus:border-primary"
                                     required
                                 />
                             </div>
@@ -186,7 +186,7 @@ function ResetPasswordForm() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                        className="w-full py-2 px-3 bg-primary text-primary-foreground rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
                     >
                         {loading ? (
                             <>
