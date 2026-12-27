@@ -1,8 +1,8 @@
+// src/components/ThemeToggle.tsx
 'use client';
 
 import { useTheme } from 'next-themes';
 import { Sun, Moon } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useSyncExternalStore } from 'react';
 
 export default function ThemeToggle() {
@@ -13,46 +13,24 @@ export default function ThemeToggle() {
         () => false
     );
 
-    if (!isClient || !resolvedTheme) return <div className="w-10 h-10" />;
+    if (!isClient || !resolvedTheme) return <div className="w-9 h-9" />;
 
     const isDark = resolvedTheme === 'dark';
+    const nextMode = isDark ? 'light' : 'dark';
 
     return (
-        <motion.button
+        <button
             type="button"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setTheme(isDark ? 'light' : 'dark')}
-            aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
-            className="p-2.5 rounded-xl glass-hover glass text-secondary hover:text-primary transition-all duration-300 flex items-center justify-center relative overflow-hidden"
-            title={`Switch to ${isDark ? 'light' : 'dark'} mode`}
+            onClick={() => setTheme(nextMode)}
+            aria-label={`Switch to ${nextMode} mode`}
+            title={`Switch to ${nextMode} mode`}
+            className="inline-flex items-center justify-center w-9 h-9 rounded-md border border-card-border text-secondary hover:text-foreground hover:bg-card transition-colors"
         >
-            <div className="relative w-5 h-5">
-                <motion.div
-                    initial={false}
-                    animate={{
-                        y: isDark ? 0 : 20,
-                        opacity: isDark ? 1 : 0,
-                        rotate: isDark ? 0 : 45
-                    }}
-                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                    className="absolute inset-0"
-                >
-                    <Moon className="w-5 h-5" />
-                </motion.div>
-                <motion.div
-                    initial={false}
-                    animate={{
-                        y: !isDark ? 0 : -20,
-                        opacity: !isDark ? 1 : 0,
-                        rotate: !isDark ? 0 : -45
-                    }}
-                    transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                    className="absolute inset-0"
-                >
-                    <Sun className="w-5 h-5" />
-                </motion.div>
-            </div>
-        </motion.button>
+            {isDark ? (
+                <Moon className="w-4 h-4" aria-hidden="true" />
+            ) : (
+                <Sun className="w-4 h-4" aria-hidden="true" />
+            )}
+        </button>
     );
 }

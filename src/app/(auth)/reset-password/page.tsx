@@ -1,11 +1,10 @@
-
+// src/app/(auth)/reset-password/page.tsx
 'use client';
 
 import { useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock, Eye, EyeOff, CheckCircle2, AlertCircle, Loader2, ChevronLeft, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 
 function ResetPasswordForm() {
     const router = useRouter();
@@ -62,88 +61,122 @@ function ResetPasswordForm() {
 
     if (success) {
         return (
-            <div className="glass p-5 sm:p-8 rounded-3xl border shadow-2xl text-center space-y-6 max-w-md w-full mx-auto">
-                <div className="w-16 h-16 bg-green-500/10 rounded-full flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-8 h-8 text-green-500" />
+            <div className="bg-card border border-card-border rounded-md p-6 space-y-5 max-w-md w-full mx-auto text-center">
+                <div className="w-12 h-12 bg-safe/10 border border-safe/30 rounded-full flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-6 h-6 text-safe" aria-hidden="true" />
                 </div>
-                <h2 className="text-2xl font-bold">Password Reset Successful!</h2>
-                <p className="text-secondary">You can now log in with your new password.</p>
+                <div className="space-y-1">
+                    <h1 className="text-lg font-semibold text-foreground">
+                        Password reset complete
+                    </h1>
+                    <p className="text-sm text-secondary">
+                        You can now sign in with your new password.
+                    </p>
+                </div>
                 <Link
                     href="/login"
-                    className="inline-block w-full py-3.5 sm:py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-500 transition-all text-center"
+                    className="block w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
                 >
-                    Go to Login
+                    Go to sign in
                 </Link>
             </div>
         );
     }
 
     return (
-        <div className="glass p-5 sm:p-8 rounded-3xl border border-card-border shadow-2xl space-y-6 sm:space-y-8 max-w-md w-full mx-auto relative z-10">
-            <div className="text-center space-y-2">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-4">
-                    <Lock className="w-6 h-6 text-primary" />
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Set New Password</h1>
-                <p className="text-secondary text-sm">Create a secure password for your account.</p>
+        <div className="bg-card border border-card-border rounded-md p-6 space-y-5 max-w-md w-full mx-auto">
+            <div className="space-y-1">
+                <h1 className="text-lg font-semibold text-foreground">
+                    Set new password
+                </h1>
+                <p className="text-sm text-secondary">
+                    Choose a password for your account.
+                </p>
             </div>
 
             {displayError && (
-                <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-3 text-red-400 text-sm"
+                <div
+                    role="alert"
+                    className="flex items-start gap-2 text-sm text-vulnerable bg-vulnerable/10 border border-vulnerable/30 rounded-md px-3 py-2"
                 >
-                    <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                    {displayError}
-                </motion.div>
+                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                    <span>{displayError}</span>
+                </div>
             )}
 
             {!token ? (
-                <div className="text-center py-4">
-                    <p className="text-secondary text-sm mb-4">Invalid or expired reset link.</p>
-                    <Link href="/forgot-password" className="text-primary font-bold hover:underline">
+                <div className="space-y-3 text-sm">
+                    <p className="text-secondary">
+                        This reset link is missing or expired.
+                    </p>
+                    <Link
+                        href="/forgot-password"
+                        className="text-primary hover:underline"
+                    >
                         Request a new reset link
                     </Link>
                 </div>
             ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="space-y-4">
-                        <div className="space-y-2">
-                            <label htmlFor="reset-password" className="text-xs font-black uppercase text-secondary ml-1">New Password</label>
+                        <div className="space-y-1.5">
+                            <label
+                                htmlFor="reset-password"
+                                className="block text-sm font-medium text-foreground"
+                            >
+                                New password
+                            </label>
                             <div className="relative">
-                                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary" />
+                                <Lock
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary"
+                                    aria-hidden="true"
+                                />
                                 <input
                                     id="reset-password"
                                     type={showPassword ? "text" : "password"}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full pl-12 pr-12 py-3 bg-background/50 border border-card-border rounded-xl text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
-                                    placeholder="••••••••"
+                                    autoComplete="new-password"
+                                    className="w-full pl-9 pr-10 py-2 bg-background border border-card-border rounded-md text-sm text-foreground focus:outline-none focus:border-primary"
                                     required
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
                                     aria-label={showPassword ? "Hide password" : "Show password"}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-secondary hover:text-foreground transition-colors"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-secondary hover:text-foreground"
                                 >
-                                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                    {showPassword ? (
+                                        <EyeOff className="w-4 h-4" aria-hidden="true" />
+                                    ) : (
+                                        <Eye className="w-4 h-4" aria-hidden="true" />
+                                    )}
                                 </button>
                             </div>
+                            <p className="text-xs text-secondary">
+                                Use at least 8 characters.
+                            </p>
                         </div>
 
-                        <div className="space-y-2">
-                            <label htmlFor="reset-confirm-password" className="text-xs font-black uppercase text-secondary ml-1">Confirm Password</label>
+                        <div className="space-y-1.5">
+                            <label
+                                htmlFor="reset-confirm-password"
+                                className="block text-sm font-medium text-foreground"
+                            >
+                                Confirm password
+                            </label>
                             <div className="relative">
-                                <ShieldCheck className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary" />
+                                <ShieldCheck
+                                    className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary"
+                                    aria-hidden="true"
+                                />
                                 <input
                                     id="reset-confirm-password"
                                     type={showPassword ? "text" : "password"}
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
-                                    className="w-full pl-12 pr-4 py-3 bg-background/50 border border-card-border rounded-xl text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
-                                    placeholder="••••••••"
+                                    autoComplete="new-password"
+                                    className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground focus:outline-none focus:border-primary"
                                     required
                                 />
                             </div>
@@ -153,21 +186,25 @@ function ResetPasswordForm() {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="w-full py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-500 transition-all shadow-lg hover:shadow-primary/25 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
                     >
                         {loading ? (
                             <>
-                                <Loader2 className="w-5 h-5 animate-spin" />
+                                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                                 Updating...
                             </>
                         ) : (
-                            "Reset Password"
+                            "Reset password"
                         )}
                     </button>
 
                     <div className="text-center">
-                        <Link href="/login" className="text-sm font-bold text-secondary hover:text-foreground inline-flex items-center gap-2 transition-colors">
-                            <ChevronLeft className="w-4 h-4" /> Back to Login
+                        <Link
+                            href="/login"
+                            className="text-sm text-secondary hover:text-foreground inline-flex items-center gap-1"
+                        >
+                            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                            Back to sign in
                         </Link>
                     </div>
                 </form>
@@ -178,7 +215,13 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
     return (
-        <Suspense fallback={<div className="text-center"><Loader2 className="w-10 h-10 animate-spin mx-auto text-primary" /></div>}>
+        <Suspense
+            fallback={
+                <div className="flex justify-center">
+                    <Loader2 className="w-6 h-6 animate-spin text-primary" aria-hidden="true" />
+                </div>
+            }
+        >
             <ResetPasswordForm />
         </Suspense>
     );

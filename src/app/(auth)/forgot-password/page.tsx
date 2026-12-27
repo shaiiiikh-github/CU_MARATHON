@@ -1,6 +1,7 @@
+// src/app/(auth)/forgot-password/page.tsx
 'use client';
 
-import { Mail, ArrowRight, ChevronLeft, ShieldCheck, AlertCircle } from 'lucide-react';
+import { Mail, ArrowRight, ChevronLeft, ShieldCheck, AlertCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -43,32 +44,40 @@ export default function ForgotPasswordPage() {
     };
 
     return (
-        <div className="glass p-5 sm:p-8 rounded-3xl border border-card-border shadow-2xl space-y-6 sm:space-y-8 w-full">
+        <div className="bg-card border border-card-border rounded-md p-6 space-y-5 w-full">
             {!isSubmitted ? (
-                <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="text-center space-y-2">
-                        <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-4">
-                            <Mail className="w-6 h-6 text-primary" />
-                        </div>
-                        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Reset Password</h1>
-                        <p className="text-secondary text-sm">
-                            Enter your email address and we&apos;ll send you a link to reset your password.
+                <form onSubmit={handleSubmit} className="space-y-5">
+                    <div className="space-y-1">
+                        <h1 className="text-lg font-semibold text-foreground">
+                            Reset password
+                        </h1>
+                        <p className="text-sm text-secondary">
+                            Enter your email and we&apos;ll send you a link to reset your password.
                         </p>
                     </div>
 
                     {error && (
-                        <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-2 text-red-500 text-xs font-semibold">
-                            <AlertCircle className="w-4 h-4 shrink-0" />
-                            {error}
+                        <div
+                            role="alert"
+                            className="flex items-start gap-2 text-sm text-vulnerable bg-vulnerable/10 border border-vulnerable/30 rounded-md px-3 py-2"
+                        >
+                            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                            <span>{error}</span>
                         </div>
                     )}
 
-                    <div className="space-y-2">
-                        <label htmlFor="forgot-email" className="text-xs font-black uppercase text-secondary ml-1">
-                            Email Address
+                    <div className="space-y-1.5">
+                        <label
+                            htmlFor="forgot-email"
+                            className="block text-sm font-medium text-foreground"
+                        >
+                            Email
                         </label>
                         <div className="relative">
-                            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary" />
+                            <Mail
+                                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary"
+                                aria-hidden="true"
+                            />
                             <input
                                 id="forgot-email"
                                 type="email"
@@ -76,7 +85,8 @@ export default function ForgotPasswordPage() {
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                className="w-full pl-12 pr-4 py-3 bg-background/50 border border-card-border rounded-xl text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                                autoComplete="email"
+                                className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
                             />
                         </div>
                     </div>
@@ -84,49 +94,56 @@ export default function ForgotPasswordPage() {
                     <button
                         type="submit"
                         disabled={loading || !email}
-                        className="w-full py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-500 transition-all shadow-lg hover:shadow-primary/25 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                        className="w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
                     >
                         {loading ? (
                             <>
-                                <span className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+                                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                                 Sending...
                             </>
                         ) : (
                             <>
-                                Send Reset Link
-                                <ArrowRight className="w-4 h-4" />
+                                Send reset link
+                                <ArrowRight className="w-4 h-4" aria-hidden="true" />
                             </>
                         )}
                     </button>
 
                     <div className="text-center">
-                        <Link href="/login" className="text-sm font-bold text-secondary hover:text-foreground inline-flex items-center gap-2 transition-colors">
-                            <ChevronLeft className="w-4 h-4" /> Back to Login
+                        <Link
+                            href="/login"
+                            className="text-sm text-secondary hover:text-foreground inline-flex items-center gap-1"
+                        >
+                            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                            Back to sign in
                         </Link>
                     </div>
                 </form>
             ) : (
-                <div className="text-center space-y-6 py-4">
-                    <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mx-auto">
-                        <ShieldCheck className="w-10 h-10 text-green-500" />
+                <div className="text-center space-y-5">
+                    <div className="w-12 h-12 bg-safe/10 border border-safe/30 rounded-full flex items-center justify-center mx-auto">
+                        <ShieldCheck className="w-6 h-6 text-safe" aria-hidden="true" />
                     </div>
-                    <div className="space-y-2">
-                        <h2 className="text-2xl font-bold">Check your email</h2>
-                        <p className="text-secondary text-sm break-words">
-                            If an account exists for <span className="text-foreground font-medium">{email}</span>, a reset link has been sent.
+                    <div className="space-y-1">
+                        <h1 className="text-lg font-semibold text-foreground">
+                            Check your email
+                        </h1>
+                        <p className="text-sm text-secondary break-words">
+                            If an account exists for{" "}
+                            <span className="font-medium text-foreground">{email}</span>, a reset link has been sent.
                         </p>
                     </div>
-                    <div className="pt-4">
+                    <div className="space-y-3">
                         <Link
                             href="/login"
-                            className="inline-block w-full py-3.5 sm:py-4 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-500 transition-all shadow-lg hover:shadow-primary/25 text-center"
+                            className="block w-full py-2 px-3 bg-primary text-background rounded-md text-sm font-medium hover:opacity-90 transition-opacity text-center"
                         >
-                            Return to login
+                            Return to sign in
                         </Link>
                         <button
                             type="button"
                             onClick={() => setIsSubmitted(false)}
-                            className="mt-4 text-sm font-medium text-secondary hover:text-foreground transition-colors"
+                            className="text-sm text-secondary hover:text-foreground"
                         >
                             Didn&apos;t receive the email? Try again
                         </button>
@@ -135,4 +152,4 @@ export default function ForgotPasswordPage() {
             )}
         </div>
     );
-}
+}       
