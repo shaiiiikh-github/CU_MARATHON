@@ -7,22 +7,11 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import type { ScanHistoryItem } from '@/types/scan';
 import { downloadForensicReport } from '@/lib/export';
+import SeverityBadge from '@/components/SeverityBadge';
 
 const RISK_FILTERS = ['ALL', 'SAFE', 'HALLUCINATED', 'CRITICAL'] as const;
 type RiskFilter = (typeof RISK_FILTERS)[number];
 const PAGE_SIZE = 20;
-
-const getStatusStyles = (risk: string) => {
-    switch (risk) {
-        case 'SAFE': return 'text-safe bg-safe/10 border-safe/30';
-        case 'LOW': return 'text-safe bg-safe/10 border-safe/30';
-        case 'MEDIUM': return 'text-hallucinated bg-hallucinated/10 border-hallucinated/30';
-        case 'HIGH': return 'text-hallucinated bg-hallucinated/10 border-hallucinated/30';
-        case 'CRITICAL': return 'text-vulnerable bg-vulnerable/10 border-vulnerable/30';
-        case 'HALLUCINATED': return 'text-hallucinated bg-hallucinated/10 border-hallucinated/30';
-        default: return 'text-secondary bg-card border-card-border';
-    }
-};
 
 const scoreBarColor = (score: number) =>
     score > 7 ? 'bg-safe' : score > 4 ? 'bg-hallucinated' : 'bg-vulnerable';
@@ -132,7 +121,7 @@ function HistoryContent() {
 
     if (isLoading) {
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center text-secondary gap-3">
+            <div className="min-h-[60vh] flex flex-col items-center justify-center text-secondary gap-3">
                 <Loader2 className="w-6 h-6 animate-spin" aria-hidden="true" />
                 <p className="text-sm">Loading scan history...</p>
             </div>
@@ -140,21 +129,21 @@ function HistoryContent() {
     }
 
     return (
-        <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto">
-            <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto">
+            <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-card-border pb-4">
                 <div>
-                    <h1 className="text-lg font-semibold text-foreground">
+                    <h1 className="text-xl font-semibold tracking-tight text-foreground">
                         Scan history
                     </h1>
                     <p className="mt-1 text-sm text-secondary">
-                        Every scan run on your account.
+                        Every scan recorded on your account.
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2 w-full sm:w-auto">
                     <button
                         type="button"
                         onClick={cycleFilter}
-                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-background border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card transition-colors"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong transition-colors"
                     >
                         <Filter className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
                         Filter: {riskFilter}
@@ -163,7 +152,7 @@ function HistoryContent() {
                         type="button"
                         onClick={handleExport}
                         disabled={isExporting}
-                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-primary text-background rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
                     >
                         {isExporting ? (
                             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -178,14 +167,14 @@ function HistoryContent() {
             {(loadError || exportError) && (
                 <div
                     role="alert"
-                    className="px-3 py-2 rounded-md border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
+                    className="px-3.5 py-2.5 rounded-md border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
                 >
                     {loadError || exportError}
                 </div>
             )}
 
             <section aria-label="Summary">
-                <dl className="border border-card-border rounded-md divide-y divide-card-border">
+                <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-card-border border border-card-border rounded-md overflow-hidden">
                     {[
                         { label: 'Total scans', value: totalArchives.toString(), color: 'text-foreground', icon: Database },
                         { label: 'Safe scans', value: `${neuralProtection}%`, color: 'text-safe', icon: ShieldCheck },
@@ -196,16 +185,16 @@ function HistoryContent() {
                         return (
                             <div
                                 key={stat.label}
-                                className="flex items-center justify-between gap-4 px-4 py-3"
+                                className="bg-card p-4 flex flex-col justify-between gap-2"
                             >
-                                <dt className="flex items-center gap-3 min-w-0 text-sm font-medium text-foreground">
+                                <dt className="flex items-center justify-between gap-2 text-xs font-medium text-secondary">
+                                    <span>{stat.label}</span>
                                     <Icon
                                         className={`w-4 h-4 shrink-0 ${stat.color}`}
                                         aria-hidden="true"
                                     />
-                                    <span>{stat.label}</span>
                                 </dt>
-                                <dd className={`text-lg font-semibold shrink-0 ${stat.color}`}>
+                                <dd className={`font-mono text-2xl font-semibold tabular-nums ${stat.color}`}>
                                     {stat.value}
                                 </dd>
                             </div>
@@ -214,8 +203,8 @@ function HistoryContent() {
                 </dl>
             </section>
 
-            <section aria-label="Scan list" className="border border-card-border rounded-md overflow-hidden">
-                <div className="p-3 sm:p-4 border-b border-card-border flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+            <section aria-label="Scan list" className="border border-card-border rounded-md bg-card overflow-hidden">
+                <div className="p-3 sm:p-4 border-b border-card-border bg-card-elevated flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
                     <div className="relative flex-1 lg:max-w-sm w-full">
                         <Search
                             className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary"
@@ -230,10 +219,10 @@ function HistoryContent() {
                             }}
                             aria-label="Search scans"
                             placeholder="Search by ID, risk, date, branch, language"
-                            className="w-full pl-9 pr-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
+                            className="w-full pl-9 pr-3 py-2 bg-surface-code border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
                         />
                     </div>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5">
                         {[
                             { filter: 'SAFE' as const, label: 'Safe', dot: 'bg-safe' },
                             { filter: 'HALLUCINATED' as const, label: 'Warning', dot: 'bg-hallucinated' },
@@ -244,10 +233,10 @@ function HistoryContent() {
                                 type="button"
                                 aria-pressed={riskFilter === item.filter}
                                 onClick={() => setRiskFilter(riskFilter === item.filter ? 'ALL' : item.filter)}
-                                className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-xs transition-colors ${
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs transition-colors ${
                                     riskFilter === item.filter
-                                        ? 'bg-card border-card-border text-foreground'
-                                        : 'border-transparent text-secondary hover:text-foreground hover:bg-card'
+                                        ? 'bg-background border-card-border-strong text-foreground font-medium'
+                                        : 'bg-background/60 border-card-border text-secondary hover:text-foreground hover:bg-background'
                                 }`}
                             >
                                 <span className={`w-2 h-2 rounded-full ${item.dot}`} aria-hidden="true" />
@@ -269,23 +258,21 @@ function HistoryContent() {
                             <Link
                                 key={scan.realId}
                                 href={`/reports?scanId=${scan.realId}`}
-                                className="block px-4 py-3 space-y-2 hover:bg-card transition-colors"
+                                className="block px-4 py-3 space-y-2 hover:bg-card-elevated transition-colors"
                             >
                                 <div className="flex items-center justify-between gap-2">
-                                    <span className="font-mono text-xs text-primary">
+                                    <span className="font-mono text-xs text-primary tabular-nums">
                                         {scan.id}
                                     </span>
-                                    <span className={`px-1.5 py-0.5 rounded border text-xs font-medium ${getStatusStyles(scan.risk)}`}>
-                                        {scan.risk}
-                                    </span>
+                                    <SeverityBadge severity={scan.risk} label={scan.risk} />
                                 </div>
                                 <div className="flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-2.5 min-w-0">
-                                        <span className="w-7 h-7 rounded-md bg-card border border-card-border flex items-center justify-center text-xs font-medium text-secondary shrink-0">
+                                        <span className="w-7 h-7 rounded-md bg-surface-code border border-card-border flex items-center justify-center font-mono text-xs font-medium text-secondary shrink-0">
                                             {scan.language.substring(0, 2).toUpperCase()}
                                         </span>
                                         <div className="min-w-0">
-                                            <p className="text-sm text-foreground truncate">
+                                            <p className="text-sm text-foreground font-mono truncate">
                                                 {scan.project}
                                             </p>
                                             <p className="text-xs text-secondary font-mono truncate">
@@ -296,15 +283,15 @@ function HistoryContent() {
                                     <ChevronRight className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
                                 </div>
                                 <div className="flex items-center justify-between gap-3 text-xs text-secondary">
-                                    <span className="inline-flex items-center gap-1">
+                                    <span className="inline-flex items-center gap-1 font-mono tabular-nums">
                                         <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                                         {scan.date}
                                     </span>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-xs font-medium text-foreground">
+                                        <span className="font-mono text-xs font-medium text-foreground tabular-nums">
                                             {scan.score}
                                         </span>
-                                        <div className="w-14 h-1.5 bg-card rounded-full overflow-hidden">
+                                        <div className="w-14 h-1.5 bg-background rounded-full overflow-hidden">
                                             <div
                                                 style={{ width: `${Math.min(scoreNum * 10, 100)}%` }}
                                                 className={`h-full ${scoreBarColor(scoreNum)}`}
@@ -321,7 +308,7 @@ function HistoryContent() {
                 <div className="hidden md:block overflow-x-auto">
                     <table className="w-full text-left border-collapse min-w-[780px] lg:min-w-[900px]">
                         <thead>
-                            <tr className="bg-card text-xs font-medium text-secondary border-b border-card-border">
+                            <tr className="bg-background/60 text-xs font-medium text-secondary border-b border-card-border">
                                 <th className="px-4 py-2.5 font-medium">ID</th>
                                 <th className="px-4 py-2.5 font-medium">Target</th>
                                 <th className="px-4 py-2.5 font-medium">Status</th>
@@ -343,18 +330,18 @@ function HistoryContent() {
                                 return (
                                     <tr
                                         key={scan.realId}
-                                        className="hover:bg-card transition-colors"
+                                        className="hover:bg-card-elevated transition-colors"
                                     >
-                                        <td className="px-4 py-3 font-mono text-xs text-primary">
+                                        <td className="px-4 py-3 font-mono text-xs text-primary tabular-nums">
                                             {scan.id}
                                         </td>
                                         <td className="px-4 py-3">
                                             <div className="flex items-center gap-2.5">
-                                                <span className="w-7 h-7 rounded-md bg-card border border-card-border flex items-center justify-center text-xs font-medium text-secondary shrink-0">
+                                                <span className="w-7 h-7 rounded-md bg-surface-code border border-card-border flex items-center justify-center font-mono text-xs font-medium text-secondary shrink-0">
                                                     {scan.language.substring(0, 2).toUpperCase()}
                                                 </span>
                                                 <div className="min-w-0">
-                                                    <p className="text-sm text-foreground truncate">{scan.project}</p>
+                                                    <p className="text-sm text-foreground font-mono truncate">{scan.project}</p>
                                                     <p className="text-xs text-secondary font-mono truncate">{scan.branch}</p>
                                                 </div>
                                             </div>
@@ -366,16 +353,14 @@ function HistoryContent() {
                                             </span>
                                         </td>
                                         <td className="px-4 py-3">
-                                            <span className={`px-1.5 py-0.5 rounded border text-xs font-medium ${getStatusStyles(scan.risk)}`}>
-                                                {scan.risk}
-                                            </span>
+                                            <SeverityBadge severity={scan.risk} label={scan.risk} />
                                         </td>
                                         <td className="px-4 py-3">
                                             <div className="flex items-center gap-3">
-                                                <span className="text-xs font-medium text-foreground w-8">
+                                                <span className="font-mono text-xs font-medium text-foreground w-8 tabular-nums">
                                                     {scan.score}
                                                 </span>
-                                                <div className="w-16 h-1.5 bg-card rounded-full overflow-hidden">
+                                                <div className="w-16 h-1.5 bg-background rounded-full overflow-hidden">
                                                     <div
                                                         style={{ width: `${Math.min(scoreNum * 10, 100)}%` }}
                                                         className={`h-full ${scoreBarColor(scoreNum)}`}
@@ -384,7 +369,7 @@ function HistoryContent() {
                                             </div>
                                         </td>
                                         <td className="px-4 py-3">
-                                            <div className="flex items-center gap-1.5 text-xs text-secondary">
+                                            <div className="flex items-center gap-1.5 font-mono text-xs text-secondary tabular-nums">
                                                 <Clock className="w-3.5 h-3.5" aria-hidden="true" />
                                                 {scan.date}
                                             </div>
@@ -393,7 +378,7 @@ function HistoryContent() {
                                             <Link
                                                 href={`/reports?scanId=${scan.realId}`}
                                                 aria-label={`View report for ${scan.id}`}
-                                                className="inline-flex p-1.5 rounded-md text-secondary hover:text-primary hover:bg-card transition-colors"
+                                                className="inline-flex p-1.5 rounded-md text-secondary hover:text-primary hover:bg-background transition-colors"
                                             >
                                                 <ChevronRight className="w-4 h-4" aria-hidden="true" />
                                             </Link>
@@ -407,7 +392,7 @@ function HistoryContent() {
 
                 {filteredHistory.length > PAGE_SIZE && (
                     <div className="p-3 border-t border-card-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-secondary">
-                        <span>
+                        <span className="font-mono tabular-nums">
                             Page {currentPage} of {totalPages} ({filteredHistory.length} scans)
                         </span>
                         <div className="flex gap-2">
@@ -415,7 +400,7 @@ function HistoryContent() {
                                 type="button"
                                 disabled={currentPage <= 1}
                                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                                className="px-3 py-1.5 rounded-md border border-card-border text-foreground hover:bg-card disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                className="px-3 py-1.5 rounded-md border border-card-border bg-background text-foreground hover:bg-card-elevated disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                             >
                                 Previous
                             </button>
@@ -423,7 +408,7 @@ function HistoryContent() {
                                 type="button"
                                 disabled={currentPage >= totalPages}
                                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                                className="px-3 py-1.5 rounded-md border border-card-border text-foreground hover:bg-card disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                className="px-3 py-1.5 rounded-md border border-card-border bg-background text-foreground hover:bg-card-elevated disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                             >
                                 Next
                             </button>
@@ -439,7 +424,7 @@ export default function HistoryPage() {
     return (
         <Suspense
             fallback={
-                <div className="min-h-screen flex flex-col items-center justify-center text-secondary gap-3">
+                <div className="min-h-[60vh] flex flex-col items-center justify-center text-secondary gap-3">
                     <Loader2 className="w-6 h-6 animate-spin" aria-hidden="true" />
                     <p className="text-sm">Loading scan history...</p>
                 </div>

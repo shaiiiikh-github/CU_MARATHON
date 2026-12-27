@@ -9,13 +9,7 @@ import {
 import Link from 'next/link';
 import type { ScanHistoryItem } from '@/types/scan';
 import { downloadForensicReport } from '@/lib/export';
-
-const riskBadgeClass = (risk: string) =>
-    risk === 'CRITICAL'
-        ? 'bg-vulnerable/10 text-vulnerable border-vulnerable/30'
-        : risk === 'HALLUCINATED' || risk === 'HIGH'
-            ? 'bg-hallucinated/10 text-hallucinated border-hallucinated/30'
-            : 'bg-safe/10 text-safe border-safe/30';
+import SeverityBadge from '@/components/SeverityBadge';
 
 export default function Dashboard() {
     const [scans, setScans] = useState<ScanHistoryItem[]>([]);
@@ -104,21 +98,21 @@ export default function Dashboard() {
     ];
 
     return (
-        <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto">
-            <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto">
+            <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-card-border pb-4">
                 <div>
-                    <h1 className="text-lg font-semibold text-foreground">
+                    <h1 className="text-xl font-semibold tracking-tight text-foreground">
                         Dashboard
                     </h1>
                     <p className="mt-1 text-sm text-secondary">
-                        Overview of your scan history.
+                        Overview of your recent code security reviews.
                     </p>
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                     <Link
                         href="/analyze"
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-primary text-background rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
                     >
                         <Terminal className="w-4 h-4" aria-hidden="true" />
                         New scan
@@ -127,7 +121,7 @@ export default function Dashboard() {
                         type="button"
                         onClick={handleGeneratePDF}
                         disabled={isGenerating}
-                        className="inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-background border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
                     >
                         {isGenerating ? (
                             <Activity className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -142,35 +136,35 @@ export default function Dashboard() {
             {(loadError || exportError) && (
                 <div
                     role="alert"
-                    className="px-3 py-2 rounded-md border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
+                    className="px-3.5 py-2.5 rounded-md border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
                 >
                     {loadError || exportError}
                 </div>
             )}
 
             <section aria-label="Summary">
-                <dl className="border border-card-border rounded-md divide-y divide-card-border">
+                <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-card-border border border-card-border rounded-md overflow-hidden">
                     {topStats.map((stat) => {
                         const Icon = stat.icon;
                         return (
                             <div
                                 key={stat.title}
-                                className="flex items-center justify-between gap-4 px-4 py-3"
+                                className="bg-card p-4 flex flex-col justify-between gap-2"
                             >
-                                <dt className="flex items-start gap-3 min-w-0 text-sm font-medium text-foreground">
+                                <dt className="flex items-center justify-between gap-2 text-xs font-medium text-secondary">
+                                    <span>{stat.title}</span>
                                     <Icon
-                                        className={`w-4 h-4 mt-0.5 shrink-0 ${stat.color}`}
+                                        className={`w-4 h-4 shrink-0 ${stat.color}`}
                                         aria-hidden="true"
                                     />
-                                    <span className="min-w-0">
-                                        <span className="block">{stat.title}</span>
-                                        <span className="block mt-0.5 text-xs font-normal text-secondary">
-                                            {stat.sub}
-                                        </span>
-                                    </span>
                                 </dt>
-                                <dd className={`text-lg font-semibold shrink-0 ${stat.color}`}>
-                                    {stat.value}
+                                <dd className="space-y-0.5">
+                                    <span className={`block font-mono text-2xl font-semibold tabular-nums ${stat.color}`}>
+                                        {stat.value}
+                                    </span>
+                                    <span className="block text-xs text-secondary">
+                                        {stat.sub}
+                                    </span>
                                 </dd>
                             </div>
                         );
@@ -178,12 +172,12 @@ export default function Dashboard() {
                 </dl>
             </section>
 
-            <section aria-labelledby="recent-scans-heading">
-                <div className="flex items-center justify-between gap-3">
+            <section aria-labelledby="recent-scans-heading" className="border border-card-border rounded-md bg-card overflow-hidden">
+                <div className="px-4 py-3 border-b border-card-border bg-card-elevated flex items-center justify-between gap-3">
                     <div className="min-w-0">
                         <h2
                             id="recent-scans-heading"
-                            className="text-sm font-medium text-foreground"
+                            className="text-sm font-semibold text-foreground"
                         >
                             Recent scans
                         </h2>
@@ -193,13 +187,13 @@ export default function Dashboard() {
                     </div>
                     <Link
                         href="/history"
-                        className="text-xs text-primary hover:underline shrink-0"
+                        className="text-xs font-medium text-primary underline underline-offset-2 shrink-0"
                     >
                         View all
                     </Link>
                 </div>
 
-                <div className="mt-3 border border-card-border rounded-md overflow-hidden">
+                <div>
                     {/* Mobile list */}
                     <div className="md:hidden divide-y divide-card-border">
                         {isLoading ? (
@@ -216,20 +210,18 @@ export default function Dashboard() {
                                 <Link
                                     key={scan.realId}
                                     href={`/reports?scanId=${scan.realId}`}
-                                    className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-card transition-colors"
+                                    className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-card-elevated transition-colors"
                                 >
                                     <div className="min-w-0 flex-1 space-y-1">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <span className="font-mono text-xs text-primary">
                                                 {scan.id}
                                             </span>
-                                            <span className={`text-xs font-medium px-1.5 py-0.5 rounded border ${riskBadgeClass(scan.risk)}`}>
-                                                {scan.risk}
-                                            </span>
+                                            <SeverityBadge severity={scan.risk} label={scan.risk} />
                                         </div>
                                         <div className="flex items-center gap-2 min-w-0">
                                             <Code2 className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden="true" />
-                                            <span className="text-sm text-foreground truncate">
+                                            <span className="text-sm text-foreground truncate font-mono">
                                                 {scan.project}
                                             </span>
                                         </div>
@@ -244,7 +236,7 @@ export default function Dashboard() {
                     <div className="hidden md:block overflow-x-auto">
                         <table className="w-full min-w-[620px] text-left border-collapse">
                             <thead>
-                                <tr className="bg-card text-xs font-medium text-secondary border-b border-card-border">
+                                <tr className="bg-background/60 text-xs font-medium text-secondary border-b border-card-border">
                                     <th className="px-4 py-2.5 font-medium">ID</th>
                                     <th className="px-4 py-2.5 font-medium">Target</th>
                                     <th className="px-4 py-2.5 font-medium">Status</th>
@@ -270,15 +262,15 @@ export default function Dashboard() {
                                     scans.slice(0, 5).map((scan) => (
                                         <tr
                                             key={scan.realId}
-                                            className="hover:bg-card transition-colors"
+                                            className="hover:bg-card-elevated transition-colors"
                                         >
-                                            <td className="px-4 py-3 font-mono text-xs text-primary">
+                                            <td className="px-4 py-3 font-mono text-xs text-primary tabular-nums">
                                                 {scan.id}
                                             </td>
                                             <td className="px-4 py-3">
                                                 <div className="flex items-center gap-2">
                                                     <Code2 className="w-3.5 h-3.5 text-secondary shrink-0" aria-hidden="true" />
-                                                    <span className="text-sm text-foreground">
+                                                    <span className="text-sm text-foreground font-mono">
                                                         {scan.project}
                                                     </span>
                                                 </div>
@@ -290,15 +282,13 @@ export default function Dashboard() {
                                                 </span>
                                             </td>
                                             <td className="px-4 py-3">
-                                                <span className={`text-xs font-medium px-1.5 py-0.5 rounded border ${riskBadgeClass(scan.risk)}`}>
-                                                    {scan.risk}
-                                                </span>
+                                                <SeverityBadge severity={scan.risk} label={scan.risk} />
                                             </td>
                                             <td className="px-4 py-3 text-right">
                                                 <Link
                                                     href={`/reports?scanId=${scan.realId}`}
                                                     aria-label={`View report for ${scan.id}`}
-                                                    className="inline-flex p-1.5 rounded-md text-secondary hover:text-primary hover:bg-card transition-colors"
+                                                    className="inline-flex p-1.5 rounded-md text-secondary hover:text-primary hover:bg-background transition-colors"
                                                 >
                                                     <ChevronRight className="w-4 h-4" aria-hidden="true" />
                                                 </Link>
