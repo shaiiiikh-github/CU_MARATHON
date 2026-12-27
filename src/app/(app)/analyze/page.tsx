@@ -22,6 +22,8 @@ import {
   ShieldAlert,
   AlertTriangle,
   CornerDownRight,
+  Copy,
+  Check,
 } from 'lucide-react';
 import Link from 'next/link';
 import { normalizeConfidence, parseRuleName } from '@/lib/scan-utils';
@@ -121,9 +123,17 @@ export default function AnalyzePage() {
   const [isFixing, setIsFixing] = useState(false);
   const [fixError, setFixError] = useState<string | null>(null);
   const [fixedCode, setFixedCode] = useState('');
+  const [copiedSnippet, setCopiedSnippet] = useState(false);
 
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
   const preRef = useRef<HTMLPreElement>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isClient) return;
@@ -365,6 +375,19 @@ export default function AnalyzePage() {
     [scanResults]
   );
 
+  const lineCount = useMemo(() => code.split('\n').length, [code]);
+
+  const handleCopySnippet = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedSnippet(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedSnippet(false), 1800);
+    } catch {
+      // Ignore clipboard failures in restricted environments.
+    }
+  };
+
   const renderedCodeLines = useMemo(
     () =>
       code.split('\n').map((line, i) => {
@@ -376,13 +399,17 @@ export default function AnalyzePage() {
         const isCritical = flaggedIssue?.label === 0;
 
         const railClass = !flaggedIssue
-          ? 'bg-transparent'
+          ? isSelected
+            ? 'bg-primary'
+            : 'bg-transparent'
           : isCritical
             ? 'bg-vulnerable'
             : 'bg-hallucinated';
 
         const rowClass = !flaggedIssue
-          ? ''
+          ? isSelected
+            ? 'bg-primary/10'
+            : ''
           : isSelected
             ? isCritical
               ? 'bg-vulnerable/20'
@@ -391,13 +418,21 @@ export default function AnalyzePage() {
               ? 'bg-vulnerable/10'
               : 'bg-hallucinated/10';
 
+        const trimmed = line.trimStart();
+        const isCommentLine =
+          trimmed.startsWith('#') || trimmed.startsWith('//');
+
         return (
           <div
             key={i}
             className={`flex items-stretch w-full min-h-[21px] ${rowClass}`}
           >
             <span className={`w-1 shrink-0 ${railClass}`} aria-hidden="true" />
-            <span className="text-secondary w-[60px] shrink-0 text-right pr-3 select-none flex items-center justify-end gap-1 tabular-nums">
+            <span
+              className={`w-[60px] shrink-0 text-right pr-3 select-none flex items-center justify-end gap-1 tabular-nums ${
+                isSelected ? 'text-foreground font-semibold' : 'text-secondary'
+              }`}
+            >
               {flaggedIssue &&
                 (isCritical ? (
                   <ShieldAlert
@@ -413,24 +448,38 @@ export default function AnalyzePage() {
               <span>{lineNum}</span>
             </span>
             <span className="whitespace-pre pr-4">
-              {line.match(/(\s+|\S+)/g)?.map((word, j) => {
-                const isKeyword = SYNTAX_KEYWORDS.has(word.trim());
-                const isFunction = word.includes('(') && !isKeyword;
-                return (
-                  <span
-                    key={j}
-                    className={
-                      isKeyword
-                        ? 'text-primary font-medium'
-                        : isFunction
-                          ? 'text-hallucinated'
-                          : 'text-foreground'
-                    }
-                  >
-                    {word}
-                  </span>
-                );
-              }) || line}
+              {isCommentLine ? (
+                <span className="text-secondary italic">{line}</span>
+              ) : (
+                line
+                  .match(/(".*?"|'.*?'|`.*?`|\s+|[^\s"'`]+)/g)
+                  ?.map((token, j) => {
+                    const isString =
+                      (token.startsWith('"') && token.endsWith('"') && token.length >= 2) ||
+                      (token.startsWith("'") && token.endsWith("'") && token.length >= 2) ||
+                      (token.startsWith('`') && token.endsWith('`') && token.length >= 2);
+                    const isKeyword =
+                      !isString && SYNTAX_KEYWORDS.has(token.trim());
+                    const isFunction =
+                      !isString && !isKeyword && token.includes('(');
+                    return (
+                      <span
+                        key={j}
+                        className={
+                          isString
+                            ? 'text-safe'
+                            : isKeyword
+                              ? 'text-primary font-medium'
+                              : isFunction
+                                ? 'text-hallucinated'
+                                : 'text-foreground'
+                        }
+                      >
+                        {token}
+                      </span>
+                    );
+                  }) || line
+              )}
             </span>
           </div>
         );
@@ -496,6 +545,22 @@ export default function AnalyzePage() {
           <div className="flex items-center gap-2 ml-auto">
             <button
               type="button"
+              onClick={handleCopySnippet}
+              aria-label="Copy source code"
+              title="Copy source code"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-card-border bg-background text-xs text-secondary hover:text-foreground hover:border-card-border-strong transition-colors"
+            >
+              {copiedSnippet ? (
+                <Check className="w-3.5 h-3.5 text-safe" aria-hidden="true" />
+              ) : (
+                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span className="hidden md:inline">
+                {copiedSnippet ? 'Copied' : 'Copy'}
+              </span>
+            </button>
+            <button
+              type="button"
               onClick={resetCode}
               aria-label="Reset code snippet"
               title="Reset snippet and clear saved scan state"
@@ -508,7 +573,8 @@ export default function AnalyzePage() {
               type="button"
               onClick={handleAnalyze}
               disabled={analyzing}
-              className="px-3.5 py-1.5 bg-primary text-primary-foreground rounded-md text-sm font-medium inline-flex items-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity whitespace-nowrap"
+              title="Analyze code (Ctrl+Enter)"
+              className="btn-primary px-3.5 py-1.5 bg-primary text-primary-foreground rounded-md text-sm font-medium inline-flex items-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity whitespace-nowrap"
             >
               {analyzing ? (
                 <>
@@ -531,6 +597,12 @@ export default function AnalyzePage() {
             value={code}
             onChange={(e) => handleCodeChange(e.target.value)}
             onScroll={syncEditorScroll}
+            onKeyDown={(e) => {
+              if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !analyzing) {
+                e.preventDefault();
+                void handleAnalyze();
+              }
+            }}
             wrap="off"
             spellCheck={false}
             aria-label="Source code editor"
@@ -543,6 +615,21 @@ export default function AnalyzePage() {
           >
             <code className="block w-full min-w-max">{renderedCodeLines}</code>
           </pre>
+        </div>
+
+        <div className="h-7 px-3 bg-card border-t border-card-border flex items-center justify-between gap-3 text-[11px] font-mono text-secondary shrink-0">
+          <div className="flex items-center gap-3 min-w-0 truncate tabular-nums">
+            <span>{LANGUAGES[selectedLang].name}</span>
+            <span aria-hidden="true">·</span>
+            <span>{lineCount} {lineCount === 1 ? 'line' : 'lines'}</span>
+            <span className="hidden sm:inline" aria-hidden="true">·</span>
+            <span className="hidden sm:inline">{code.length} chars</span>
+          </div>
+          <span className="truncate tabular-nums">
+            {selectedLine
+              ? `Line ${selectedLine}`
+              : 'Ctrl+Enter to analyze'}
+          </span>
         </div>
       </div>
 
@@ -683,17 +770,6 @@ export default function AnalyzePage() {
                       );
                     })}
                   </ul>
-
-                  <div className="pt-2 border-t border-card-border">
-                    <button
-                      type="button"
-                      onClick={handleGenerateFix}
-                      className="w-full py-2 px-3 bg-primary text-primary-foreground rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
-                    >
-                      <Wrench className="w-4 h-4" aria-hidden="true" />
-                      Generate secure fix
-                    </button>
-                  </div>
                 </>
               ) : (
                 <div className="p-5 border border-card-border rounded-md bg-background space-y-2">
@@ -712,6 +788,19 @@ export default function AnalyzePage() {
             </div>
           )}
         </div>
+
+        {analyzed && !scanError && issues.length > 0 && (
+          <div className="p-3 sm:p-4 border-t border-card-border bg-card shrink-0">
+            <button
+              type="button"
+              onClick={handleGenerateFix}
+              className="btn-primary w-full py-2 px-3 bg-primary text-primary-foreground rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
+            >
+              <Wrench className="w-4 h-4" aria-hidden="true" />
+              Generate secure fix
+            </button>
+          </div>
+        )}
       </aside>
 
       {/* Proposed Fix Diff Modal */}
@@ -721,7 +810,7 @@ export default function AnalyzePage() {
             role="dialog"
             aria-modal="true"
             aria-labelledby="fix-modal-heading"
-            className="w-full max-w-3xl bg-card border border-card-border-strong rounded-md p-4 sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto"
+            className="surface-overlay w-full max-w-3xl bg-card border border-card-border-strong rounded-lg p-4 sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto"
           >
             <div className="flex justify-between items-center gap-3 border-b border-card-border pb-3">
               <div className="flex items-center gap-2">

@@ -122,18 +122,24 @@ const HERO_EXAMPLES: HeroExample[] = [
 
 const PIPELINE_STEPS = [
   {
+    step: '01',
+    tag: 'eval / os.system / SQLi / innerHTML',
     icon: Terminal,
     title: 'Deterministic security rules',
     detail:
       'Catches eval/exec on variables, python -c / sh -c with variables, os.system, shell=True, pickle.loads, dynamic innerHTML, and string-built SQL directly with exact rule attribution and no fabricated confidence scores.',
   },
   {
+    step: '02',
+    tag: '5-line sliding context window',
     icon: Cpu,
-    title: 'GraphCodeBERT 5-line classifier',
+    title: 'GraphCodeBERT classifier',
     detail:
       'Evaluates each non-boilerplate line in a 5-line sliding window to surface additional unsafe patterns and hallucinated sanitizer calls (such as non-existent SQLSanitizer or QueryGuard wrappers).',
   },
   {
+    step: '03',
+    tag: 'HTTP 422 gate on unsafe output',
     icon: GitCompare,
     title: 'Rule-gated patch diffs',
     detail:
@@ -142,10 +148,22 @@ const PIPELINE_STEPS = [
 ];
 
 const ARCHITECTURE_NOTES = [
-  'Next.js App Router proxies /api/scan and /api/fix server-side to ML_BACKEND_URL using the shared X-ML-Secret header.',
-  'Flask backend (local or hosted on Hugging Face Spaces) runs deterministic rules plus GraphCodeBERT and rejects unauthenticated requests with HTTP 401.',
-  'PostgreSQL stores per-user scan records, line-level findings, remediated snippets, and hashed Bearer API keys (ct_live_*).',
-  'Single-scan PDF exports (/api/reports/[scanId]/export) and full-history PDF exports (/api/history/export) are scoped to the authenticated owner.',
+  {
+    tag: 'POST /api/scan · POST /api/fix',
+    text: 'Next.js App Router proxies scan and remediation requests server-side to ML_BACKEND_URL using the shared X-ML-Secret header.',
+  },
+  {
+    tag: 'Flask · HTTP 401 gate',
+    text: 'ML backend (local or Hugging Face Spaces) enforces deterministic rules alongside GraphCodeBERT and rejects unauthenticated requests.',
+  },
+  {
+    tag: 'PostgreSQL · ct_live_*',
+    text: 'Per-user scan records, line-level findings, saved remediations, and hashed Bearer API keys stay isolated per account.',
+  },
+  {
+    tag: 'application/pdf exports',
+    text: 'Single-scan exports (/api/reports/[scanId]/export) and history summaries (/api/history/export) verify scan ownership before streaming PDF bytes.',
+  },
 ];
 
 type HeroStage = 'inspect' | 'findings' | 'diff';
@@ -206,7 +224,7 @@ export default function LandingPage() {
             </Link>
             <Link
               href="/signup"
-              className="px-3 py-1.5 bg-primary text-primary-foreground rounded-md font-medium hover:opacity-90 transition-opacity"
+              className="btn-primary px-3.5 py-1.5 bg-primary text-primary-foreground rounded-md font-medium hover:opacity-90 transition-opacity"
             >
               Create account
             </Link>
@@ -267,49 +285,52 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1">
-        <section className="px-4 sm:px-6 py-10 sm:py-14 lg:py-16 border-b border-card-border">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-            <div className="lg:col-span-5 space-y-5 pt-1">
-              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.15] text-foreground">
-                Line-level code review for AI-written Python and JavaScript
+        <section className="bg-hero-grid px-4 sm:px-6 py-12 sm:py-16 lg:py-20 border-b border-card-border">
+          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+            <div className="lg:col-span-5 space-y-5 pt-2">
+              <p className="font-mono text-xs text-primary">
+                Deterministic rules · GraphCodeBERT · Diff verification
+              </p>
+              <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] leading-[1.12] text-foreground">
+                Line-level security review for AI-written code
               </h1>
               <p className="text-base text-secondary leading-relaxed">
-                CodeTrust AI checks each line with deterministic security rules and a fine-tuned GraphCodeBERT classifier, attributes exact rule matches, and verifies generated patches before showing a diff.
+                CodeTrust AI checks Python and JavaScript line by line with hard security rules and a fine-tuned GraphCodeBERT classifier, attributes exact rule matches, and verifies generated patches before showing a diff.
               </p>
 
               <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <Link
                   href="/analyze"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
+                  className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
                 >
                   Open analyzer
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
                 <Link
                   href="/signup"
-                  className="inline-flex items-center justify-center px-4 py-2.5 bg-card border border-card-border text-foreground rounded-md text-sm font-medium hover:border-card-border-strong transition-colors"
+                  className="surface-raised inline-flex items-center justify-center px-4 py-2.5 bg-card border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong transition-colors"
                 >
                   Create account
                 </Link>
               </div>
 
-              <dl className="pt-4 border-t border-card-border grid grid-cols-2 gap-4 text-xs">
+              <dl className="pt-5 border-t border-card-border grid grid-cols-2 gap-4 text-xs">
                 <div>
                   <dt className="text-secondary">Supported languages</dt>
-                  <dd className="mt-1 font-medium text-foreground">
-                    Python and JavaScript
+                  <dd className="mt-1 font-mono font-medium text-foreground">
+                    Python · JavaScript
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-secondary">Rule classes covered</dt>
-                  <dd className="mt-1 font-medium text-foreground">
-                    SQLi, XSS, eval/exec, shell, pickle
+                  <dt className="text-secondary">Rule coverage</dt>
+                  <dd className="mt-1 font-mono font-medium text-foreground">
+                    SQLi · XSS · eval · shell · pickle
                   </dd>
                 </div>
               </dl>
             </div>
 
-            <div className="lg:col-span-7 border border-card-border rounded-md bg-card overflow-hidden">
+            <div className="lg:col-span-7 surface-raised border border-card-border-strong rounded-lg bg-card overflow-hidden">
               <div className="px-4 py-2.5 border-b border-card-border bg-card-elevated flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-medium text-foreground">
                   Example — no sign-in required
@@ -419,27 +440,35 @@ export default function LandingPage() {
 
         <section
           id="how-it-works"
-          className="px-4 sm:px-6 py-12 sm:py-16 border-b border-card-border"
+          className="px-4 sm:px-6 py-14 sm:py-18 border-b border-card-border"
         >
-          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-4 space-y-2">
-              <h2 className="text-lg font-semibold text-foreground">
-                How analysis works
+          <div className="max-w-6xl mx-auto space-y-8">
+            <div className="max-w-2xl space-y-2">
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                Three-stage verification pipeline
               </h2>
               <p className="text-sm text-secondary leading-relaxed">
                 Deterministic rules enforce hard vulnerability guarantees alongside model classification and patch checking.
               </p>
             </div>
 
-            <div className="lg:col-span-8 border border-card-border rounded-md bg-card divide-y divide-card-border">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {PIPELINE_STEPS.map((step) => {
                 const Icon = step.icon;
                 return (
-                  <div key={step.title} className="p-4 sm:p-5 flex gap-3.5">
-                    <span className="w-8 h-8 rounded-md bg-background border border-card-border flex items-center justify-center shrink-0 mt-0.5">
-                      <Icon className="w-4 h-4 text-primary" aria-hidden="true" />
-                    </span>
-                    <div className="space-y-1">
+                  <article
+                    key={step.title}
+                    className="surface-raised border border-card-border rounded-lg bg-card p-5 flex flex-col justify-between gap-4 hover:border-card-border-strong transition-colors"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="w-8 h-8 rounded-md bg-surface-code border border-card-border flex items-center justify-center">
+                          <Icon className="w-4 h-4 text-primary" aria-hidden="true" />
+                        </span>
+                        <span className="font-mono text-xs text-secondary tabular-nums">
+                          {step.step}
+                        </span>
+                      </div>
                       <h3 className="text-sm font-semibold text-foreground">
                         {step.title}
                       </h3>
@@ -447,32 +476,84 @@ export default function LandingPage() {
                         {step.detail}
                       </p>
                     </div>
-                  </div>
+                    <p className="pt-3 border-t border-card-border font-mono text-[11px] text-secondary truncate">
+                      {step.tag}
+                    </p>
+                  </article>
                 );
               })}
             </div>
           </div>
         </section>
 
-        <section id="security" className="px-4 sm:px-6 py-12 sm:py-16">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-4 space-y-2">
-              <h2 className="text-lg font-semibold text-foreground">
-                Deployment and data isolation
-              </h2>
-              <p className="text-sm text-secondary leading-relaxed">
-                Scans run through server-side Next.js API routes to your configured Flask + GraphCodeBERT + Ollama backend.
-              </p>
+        <section
+          id="security"
+          className="px-4 sm:px-6 py-14 sm:py-18 border-b border-card-border"
+        >
+          <div className="max-w-6xl mx-auto space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+              <div className="max-w-2xl space-y-2">
+                <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                  Deployment and data isolation
+                </h2>
+                <p className="text-sm text-secondary leading-relaxed">
+                  Scans run through server-side Next.js API routes to your configured Flask + GraphCodeBERT + Ollama backend.
+                </p>
+              </div>
+              <Link
+                href="/analyze"
+                className="text-xs font-medium text-primary underline underline-offset-2 shrink-0"
+              >
+                Launch workspace analyzer
+              </Link>
             </div>
 
-            <ul className="lg:col-span-8 border border-card-border rounded-md bg-card divide-y divide-card-border">
+            <div className="surface-raised grid grid-cols-1 md:grid-cols-2 gap-px bg-card-border border border-card-border rounded-lg overflow-hidden">
               {ARCHITECTURE_NOTES.map((note) => (
-                <li key={note} className="p-4 flex items-start gap-3 text-sm text-foreground">
-                  <Lock className="w-4 h-4 text-secondary mt-0.5 shrink-0" aria-hidden="true" />
-                  <span>{note}</span>
-                </li>
+                <div
+                  key={note.tag}
+                  className="bg-card p-5 space-y-2.5 flex flex-col justify-between"
+                >
+                  <div className="flex items-start gap-3">
+                    <Lock className="w-4 h-4 text-primary mt-0.5 shrink-0" aria-hidden="true" />
+                    <p className="text-sm text-foreground leading-relaxed">
+                      {note.text}
+                    </p>
+                  </div>
+                  <p className="pl-7 font-mono text-[11px] text-secondary">
+                    {note.tag}
+                  </p>
+                </div>
               ))}
-            </ul>
+            </div>
+          </div>
+        </section>
+
+        <section className="px-4 sm:px-6 py-12">
+          <div className="max-w-6xl mx-auto surface-raised border border-card-border rounded-lg bg-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="space-y-1.5">
+              <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                Inspect Python and JavaScript before shipping
+              </h2>
+              <p className="text-sm text-secondary">
+                Run rule-backed scans in the browser or authenticate CI scripts with scoped API keys.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
+              <Link
+                href="/analyze"
+                className="btn-primary inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
+              >
+                Open analyzer
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/signup"
+                className="inline-flex items-center justify-center px-4 py-2 bg-background border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong transition-colors"
+              >
+                Create account
+              </Link>
+            </div>
           </div>
         </section>
       </main>

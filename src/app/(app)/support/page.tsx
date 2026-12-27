@@ -97,7 +97,7 @@ export default function SupportPage() {
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  className="h-full flex items-start gap-3 p-4 rounded-md border border-card-border bg-card hover:bg-card-elevated hover:border-card-border-strong transition-colors"
+                  className="surface-raised h-full flex items-start gap-3 p-4 rounded-lg border border-card-border bg-card hover:bg-card-elevated hover:border-card-border-strong transition-colors"
                 >
                   <Icon
                     className="w-4 h-4 text-primary mt-0.5 shrink-0"
@@ -129,7 +129,7 @@ export default function SupportPage() {
         >
           Programmatic scan request
         </h2>
-        <div className="border border-card-border rounded-md bg-card overflow-hidden">
+        <div className="surface-raised border border-card-border rounded-lg bg-card overflow-hidden">
           <div className="px-3.5 py-2 border-b border-card-border bg-card-elevated flex items-center justify-between gap-2">
             <span className="font-mono text-xs text-foreground">
               POST /api/scan
@@ -167,7 +167,7 @@ export default function SupportPage() {
               No matching help articles found for &quot;{searchTerm}&quot;.
             </div>
           ) : (
-            <ul className="border border-card-border rounded-md bg-card divide-y divide-card-border overflow-hidden">
+            <ul className="surface-raised border border-card-border rounded-lg bg-card divide-y divide-card-border overflow-hidden">
               {filteredFaqs.map((faq, i) => (
                 <li key={faq.q}>
                   <button

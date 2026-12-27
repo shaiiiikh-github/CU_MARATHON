@@ -16,6 +16,13 @@ const PAGE_SIZE = 20;
 const scoreBarColor = (score: number) =>
     score > 7 ? 'bg-safe' : score > 4 ? 'bg-hallucinated' : 'bg-vulnerable';
 
+const formatLangBadge = (lang: string) => {
+    const normalized = lang.trim().toLowerCase();
+    if (normalized === 'javascript' || normalized === 'js') return 'JS';
+    if (normalized === 'python' || normalized === 'py') return 'PY';
+    return normalized.slice(0, 2).toUpperCase() || 'CD';
+};
+
 function HistoryContent() {
     const searchParams = useSearchParams();
     const queryParam = searchParams.get('q') ?? '';
@@ -152,7 +159,7 @@ function HistoryContent() {
                         type="button"
                         onClick={handleExport}
                         disabled={isExporting}
-                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                        className="btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
                     >
                         {isExporting ? (
                             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -174,7 +181,7 @@ function HistoryContent() {
             )}
 
             <section aria-label="Summary">
-                <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-card-border border border-card-border rounded-md overflow-hidden">
+                <dl className="surface-raised grid grid-cols-2 lg:grid-cols-4 gap-px bg-card-border border border-card-border rounded-lg overflow-hidden">
                     {[
                         { label: 'Total scans', value: totalArchives.toString(), color: 'text-foreground', icon: Database },
                         { label: 'Safe scans', value: `${neuralProtection}%`, color: 'text-safe', icon: ShieldCheck },
@@ -203,7 +210,7 @@ function HistoryContent() {
                 </dl>
             </section>
 
-            <section aria-label="Scan list" className="border border-card-border rounded-md bg-card overflow-hidden">
+            <section aria-label="Scan list" className="surface-raised border border-card-border rounded-lg bg-card overflow-hidden">
                 <div className="p-3 sm:p-4 border-b border-card-border bg-card-elevated flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
                     <div className="relative flex-1 lg:max-w-sm w-full">
                         <Search
@@ -243,6 +250,19 @@ function HistoryContent() {
                                 <span>{item.label}</span>
                             </button>
                         ))}
+                        {(riskFilter !== 'ALL' || searchTerm.trim().length > 0) && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setRiskFilter('ALL');
+                                    setSearchDraft({ urlQuery: queryParam, value: '' });
+                                    setPage(1);
+                                }}
+                                className="px-2.5 py-1.5 rounded-md text-xs text-primary hover:underline"
+                            >
+                                Clear
+                            </button>
+                        )}
                     </div>
                 </div>
 
@@ -269,7 +289,7 @@ function HistoryContent() {
                                 <div className="flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-2.5 min-w-0">
                                         <span className="w-7 h-7 rounded-md bg-surface-code border border-card-border flex items-center justify-center font-mono text-xs font-medium text-secondary shrink-0">
-                                            {scan.language.substring(0, 2).toUpperCase()}
+                                            {formatLangBadge(scan.language)}
                                         </span>
                                         <div className="min-w-0">
                                             <p className="text-sm text-foreground font-mono truncate">
@@ -338,7 +358,7 @@ function HistoryContent() {
                                         <td className="px-4 py-3">
                                             <div className="flex items-center gap-2.5">
                                                 <span className="w-7 h-7 rounded-md bg-surface-code border border-card-border flex items-center justify-center font-mono text-xs font-medium text-secondary shrink-0">
-                                                    {scan.language.substring(0, 2).toUpperCase()}
+                                                    {formatLangBadge(scan.language)}
                                                 </span>
                                                 <div className="min-w-0">
                                                     <p className="text-sm text-foreground font-mono truncate">{scan.project}</p>

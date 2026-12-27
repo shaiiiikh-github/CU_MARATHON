@@ -32,25 +32,36 @@ const SYNTAX_KEYWORDS = new Set([
 ]);
 
 function renderHighlightedTokens(line: string) {
-  const tokens = line.match(/(\s+|\S+)/g);
+  const trimmedLine = line.trimStart();
+  if (trimmedLine.startsWith('#') || trimmedLine.startsWith('//')) {
+    return <span className="text-secondary italic">{line}</span>;
+  }
+
+  const tokens = line.match(/(".*?"|'.*?'|`.*?`|\s+|[^\s"'`]+)/g);
   if (!tokens) return line;
 
-  return tokens.map((word, idx) => {
-    const trimmed = word.trim();
-    const isKeyword = SYNTAX_KEYWORDS.has(trimmed);
-    const isFunction = trimmed.includes('(') && !isKeyword;
+  return tokens.map((token, idx) => {
+    const isString =
+      (token.startsWith('"') && token.endsWith('"') && token.length >= 2) ||
+      (token.startsWith("'") && token.endsWith("'") && token.length >= 2) ||
+      (token.startsWith('`') && token.endsWith('`') && token.length >= 2);
+    const trimmed = token.trim();
+    const isKeyword = !isString && SYNTAX_KEYWORDS.has(trimmed);
+    const isFunction = !isString && !isKeyword && trimmed.includes('(');
     return (
       <span
         key={idx}
         className={
-          isKeyword
-            ? 'text-primary font-medium'
-            : isFunction
-              ? 'text-hallucinated'
-              : 'text-foreground'
+          isString
+            ? 'text-safe'
+            : isKeyword
+              ? 'text-primary font-medium'
+              : isFunction
+                ? 'text-hallucinated'
+                : 'text-foreground'
         }
       >
-        {word}
+        {token}
       </span>
     );
   });

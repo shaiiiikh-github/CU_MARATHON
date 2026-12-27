@@ -112,7 +112,7 @@ export default function Dashboard() {
                 <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                     <Link
                         href="/analyze"
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
+                        className="btn-primary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
                     >
                         <Terminal className="w-4 h-4" aria-hidden="true" />
                         New scan
@@ -121,7 +121,7 @@ export default function Dashboard() {
                         type="button"
                         onClick={handleGeneratePDF}
                         disabled={isGenerating}
-                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                        className="surface-raised inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
                     >
                         {isGenerating ? (
                             <Activity className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -143,7 +143,7 @@ export default function Dashboard() {
             )}
 
             <section aria-label="Summary">
-                <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-card-border border border-card-border rounded-md overflow-hidden">
+                <dl className="surface-raised grid grid-cols-2 lg:grid-cols-4 gap-px bg-card-border border border-card-border rounded-lg overflow-hidden">
                     {topStats.map((stat) => {
                         const Icon = stat.icon;
                         return (
@@ -172,7 +172,33 @@ export default function Dashboard() {
                 </dl>
             </section>
 
-            <section aria-labelledby="recent-scans-heading" className="border border-card-border rounded-md bg-card overflow-hidden">
+            {totalScans > 0 && (
+                <section
+                    aria-label="Scan coverage breakdown"
+                    className="surface-raised border border-card-border rounded-lg bg-card p-4 space-y-2.5"
+                >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <span className="font-medium text-foreground">
+                            Clean vs flagged scan ratio
+                        </span>
+                        <span className="font-mono text-secondary tabular-nums">
+                            {totalScans - criticalScans} clean · {criticalScans} flagged ({Math.round(((totalScans - criticalScans) / totalScans) * 100)}% clean)
+                        </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-surface-code overflow-hidden flex border border-card-border">
+                        <div
+                            style={{ width: `${((totalScans - criticalScans) / totalScans) * 100}%` }}
+                            className="h-full bg-safe transition-all"
+                        />
+                        <div
+                            style={{ width: `${(criticalScans / totalScans) * 100}%` }}
+                            className="h-full bg-vulnerable transition-all"
+                        />
+                    </div>
+                </section>
+            )}
+
+            <section aria-labelledby="recent-scans-heading" className="surface-raised border border-card-border rounded-lg bg-card overflow-hidden">
                 <div className="px-4 py-3 border-b border-card-border bg-card-elevated flex items-center justify-between gap-3">
                     <div className="min-w-0">
                         <h2
@@ -239,8 +265,8 @@ export default function Dashboard() {
                                 <tr className="bg-background/60 text-xs font-medium text-secondary border-b border-card-border">
                                     <th className="px-4 py-2.5 font-medium">ID</th>
                                     <th className="px-4 py-2.5 font-medium">Target</th>
-                                    <th className="px-4 py-2.5 font-medium">Status</th>
                                     <th className="px-4 py-2.5 font-medium">Risk</th>
+                                    <th className="px-4 py-2.5 font-medium">Score</th>
                                     <th className="px-4 py-2.5 font-medium text-right">Action</th>
                                 </tr>
                             </thead>
@@ -276,13 +302,10 @@ export default function Dashboard() {
                                                 </div>
                                             </td>
                                             <td className="px-4 py-3">
-                                                <span className="inline-flex items-center gap-1.5 text-xs text-secondary">
-                                                    <span className="w-1.5 h-1.5 rounded-full bg-safe" aria-hidden="true" />
-                                                    Completed
-                                                </span>
-                                            </td>
-                                            <td className="px-4 py-3">
                                                 <SeverityBadge severity={scan.risk} label={scan.risk} />
+                                            </td>
+                                            <td className="px-4 py-3 font-mono text-xs font-medium text-foreground tabular-nums">
+                                                {scan.score}/10
                                             </td>
                                             <td className="px-4 py-3 text-right">
                                                 <Link

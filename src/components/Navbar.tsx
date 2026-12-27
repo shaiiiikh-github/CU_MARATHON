@@ -28,6 +28,32 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   const [showMobileSearch, setShowMobileSearch] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const profileRef = useRef<HTMLDivElement>(null);
+  const desktopSearchRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const handleGlobalSlash = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+      const target = event.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (
+        tag === 'INPUT' ||
+        tag === 'TEXTAREA' ||
+        tag === 'SELECT' ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+      if (desktopSearchRef.current && desktopSearchRef.current.offsetParent !== null) {
+        event.preventDefault();
+        desktopSearchRef.current.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleGlobalSlash);
+    return () => document.removeEventListener('keydown', handleGlobalSlash);
+  }, []);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -90,13 +116,20 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               aria-hidden="true"
             />
             <input
+              ref={desktopSearchRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search scans"
               placeholder="Search scans by snippet, rule ID, or language"
-              className="w-full pl-9 pr-3 py-1.5 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
+              className="w-full pl-9 pr-9 py-1.5 bg-surface-code border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:bg-background focus:outline-none focus:border-primary transition-colors"
             />
+            <kbd
+              aria-hidden="true"
+              className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-card border border-card-border font-mono text-[10px] leading-none text-secondary"
+            >
+              /
+            </kbd>
           </div>
         </form>
 
@@ -155,7 +188,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             {showProfile && (
               <div
                 role="menu"
-                className="absolute right-0 mt-1.5 w-[min(15rem,calc(100vw-1.5rem))] bg-card border border-card-border-strong rounded-md overflow-hidden"
+                className="surface-overlay absolute right-0 mt-1.5 w-[min(15rem,calc(100vw-1.5rem))] bg-card border border-card-border-strong rounded-md overflow-hidden"
               >
                 <div className="px-3 py-2.5 border-b border-card-border">
                   <p className="text-xs text-secondary">Signed in as</p>

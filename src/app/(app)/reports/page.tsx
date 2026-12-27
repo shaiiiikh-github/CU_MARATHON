@@ -4,8 +4,8 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
-  ShieldCheck,
   Zap,
   Bug,
   Info,
@@ -297,7 +297,10 @@ function ReportsPageContent() {
           </h1>
           <p className="mt-1 text-sm text-secondary">
             {scanCreatedAt
-              ? `Scanned ${new Date(scanCreatedAt).toLocaleString()}. `
+              ? `Scanned ${new Date(scanCreatedAt).toLocaleString([], {
+                  dateStyle: 'medium',
+                  timeStyle: 'short',
+                })}. `
               : ''}
             {avgConfidence === 'Rule-based' ? (
               <>
@@ -334,7 +337,7 @@ function ReportsPageContent() {
             type="button"
             onClick={handleExport}
             disabled={isExporting || !resolvedScanId || Boolean(loadError) || isLoading}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+            className="btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
           >
             {isExporting ? (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -357,7 +360,7 @@ function ReportsPageContent() {
 
       {!loadError && (
         <section aria-label="Summary">
-          <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-card-border border border-card-border rounded-md overflow-hidden">
+          <dl className="surface-raised grid grid-cols-2 lg:grid-cols-4 gap-px bg-card-border border border-card-border rounded-lg overflow-hidden">
             {[
               {
                 label: 'Total findings',
@@ -426,19 +429,24 @@ function ReportsPageContent() {
 
       {!loadError && resolvedScanId && !isLoading && (
         <section
-          className="border border-card-border rounded-md bg-card overflow-hidden"
+          className="surface-raised border border-card-border rounded-lg bg-card overflow-hidden"
           aria-labelledby="patch-heading"
         >
           <div className="p-4 border-b border-card-border bg-card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h2
-                id="patch-heading"
-                className="text-sm font-semibold text-foreground flex items-center gap-1.5"
-              >
-                <Zap className="w-4 h-4 text-primary" aria-hidden="true" />
-                Patch diff & remediation
-              </h2>
-              <p className="text-xs text-secondary mt-0.5">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2
+                  id="patch-heading"
+                  className="text-sm font-semibold text-foreground flex items-center gap-1.5"
+                >
+                  <Zap className="w-4 h-4 text-primary" aria-hidden="true" />
+                  Patch diff &amp; remediation
+                </h2>
+                {fixedCode && (
+                  <SeverityBadge severity="SAFE" label="Patch saved" />
+                )}
+              </div>
+              <p className="text-xs text-secondary">
                 Generates a full-snippet patch for this scan via the backend remediation model.
               </p>
             </div>
@@ -592,7 +600,7 @@ function ReportsPageContent() {
         )}
 
         {findings.length > 0 && (
-          <ul className="border border-card-border rounded-md bg-card divide-y divide-card-border overflow-hidden">
+          <ul className="surface-raised border border-card-border rounded-lg bg-card divide-y divide-card-border overflow-hidden">
             {findings.map((finding) => {
               const isSelected = selectedLine === finding.line;
               return (
@@ -600,8 +608,10 @@ function ReportsPageContent() {
                   <button
                     type="button"
                     aria-expanded={expandedId === finding.id}
-                    className={`w-full p-4 flex items-start gap-3 text-left transition-colors ${
-                      isSelected ? 'bg-card-elevated' : 'hover:bg-card-elevated'
+                    className={`w-full p-4 flex items-start gap-3 text-left transition-colors border-l-2 ${
+                      isSelected
+                        ? 'border-l-primary bg-card-elevated'
+                        : 'border-l-transparent hover:bg-card-elevated'
                     }`}
                     onClick={() => {
                       setSelectedLine(finding.line);
@@ -611,18 +621,19 @@ function ReportsPageContent() {
                     }}
                   >
                     <span className="mt-0.5 shrink-0">
-                      {fixedCode ? (
-                        <ShieldCheck
-                          className="w-4 h-4 text-safe"
+                      {finding.severity === 'CRITICAL' ? (
+                        <AlertCircle
+                          className="w-4 h-4 text-vulnerable"
+                          aria-hidden="true"
+                        />
+                      ) : finding.severity === 'HIGH' || finding.severity === 'MEDIUM' ? (
+                        <AlertTriangle
+                          className="w-4 h-4 text-hallucinated"
                           aria-hidden="true"
                         />
                       ) : (
-                        <AlertCircle
-                          className={`w-4 h-4 ${
-                            finding.severity === 'CRITICAL'
-                              ? 'text-vulnerable'
-                              : 'text-hallucinated'
-                          }`}
+                        <Info
+                          className="w-4 h-4 text-safe"
                           aria-hidden="true"
                         />
                       )}

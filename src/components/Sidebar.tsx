@@ -76,8 +76,8 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors border-l-2 ${
                     isActive
-                      ? 'border-primary bg-card-elevated text-foreground font-medium'
-                      : 'border-transparent text-secondary hover:text-foreground hover:bg-card-elevated/60'
+                      ? 'border-primary bg-primary/10 text-foreground font-medium'
+                      : 'border-transparent text-secondary hover:text-foreground hover:bg-card-elevated/70'
                   }`}
                 >
                   <Icon
@@ -110,8 +110,8 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex items-center gap-2.5 px-2.5 py-2 rounded-md text-sm transition-colors border-l-2 ${
                     isActive
-                      ? 'border-primary bg-card-elevated text-foreground font-medium'
-                      : 'border-transparent text-secondary hover:text-foreground hover:bg-card-elevated/60'
+                      ? 'border-primary bg-primary/10 text-foreground font-medium'
+                      : 'border-transparent text-secondary hover:text-foreground hover:bg-card-elevated/70'
                   }`}
                 >
                   <Icon
@@ -126,6 +126,9 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
             );
           })}
         </ul>
+        <p className="mt-3 px-2.5 pt-2.5 border-t border-card-border text-[11px] font-mono text-secondary">
+          Python &amp; JavaScript
+        </p>
       </div>
     </aside>
   );

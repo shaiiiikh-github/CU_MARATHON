@@ -234,7 +234,7 @@ function SettingsContent() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+            className="btn-primary w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
           >
             {saving ? (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -308,7 +308,7 @@ function SettingsContent() {
         </div>
 
         <div className="lg:col-span-3">
-          <div className="border border-card-border rounded-md bg-card p-4 sm:p-6">
+          <div className="surface-raised border border-card-border rounded-lg bg-card p-4 sm:p-6">
             {activeTab === 'profile' ? (
               <div className="space-y-6">
                 <div className="flex items-center gap-4 border-b border-card-border pb-5">
@@ -390,7 +390,7 @@ function SettingsContent() {
                     type="button"
                     onClick={handleCreateKey}
                     disabled={isCreatingKey}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                    className="btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
                   >
                     {isCreatingKey ? (
                       <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
