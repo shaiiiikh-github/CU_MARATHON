@@ -39,17 +39,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# QA Test Data, Reports & Screenshots
-qa-audit/pgdata/
-qa-audit/screenshots/
-qa-audit/test-results/
-qa-audit/playwright-report/
-qa-audit/playwright-report.json
-qa-audit/evidence.jsonl
-qa-audit/lighthouse-results.json
-qa-audit/npm-audit.json
-qa-audit/pip-audit.txt
-qa-audit/static-checks.txt
+# QA Audit Workspace, Local Postgres & Archives
+qa-audit/
+frontend.zip
 
 # OS & Editor Files
 .DS_Store
