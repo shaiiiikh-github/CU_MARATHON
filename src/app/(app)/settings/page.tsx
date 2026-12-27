@@ -218,10 +218,10 @@ function SettingsContent() {
   ];
 
   return (
-    <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto">
-      <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-card-border pb-4">
         <div>
-          <h1 className="text-lg font-semibold text-foreground">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">
             Settings
           </h1>
           <p className="mt-1 text-sm text-secondary">
@@ -234,7 +234,7 @@ function SettingsContent() {
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-primary text-background rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
           >
             {saving ? (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -251,7 +251,7 @@ function SettingsContent() {
       {saveError && (
         <div
           role="alert"
-          className="px-3 py-2 rounded-md border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
+          className="px-3.5 py-2.5 rounded-md border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
         >
           {saveError}
         </div>
@@ -276,18 +276,23 @@ function SettingsContent() {
                   onClick={() => setSelectedTab(tab.id)}
                   className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-sm whitespace-nowrap transition-colors ${
                     isSelected
-                      ? 'bg-primary/10 text-primary font-medium border border-primary/30'
+                      ? 'bg-card border border-card-border-strong text-foreground font-medium'
                       : 'text-secondary hover:text-foreground hover:bg-card border border-transparent'
                   }`}
                 >
-                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      isSelected ? 'text-primary' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
                   <span>{tab.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="pt-2 border-t border-card-border">
+          <div className="pt-3 border-t border-card-border">
             <button
               type="button"
               onClick={() => {
@@ -307,7 +312,7 @@ function SettingsContent() {
             {activeTab === 'profile' ? (
               <div className="space-y-6">
                 <div className="flex items-center gap-4 border-b border-card-border pb-5">
-                  <div className="w-12 h-12 rounded-md bg-background border border-card-border flex items-center justify-center text-sm font-semibold text-foreground shrink-0">
+                  <div className="w-12 h-12 rounded-md bg-surface-code border border-card-border-strong flex items-center justify-center font-mono text-sm font-semibold text-foreground shrink-0">
                     {userInitials}
                   </div>
                   <div className="min-w-0">
@@ -333,7 +338,7 @@ function SettingsContent() {
                       type="text"
                       value={name}
                       onChange={(e) => setDraftName(e.target.value)}
-                      className="w-full px-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground focus:outline-none focus:border-primary"
+                      className="w-full px-3 py-2 bg-surface-code border border-card-border rounded-md text-sm text-foreground focus:outline-none focus:border-primary"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -348,7 +353,7 @@ function SettingsContent() {
                       type="email"
                       value={email}
                       readOnly
-                      className="w-full px-3 py-2 bg-background/60 border border-card-border rounded-md text-sm text-secondary cursor-not-allowed"
+                      className="w-full px-3 py-2 bg-background border border-card-border rounded-md text-sm text-secondary cursor-not-allowed"
                     />
                   </div>
                 </div>
@@ -366,7 +371,7 @@ function SettingsContent() {
                     value={bio}
                     onChange={(e) => setDraftBio(e.target.value)}
                     placeholder="Add a short bio..."
-                    className="w-full px-3 py-2 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary resize-none"
+                    className="w-full px-3 py-2 bg-surface-code border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary resize-none"
                   />
                 </div>
               </div>
@@ -378,14 +383,14 @@ function SettingsContent() {
                       API Keys
                     </h2>
                     <p className="text-xs text-secondary mt-0.5">
-                      Use keys with <span className="font-mono">Authorization: Bearer &lt;key&gt;</span> for programmatic scans.
+                      Use keys with <span className="font-mono text-foreground">Authorization: Bearer &lt;key&gt;</span> for programmatic scans.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={handleCreateKey}
                     disabled={isCreatingKey}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 bg-primary text-background rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
                   >
                     {isCreatingKey ? (
                       <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -406,11 +411,11 @@ function SettingsContent() {
                 )}
 
                 {newlyCreatedKey && (
-                  <div className="p-3 rounded-md border border-safe/30 bg-safe/10 space-y-2">
+                  <div className="p-3.5 rounded-md border border-safe/30 bg-safe/10 space-y-2">
                     <p className="text-xs font-medium text-safe">
                       Copy your new API key now — it will not be shown again.
                     </p>
-                    <div className="flex items-center justify-between gap-3 bg-background border border-card-border px-3 py-2 rounded-md">
+                    <div className="flex items-center justify-between gap-3 bg-surface-code border border-card-border px-3 py-2 rounded-md">
                       <code className="text-xs font-mono break-all text-foreground">
                         {newlyCreatedKey}
                       </code>
@@ -425,7 +430,7 @@ function SettingsContent() {
                           }
                         }}
                         aria-label="Copy API key"
-                        className="p-1.5 rounded-md hover:bg-card text-secondary hover:text-foreground transition-colors shrink-0"
+                        className="p-1.5 rounded-md hover:bg-card-elevated text-secondary hover:text-foreground transition-colors shrink-0"
                       >
                         {copiedKey ? (
                           <Check className="w-4 h-4 text-safe" aria-hidden="true" />
@@ -439,15 +444,15 @@ function SettingsContent() {
 
                 <div className="space-y-3">
                   {apiKeys.length === 0 ? (
-                    <div className="text-center p-6 text-secondary text-sm border border-dashed border-card-border rounded-md">
+                    <div className="text-center p-6 text-secondary text-sm border border-dashed border-card-border rounded-md bg-background/50">
                       No API keys generated yet. Create one to authenticate external scan requests with Bearer auth.
                     </div>
                   ) : (
-                    <ul className="border border-card-border rounded-md divide-y divide-card-border bg-background">
+                    <ul className="border border-card-border rounded-md divide-y divide-card-border bg-surface-code overflow-hidden">
                       {apiKeys.map((key) => (
                         <li
                           key={key.id}
-                          className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                          className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-card-elevated/60 transition-colors"
                         >
                           <div className="space-y-1 min-w-0">
                             <p className="text-sm font-medium text-foreground break-words">
@@ -460,7 +465,7 @@ function SettingsContent() {
                           <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
                             <div className="text-left sm:text-right">
                               <p className="text-xs text-secondary">Created</p>
-                              <p className="text-xs font-medium text-foreground whitespace-nowrap">
+                              <p className="font-mono text-xs font-medium text-foreground whitespace-nowrap tabular-nums">
                                 {new Date(key.createdAt).toLocaleDateString()}
                               </p>
                             </div>
@@ -488,7 +493,7 @@ function SettingsContent() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-auto max-w-md bg-background border border-card-border rounded-md px-4 py-2 text-sm text-foreground z-40"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-auto max-w-md bg-card-elevated border border-card-border-strong rounded-md px-4 py-2 text-sm text-foreground z-40"
         >
           Profile updated
         </div>
@@ -501,7 +506,7 @@ export default function SettingsPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center text-secondary gap-2">
+        <div className="min-h-[60vh] flex items-center justify-center text-secondary gap-2">
           <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
           <span className="text-sm">Loading settings...</span>
         </div>
