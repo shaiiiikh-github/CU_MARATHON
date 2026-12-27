@@ -1,5 +1,8 @@
-export async function downloadForensicReport(): Promise<void> {
-  const res = await fetch("/api/history/export");
+export async function downloadForensicReport(scanId?: string | null): Promise<void> {
+  const endpoint = scanId
+    ? `/api/reports/${encodeURIComponent(scanId)}/export`
+    : "/api/history/export";
+  const res = await fetch(endpoint);
   if (!res.ok) {
     throw new Error("Failed to generate report");
   }
