@@ -13,11 +13,14 @@ import {
   ChevronUp,
   Loader2,
   Share2,
-  Sparkles,
+  Wrench,
   Download,
 } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { downloadForensicReport } from '@/lib/export';
+import AnnotatedCodeViewer from '@/components/AnnotatedCodeViewer';
+import DiffViewer from '@/components/DiffViewer';
+import SeverityBadge from '@/components/SeverityBadge';
 
 interface Finding {
   id: string;
@@ -61,6 +64,8 @@ function ReportsPageContent() {
   const [fallbackScanId, setFallbackScanId] = useState<string | null>(null);
   const [sourceCode, setSourceCode] = useState('');
   const [fixedCode, setFixedCode] = useState<string | null>(null);
+  const [selectedLine, setSelectedLine] = useState<number | null>(null);
+  const [patchViewMode, setPatchViewMode] = useState<'diff' | 'split'>('diff');
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const resolvedScanId = scanId ?? fallbackScanId;
@@ -95,6 +100,7 @@ function ReportsPageContent() {
     setLoadError(null);
     setFindings(data.findings);
     setExpandedId(data.findings[0]?.id ?? null);
+    setSelectedLine(data.findings[0]?.line ?? null);
     setReportDisplayId(data.scan.displayId);
     setScanCreatedAt(data.scan.createdAt);
     setSourceCode(data.scan.originalCode ?? '');
@@ -151,6 +157,8 @@ function ReportsPageContent() {
       } catch (error) {
         if (!cancelled) {
           setFindings([]);
+          setExpandedId(null);
+          setSelectedLine(null);
           setReportDisplayId('N/A');
           setScanCreatedAt(null);
           setSourceCode('');
@@ -174,17 +182,21 @@ function ReportsPageContent() {
     };
   }, [resolvedScanId, fetchAndApplyReport, triggerToast]);
 
-  const getSeverityStyles = (severity: string) => {
-    switch (severity) {
-      case 'CRITICAL':
-        return 'bg-vulnerable/10 text-vulnerable border-vulnerable/30';
-      case 'HIGH':
-      case 'MEDIUM':
-        return 'bg-hallucinated/10 text-hallucinated border-hallucinated/30';
-      default:
-        return 'bg-safe/10 text-safe border-safe/30';
-    }
-  };
+  const criticalCount = findings.filter((f) => f.severity === 'CRITICAL').length;
+  const highCount = findings.filter((f) => f.severity === 'HIGH').length;
+  const modelFindings = findings.filter(
+    (f) => typeof f.confidence === 'number' && f.confidence >= 0
+  );
+  const avgConfidence =
+    modelFindings.length > 0
+      ? `${Math.round(
+          (modelFindings.reduce((sum, f) => sum + (f.confidence ?? 0), 0) /
+            modelFindings.length) *
+            100
+        )}%`
+      : findings.length > 0
+        ? 'Rule-based'
+        : 'N/A';
 
   const handleGeneratePatch = async () => {
     if (!resolvedScanId) {
@@ -254,31 +266,33 @@ function ReportsPageContent() {
     }
   };
 
-  const criticalCount = findings.filter((f) => f.severity === 'CRITICAL').length;
-  const highCount = findings.filter((f) => f.severity === 'HIGH').length;
-  const modelFindings = findings.filter(
-    (f) => typeof f.confidence === 'number' && f.confidence >= 0
-  );
-  const avgConfidence =
-    modelFindings.length > 0
-      ? `${Math.round(
-          (modelFindings.reduce((sum, f) => sum + (f.confidence ?? 0), 0) /
-            modelFindings.length) *
-            100
-        )}%`
-      : findings.length > 0
-        ? 'Rule-based'
-        : 'N/A';
+  const handleSelectLine = (lineNum: number) => {
+    setSelectedLine(lineNum);
+    const matching = findings.find((f) => f.line === lineNum);
+    if (matching) {
+      setExpandedId(matching.id);
+    }
+  };
+
+  const codeAnnotations = findings.map((f) => ({
+    id: f.id,
+    line: f.line,
+    severity: f.severity,
+    title: f.title,
+    description: f.description,
+    ruleName: f.ruleName ?? null,
+    confidence: f.confidence ?? null,
+  }));
 
   return (
-    <div className="p-4 md:p-6 space-y-6 max-w-6xl mx-auto">
-      <header className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-card-border pb-4">
         <div className="min-w-0">
           <p className="text-xs text-secondary">
             Report ID:{' '}
             <span className="font-mono text-foreground">{reportDisplayId}</span>
           </p>
-          <h1 className="mt-1 text-lg font-semibold text-foreground">
+          <h1 className="mt-1 text-xl font-semibold tracking-tight text-foreground">
             Scan report
           </h1>
           <p className="mt-1 text-sm text-secondary">
@@ -311,7 +325,7 @@ function ReportsPageContent() {
                 triggerToast('Unable to copy report link');
               }
             }}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-background border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
           >
             <Share2 className="w-4 h-4 text-secondary" aria-hidden="true" />
             Share
@@ -320,7 +334,7 @@ function ReportsPageContent() {
             type="button"
             onClick={handleExport}
             disabled={isExporting || !resolvedScanId || Boolean(loadError) || isLoading}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-primary text-background rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
           >
             {isExporting ? (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -343,122 +357,197 @@ function ReportsPageContent() {
 
       {!loadError && (
         <section aria-label="Summary">
-        <dl className="border border-card-border rounded-md divide-y divide-card-border">
-          {[
-            {
-              label: 'Total findings',
-              value: findings.length.toString(),
-              color: 'text-foreground',
-            },
-            {
-              label: 'Critical',
-              value: criticalCount.toString(),
-              color: criticalCount > 0 ? 'text-vulnerable' : 'text-foreground',
-            },
-            {
-              label: 'High / hallucinated',
-              value: highCount.toString(),
-              color: highCount > 0 ? 'text-hallucinated' : 'text-foreground',
-            },
-            {
-              label: 'Patch status',
-              value: fixedCode ? 'Generated' : 'Pending',
-              color: fixedCode ? 'text-safe' : 'text-foreground',
-            },
-          ].map((stat) => (
-            <div
-              key={stat.label}
-              className="flex items-center justify-between gap-4 px-4 py-3"
-            >
-              <dt className="text-sm font-medium text-foreground">
-                {stat.label}
-              </dt>
-              <dd className={`text-lg font-semibold shrink-0 ${stat.color}`}>
-                {stat.value}
-              </dd>
+          <dl className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-card-border border border-card-border rounded-md overflow-hidden">
+            {[
+              {
+                label: 'Total findings',
+                value: findings.length.toString(),
+                color: 'text-foreground',
+              },
+              {
+                label: 'Critical',
+                value: criticalCount.toString(),
+                color: criticalCount > 0 ? 'text-vulnerable' : 'text-foreground',
+              },
+              {
+                label: 'High / hallucinated',
+                value: highCount.toString(),
+                color: highCount > 0 ? 'text-hallucinated' : 'text-foreground',
+              },
+              {
+                label: 'Patch status',
+                value: fixedCode ? 'Generated' : 'Pending',
+                color: fixedCode ? 'text-safe' : 'text-foreground',
+              },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                className="bg-card p-4 flex flex-col justify-between gap-2"
+              >
+                <dt className="text-xs font-medium text-secondary">
+                  {stat.label}
+                </dt>
+                <dd className={`font-mono text-2xl font-semibold tabular-nums ${stat.color}`}>
+                  {stat.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+
+      {!loadError && resolvedScanId && !isLoading && sourceCode && (
+        <section aria-labelledby="annotated-source-heading" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2
+                id="annotated-source-heading"
+                className="text-sm font-semibold text-foreground"
+              >
+                Annotated source inspection
+              </h2>
+              <p className="text-xs text-secondary">
+                Select any highlighted line in the margin rail or pick a finding below to inspect rule attribution.
+              </p>
             </div>
-          ))}
-        </dl>
-      </section>
+          </div>
+
+          <AnnotatedCodeViewer
+            code={sourceCode}
+            filename={findings[0]?.file ?? 'scanned_snippet'}
+            annotations={codeAnnotations}
+            selectedLine={selectedLine}
+            onSelectLine={handleSelectLine}
+            showInlineAnnotation={true}
+            maxHeightClass="max-h-[420px]"
+          />
+        </section>
       )}
 
       {!loadError && resolvedScanId && !isLoading && (
         <section
-          className="border border-card-border rounded-md"
+          className="border border-card-border rounded-md bg-card overflow-hidden"
           aria-labelledby="patch-heading"
         >
-          <div className="p-4 border-b border-card-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 border-b border-card-border bg-card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="min-w-0">
               <h2
                 id="patch-heading"
-                className="text-sm font-medium text-foreground flex items-center gap-1.5"
+                className="text-sm font-semibold text-foreground flex items-center gap-1.5"
               >
-                <Zap className="w-4 h-4 text-secondary" aria-hidden="true" />
-                Patch generation
+                <Zap className="w-4 h-4 text-primary" aria-hidden="true" />
+                Patch diff & remediation
               </h2>
               <p className="text-xs text-secondary mt-0.5">
                 Generates a full-snippet patch for this scan via the backend remediation model.
               </p>
             </div>
-            {findings.length > 0 && (
-              <button
-                type="button"
-                onClick={handleGeneratePatch}
-                disabled={applyingFix}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-primary text-background rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
-              >
-                {applyingFix ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                    Generating...
-                  </>
-                ) : fixedCode ? (
-                  <>
-                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                    Regenerate patch
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4" aria-hidden="true" />
-                    Generate patch
-                  </>
-                )}
-              </button>
-            )}
+
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              {fixedCode && (
+                <div
+                  className="inline-flex rounded border border-card-border bg-background p-0.5"
+                  role="group"
+                  aria-label="Patch view mode"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setPatchViewMode('diff')}
+                    aria-pressed={patchViewMode === 'diff'}
+                    className={`px-2.5 py-1 rounded text-xs transition-colors ${
+                      patchViewMode === 'diff'
+                        ? 'bg-card-elevated text-foreground font-medium'
+                        : 'text-secondary hover:text-foreground'
+                    }`}
+                  >
+                    Unified diff
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPatchViewMode('split')}
+                    aria-pressed={patchViewMode === 'split'}
+                    className={`px-2.5 py-1 rounded text-xs transition-colors ${
+                      patchViewMode === 'split'
+                        ? 'bg-card-elevated text-foreground font-medium'
+                        : 'text-secondary hover:text-foreground'
+                    }`}
+                  >
+                    Original / Fixed
+                  </button>
+                </div>
+              )}
+
+              {findings.length > 0 && (
+                <button
+                  type="button"
+                  onClick={handleGeneratePatch}
+                  disabled={applyingFix}
+                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                >
+                  {applyingFix ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      Generating...
+                    </>
+                  ) : fixedCode ? (
+                    <>
+                      <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                      Regenerate patch
+                    </>
+                  ) : (
+                    <>
+                      <Wrench className="w-4 h-4" aria-hidden="true" />
+                      Generate patch
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="border border-vulnerable/30 rounded-md overflow-hidden flex flex-col">
-              <div className="px-3 py-2 border-b border-card-border flex justify-between items-center gap-2">
-                <span className="text-xs font-medium text-vulnerable">
-                  Original code
-                </span>
-                <span className="text-xs text-secondary">
-                  Scanned input
-                </span>
-              </div>
-              <div className="p-3 bg-background font-mono text-sm overflow-x-auto max-h-80">
-                <pre className={sourceCode ? 'text-foreground' : 'text-secondary'}>
-                  <code>{sourceCode || 'No source code recorded.'}</code>
-                </pre>
-              </div>
-            </div>
+          <div className="p-4">
+            {fixedCode && patchViewMode === 'diff' ? (
+              <DiffViewer
+                originalCode={sourceCode}
+                fixedCode={fixedCode}
+                title="Original vs remediated diff"
+                maxHeightClass="max-h-[380px]"
+              />
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="border border-vulnerable/30 rounded-md overflow-hidden flex flex-col">
+                  <div className="px-3 py-2 border-b border-card-border bg-background flex justify-between items-center gap-2">
+                    <span className="text-xs font-medium text-vulnerable">
+                      Original code
+                    </span>
+                    <span className="text-xs text-secondary">
+                      Scanned input
+                    </span>
+                  </div>
+                  <div className="p-3 bg-surface-code font-mono text-[13px] leading-[1.6] overflow-x-auto max-h-80">
+                    <pre className={sourceCode ? 'text-foreground' : 'text-secondary'}>
+                      <code>{sourceCode || 'No source code recorded.'}</code>
+                    </pre>
+                  </div>
+                </div>
 
-            <div className="border border-safe/30 rounded-md overflow-hidden flex flex-col">
-              <div className="px-3 py-2 border-b border-card-border flex justify-between items-center gap-2">
-                <span className="text-xs font-medium text-safe">
-                  Remediated code
-                </span>
-                <span className="text-xs text-secondary">
-                  {fixedCode ? 'Saved patch' : 'Not generated'}
-                </span>
+                <div className="border border-safe/30 rounded-md overflow-hidden flex flex-col">
+                  <div className="px-3 py-2 border-b border-card-border bg-background flex justify-between items-center gap-2">
+                    <span className="text-xs font-medium text-safe">
+                      Remediated code
+                    </span>
+                    <span className="text-xs text-secondary">
+                      {fixedCode ? 'Saved patch' : 'Not generated'}
+                    </span>
+                  </div>
+                  <div className="p-3 bg-surface-code font-mono text-[13px] leading-[1.6] overflow-x-auto max-h-80">
+                    <pre className={fixedCode ? 'text-foreground' : 'text-secondary'}>
+                      <code>{fixedCode || 'Secure patch not generated yet.'}</code>
+                    </pre>
+                  </div>
+                </div>
               </div>
-              <div className="p-3 bg-background font-mono text-sm overflow-x-auto max-h-80">
-                <pre className={fixedCode ? 'text-foreground' : 'text-secondary'}>
-                  <code>{fixedCode || 'Secure patch not generated yet.'}</code>
-                </pre>
-              </div>
-            </div>
+            )}
           </div>
         </section>
       )}
@@ -467,25 +556,25 @@ function ReportsPageContent() {
         <div className="flex items-center justify-between gap-3">
           <h2
             id="findings-heading"
-            className="text-sm font-medium text-foreground flex items-center gap-1.5"
+            className="text-sm font-semibold text-foreground flex items-center gap-1.5"
           >
             <Bug className="w-4 h-4 text-secondary" aria-hidden="true" />
             Line-level findings
           </h2>
-          <p className="text-xs text-secondary shrink-0">
+          <p className="font-mono text-xs text-secondary tabular-nums shrink-0">
             {findings.length}{' '}
             {findings.length === 1 ? 'finding' : 'findings'}
           </p>
         </div>
 
         {!resolvedScanId && (
-          <div className="border border-card-border rounded-md p-6 text-center text-sm text-secondary">
+          <div className="border border-card-border rounded-md bg-card p-6 text-center text-sm text-secondary">
             Open a report from Dashboard or History to view scan findings.
           </div>
         )}
 
         {isLoading && (
-          <div className="border border-card-border rounded-md p-6 text-center">
+          <div className="border border-card-border rounded-md bg-card p-6 text-center">
             <Loader2
               className="w-5 h-5 animate-spin mx-auto mb-2 text-secondary"
               aria-hidden="true"
@@ -497,131 +586,134 @@ function ReportsPageContent() {
         )}
 
         {!isLoading && !loadError && resolvedScanId && findings.length === 0 && (
-          <div className="border border-card-border rounded-md p-6 text-center text-sm text-secondary">
+          <div className="border border-card-border rounded-md bg-card p-6 text-center text-sm text-secondary">
             No issues found. This does not guarantee the code is safe.
           </div>
         )}
 
         {findings.length > 0 && (
-          <ul className="border border-card-border rounded-md divide-y divide-card-border">
-            {findings.map((finding) => (
-              <li key={finding.id}>
-                <button
-                  type="button"
-                  aria-expanded={expandedId === finding.id}
-                  className="w-full p-4 flex items-start gap-3 text-left hover:bg-card transition-colors"
-                  onClick={() =>
-                    setExpandedId(
-                      expandedId === finding.id ? null : finding.id
-                    )
-                  }
-                >
-                  <span className="mt-0.5 shrink-0">
-                    {fixedCode ? (
-                      <ShieldCheck
-                        className="w-4 h-4 text-safe"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <AlertCircle
-                        className={`w-4 h-4 ${
-                          finding.severity === 'CRITICAL'
-                            ? 'text-vulnerable'
-                            : 'text-hallucinated'
-                        }`}
-                        aria-hidden="true"
-                      />
-                    )}
-                  </span>
-
-                  <span className="min-w-0 flex-1 space-y-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium text-foreground">
-                        {finding.title}
-                      </span>
-                      <span
-                        className={`px-1.5 py-0.5 rounded border text-xs font-medium shrink-0 ${getSeverityStyles(
-                          finding.severity
-                        )}`}
-                      >
-                        {finding.severity}
-                      </span>
-                    </span>
-
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-secondary">
-                      <span className="font-mono text-foreground">
-                        {finding.id}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="font-mono">
-                        {finding.file}:{finding.line}
-                      </span>
-                      {finding.labelName && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono">{finding.labelName}</span>
-                        </>
-                      )}
-                      {finding.ruleName && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono text-foreground">
-                            Rule: {finding.ruleName}
-                          </span>
-                        </>
-                      )}
-                    </span>
-                  </span>
-
-                  <span className="shrink-0">
-                    {expandedId === finding.id ? (
-                      <ChevronUp
-                        className="w-4 h-4 text-secondary"
-                        aria-hidden="true"
-                      />
-                    ) : (
-                      <ChevronDown
-                        className="w-4 h-4 text-secondary"
-                        aria-hidden="true"
-                      />
-                    )}
-                  </span>
-                </button>
-
-                {expandedId === finding.id && (
-                  <div className="p-4 border-t border-card-border bg-card space-y-4">
-                    <div>
-                      <h3 className="text-xs font-medium text-secondary flex items-center gap-1.5">
-                        <Info
-                          className="w-3.5 h-3.5"
+          <ul className="border border-card-border rounded-md bg-card divide-y divide-card-border overflow-hidden">
+            {findings.map((finding) => {
+              const isSelected = selectedLine === finding.line;
+              return (
+                <li key={finding.id}>
+                  <button
+                    type="button"
+                    aria-expanded={expandedId === finding.id}
+                    className={`w-full p-4 flex items-start gap-3 text-left transition-colors ${
+                      isSelected ? 'bg-card-elevated' : 'hover:bg-card-elevated'
+                    }`}
+                    onClick={() => {
+                      setSelectedLine(finding.line);
+                      setExpandedId(
+                        expandedId === finding.id ? null : finding.id
+                      );
+                    }}
+                  >
+                    <span className="mt-0.5 shrink-0">
+                      {fixedCode ? (
+                        <ShieldCheck
+                          className="w-4 h-4 text-safe"
                           aria-hidden="true"
                         />
-                        Detection details
-                      </h3>
-                      <p className="mt-2 text-sm text-secondary border-l-2 border-card-border pl-3">
-                        {finding.description}
-                      </p>
-                    </div>
+                      ) : (
+                        <AlertCircle
+                          className={`w-4 h-4 ${
+                            finding.severity === 'CRITICAL'
+                              ? 'text-vulnerable'
+                              : 'text-hallucinated'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
 
-                    <div className="border border-card-border rounded-md overflow-hidden">
-                      <div className="px-3 py-2 border-b border-card-border flex justify-between items-center gap-2">
-                        <span className="text-xs font-mono text-foreground">
-                          Line {finding.line}
+                    <span className="min-w-0 flex-1 space-y-1">
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-medium text-foreground">
+                          {finding.title}
                         </span>
-                        <span className="text-xs text-secondary">
-                          Flagged code
+                        <SeverityBadge
+                          severity={finding.severity}
+                          label={finding.severity}
+                        />
+                      </span>
+
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-secondary">
+                        <span className="font-mono text-foreground">
+                          {finding.id}
                         </span>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono">
+                          {finding.file}:{finding.line}
+                        </span>
+                        {finding.labelName && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono">{finding.labelName}</span>
+                          </>
+                        )}
+                        {finding.ruleName && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="px-1.5 py-0.5 rounded bg-surface-code border border-card-border font-mono text-foreground">
+                              Rule: {finding.ruleName}
+                            </span>
+                          </>
+                        )}
+                      </span>
+                    </span>
+
+                    <span className="shrink-0">
+                      {expandedId === finding.id ? (
+                        <ChevronUp
+                          className="w-4 h-4 text-secondary"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <ChevronDown
+                          className="w-4 h-4 text-secondary"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                  </button>
+
+                  {expandedId === finding.id && (
+                    <div className="p-4 border-t border-card-border bg-background space-y-4">
+                      <div>
+                        <h3 className="text-xs font-medium text-secondary flex items-center gap-1.5">
+                          <Info
+                            className="w-3.5 h-3.5"
+                            aria-hidden="true"
+                          />
+                          Detection details
+                        </h3>
+                        <p className="mt-2 text-sm text-secondary border-l-2 border-card-border-strong pl-3">
+                          {finding.description}
+                        </p>
                       </div>
-                      <div className="p-3 bg-background font-mono text-sm overflow-x-auto">
-                        <pre className="text-foreground">
-                          <code>{finding.unsafeCode}</code>
-                        </pre>
+
+                      <div className="border border-card-border rounded-md overflow-hidden">
+                        <div className="px-3 py-2 border-b border-card-border bg-card flex justify-between items-center gap-2">
+                          <span className="text-xs font-mono text-foreground">
+                            Line {finding.line}
+                          </span>
+                          <span className="text-xs text-secondary">
+                            Flagged code
+                          </span>
+                        </div>
+                        <div className="p-3 bg-surface-code font-mono text-[13px] overflow-x-auto">
+                          <pre className="text-foreground">
+                            <code>{finding.unsafeCode}</code>
+                          </pre>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </li>
-            ))}
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </section>
@@ -630,7 +722,7 @@ function ReportsPageContent() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-auto max-w-md bg-background border border-card-border rounded-md px-4 py-2 text-sm text-foreground z-40"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-auto max-w-md bg-card-elevated border border-card-border-strong rounded-md px-4 py-2 text-sm text-foreground z-40"
         >
           {showToast}
         </div>
