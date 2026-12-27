@@ -335,11 +335,11 @@ export default function LandingPage() {
               </div>
 
               <div
-                className="px-4 py-2 border-b border-card-border bg-card flex flex-wrap items-center justify-between gap-2"
+                className="px-3 sm:px-4 py-2 border-b border-card-border bg-card flex items-center justify-between gap-2"
                 role="tablist"
                 aria-label="Example review step"
               >
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
                   {stages.map((item) => (
                     <button
                       key={item.id}
@@ -347,7 +347,7 @@ export default function LandingPage() {
                       role="tab"
                       aria-selected={stage === item.id}
                       onClick={() => setStage(item.id)}
-                      className={`px-2.5 py-1 rounded text-xs transition-colors ${
+                      className={`px-2.5 py-1 rounded text-xs whitespace-nowrap transition-colors shrink-0 ${
                         stage === item.id
                           ? 'bg-primary text-primary-foreground font-medium'
                           : 'bg-background border border-card-border text-secondary hover:text-foreground'
@@ -358,7 +358,7 @@ export default function LandingPage() {
                   ))}
                 </div>
 
-                <div className="flex items-center gap-1">
+                <div className="hidden sm:flex items-center gap-1 shrink-0">
                   <button
                     type="button"
                     disabled={currentStageIdx <= 0}
@@ -392,20 +392,15 @@ export default function LandingPage() {
                 )}
 
                 {stage === 'findings' && (
-                  <div className="space-y-2.5">
-                    <p className="text-xs text-secondary">
-                      Select a highlighted line number in the margin rail to inspect its rule annotation.
-                    </p>
-                    <AnnotatedCodeViewer
-                      code={activeExample.originalCode}
-                      filename={activeExample.filename}
-                      languageLabel={activeExample.languageLabel}
-                      annotations={activeExample.annotations}
-                      selectedLine={selectedLine}
-                      onSelectLine={(line) => setSelectedLine(line)}
-                      showInlineAnnotation={true}
-                    />
-                  </div>
+                  <AnnotatedCodeViewer
+                    code={activeExample.originalCode}
+                    filename={activeExample.filename}
+                    languageLabel={activeExample.languageLabel}
+                    annotations={activeExample.annotations}
+                    selectedLine={selectedLine}
+                    onSelectLine={(line) => setSelectedLine(line)}
+                    showInlineAnnotation={true}
+                  />
                 )}
 
                 {stage === 'diff' && (

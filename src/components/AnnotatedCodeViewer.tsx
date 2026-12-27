@@ -95,8 +95,8 @@ export default function AnnotatedCodeViewer({
         </span>
       </div>
 
-      <div className={`overflow-auto ${maxHeightClass} font-mono text-[13px] leading-[1.6]`}>
-        <div className="min-w-max py-2">
+      <div className={`@container overflow-auto ${maxHeightClass} font-mono text-[13px] leading-[1.6]`}>
+        <div className="min-w-full w-max py-2">
           {lines.map((lineText, idx) => {
             const lineNum = idx + 1;
             const matching = annotations.filter((a) => a.line === lineNum);
@@ -185,7 +185,7 @@ export default function AnnotatedCodeViewer({
                   matching.length > 0 &&
                   (isSelected || selectedLine === null) && (
                     <div
-                      className={`flex items-stretch ${
+                      className={`sticky left-0 w-[100cqi] flex items-stretch ${
                         isCritical ? 'bg-vulnerable/5' : 'bg-hallucinated/5'
                       }`}
                     >
@@ -193,7 +193,7 @@ export default function AnnotatedCodeViewer({
                         className={`w-1 shrink-0 ${railClass}`}
                         aria-hidden="true"
                       />
-                      <div className="ml-16 mr-3 my-2 flex-1 rounded-md border border-card-border bg-card p-3 font-sans space-y-1.5 max-w-2xl">
+                      <div className="ml-4 sm:ml-14 mr-3 my-2 flex-1 min-w-0 rounded-md border border-card-border bg-card p-3 font-sans space-y-1.5">
                         {matching.map((ann) => (
                           <div key={ann.id} className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">

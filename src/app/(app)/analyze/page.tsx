@@ -13,7 +13,7 @@ import {
   Play,
   FileCode,
   AlertCircle,
-  Sparkles,
+  Wrench,
   CheckCircle2,
   RotateCcw,
   ChevronDown,
@@ -446,9 +446,7 @@ export default function AnalyzePage() {
       <div className="flex-1 flex flex-col bg-surface-code h-[400px] sm:h-[460px] lg:h-auto lg:min-h-[420px] min-w-0">
         <div className="min-h-12 bg-card border-b border-card-border px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5">
-            <span className="p-1.5 rounded bg-background border border-card-border">
-              <FileCode className="w-4 h-4 text-secondary" aria-hidden="true" />
-            </span>
+            <FileCode className="w-4 h-4 text-secondary hidden sm:inline shrink-0" aria-hidden="true" />
 
             <div className="relative">
               <button
@@ -613,9 +611,20 @@ export default function AnalyzePage() {
           )}
 
           {analyzed && !scanError && (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {issues.length > 0 ? (
                 <>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-secondary pb-1">
+                    <span>
+                      {issues.filter((i) => Boolean(i.rule_name)).length} deterministic rule{' '}
+                      {issues.filter((i) => Boolean(i.rule_name)).length === 1 ? 'match' : 'matches'}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>
+                      {issues.filter((i) => !i.rule_name).length} classifier{' '}
+                      {issues.filter((i) => !i.rule_name).length === 1 ? 'flag' : 'flags'}
+                    </span>
+                  </div>
                   <ul className="space-y-2.5">
                     {issues.map((issue, idx) => {
                       const isSelected = selectedLine === issue.line_number;
@@ -672,24 +681,15 @@ export default function AnalyzePage() {
                     })}
                   </ul>
 
-                  <div className="pt-2 border-t border-card-border space-y-2">
+                  <div className="pt-2 border-t border-card-border">
                     <button
                       type="button"
                       onClick={handleGenerateFix}
                       className="w-full py-2 px-3 bg-primary text-primary-foreground rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
                     >
-                      <Sparkles className="w-4 h-4" aria-hidden="true" />
+                      <Wrench className="w-4 h-4" aria-hidden="true" />
                       Generate secure fix
                     </button>
-
-                    {currentScanId && (
-                      <Link
-                        href={`/reports?scanId=${currentScanId}`}
-                        className="w-full inline-flex py-2 px-3 bg-background border border-card-border rounded-md text-sm text-foreground justify-center hover:border-card-border-strong transition-colors"
-                      >
-                        Open full report
-                      </Link>
-                    )}
                   </div>
                 </>
               ) : (
@@ -722,7 +722,7 @@ export default function AnalyzePage() {
           >
             <div className="flex justify-between items-center gap-3 border-b border-card-border pb-3">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                <Wrench className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
                 <h2
                   id="fix-modal-heading"
                   className="text-base font-semibold text-foreground"

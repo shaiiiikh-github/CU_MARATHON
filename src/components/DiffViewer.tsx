@@ -33,7 +33,7 @@ export default function DiffViewer({
       </div>
 
       <div className={`overflow-auto ${maxHeightClass} font-mono text-[13px] leading-[1.6]`}>
-        <div className="min-w-max py-1">
+        <div className="min-w-full w-max py-1">
           {diff.lines.map((line, idx) => {
             const isRemoved = line.type === 'removed';
             const isAdded = line.type === 'added';
