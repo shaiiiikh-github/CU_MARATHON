@@ -2,61 +2,60 @@
 @import "tailwindcss";
 
 /*
-  CodeTrust AI design tokens.
+  CodeTrust AI V2 design tokens.
   Dark is the default; next-themes toggles the `.light` class on <html>.
 */
 :root {
   color-scheme: dark;
-  --background: #16181C;
-  --foreground: #E4E6E9;
-  --card: #1D2025;
-  --card-border: #2E333A;
-  --card-border-strong: #3D434B;
-  --primary: #7FA7D1;
-  --secondary: #9BA3AE;
-  --accent-safe: #7BC492;
-  --accent-vulnerable: #E08A8A;
-  --accent-hallucinated: #D9A441;
+  --background: #0B0E14;
+  --surface-code: #07090D;
+  --card: #121721;
+  --card-elevated: #181F2C;
+  --card-border: #232B3A;
+  --card-border-strong: #364258;
+  --foreground: #E6EDF3;
+  --secondary: #94A3B8;
+  --primary: #58A6FF;
+  --primary-foreground: #090C10;
+  --accent-safe: #4ADE80;
+  --accent-vulnerable: #F87171;
+  --accent-hallucinated: #FBBF24;
 }
 
 .light {
   color-scheme: light;
-  --background: #FFFFFF;
-  --foreground: #1C1F23;
-  --card: #F7F8FA;
-  --card-border: #D8DCE2;
-  --card-border-strong: #BCC3CB;
-  --primary: #2F5D8C;
-  --secondary: #5A6270;
+  --background: #F6F8FA;
+  --surface-code: #EFF3F8;
+  --card: #FFFFFF;
+  --card-elevated: #F1F5F9;
+  --card-border: #D8DEE6;
+  --card-border-strong: #B8C3D1;
+  --foreground: #111827;
+  --secondary: #475569;
+  --primary: #1D4ED8;
+  --primary-foreground: #FFFFFF;
   --accent-safe: #14532D;
-  --accent-vulnerable: #B23B3B;
-  --accent-hallucinated: #8A5A00;
+  --accent-vulnerable: #B91C1C;
+  --accent-hallucinated: #92400E;
 }
 
-@theme {
+@theme inline {
   --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-surface-code: var(--surface-code);
   --color-card: var(--card);
+  --color-card-elevated: var(--card-elevated);
   --color-card-border: var(--card-border);
-  --color-primary: var(--primary);
+  --color-card-border-strong: var(--card-border-strong);
+  --color-foreground: var(--foreground);
   --color-secondary: var(--secondary);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
   --color-safe: var(--accent-safe);
   --color-vulnerable: var(--accent-vulnerable);
   --color-hallucinated: var(--accent-hallucinated);
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Liberation Mono", monospace;
-
-  /* Keep the whole radius scale within 4-6px. */
-  --radius-xs: 4px;
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 6px;
-  --radius-xl: 6px;
-  --radius-2xl: 6px;
-  --radius-3xl: 6px;
+  --font-sans: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 html {
@@ -67,15 +66,18 @@ html {
   html {
     scroll-behavior: auto;
   }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
   overflow-x: hidden;
-  transition: background-color 0.2s ease, color 0.2s ease;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -89,29 +91,13 @@ h4,
 h5,
 h6 {
   line-height: 1.25;
-  padding-bottom: 0.06em;
-}
-
-p,
-span,
-label,
-button,
-a,
-th,
-td {
-  line-height: 1.45;
 }
 
 code,
 pre,
 kbd,
 samp {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Liberation Mono", monospace;
-}
-
-a {
-  color: var(--primary);
+  font-family: var(--font-mono);
 }
 
 :focus-visible {
@@ -120,52 +106,7 @@ a {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--primary) 30%, transparent);
-}
-
-/*
-  Legacy helper classes. Kept under their original names while untouched
-  pages still use them; restyled flat, with no gradient, blur, glow or
-  motion. Remove once every page has been redesigned.
-*/
-.glass {
-  background: var(--card);
-  border: 1px solid var(--card-border);
-}
-
-.glass-hover {
-  transition: border-color 0.15s ease;
-}
-
-.glass-hover:hover {
-  border-color: var(--card-border-strong);
-}
-
-.gradient-text {
-  color: inherit;
-  background: none;
-  -webkit-background-clip: initial;
-  background-clip: initial;
-  -webkit-text-fill-color: currentColor;
-  display: inline-block;
-  padding-bottom: 0.04em;
-}
-
-.sidebar-active {
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
-  border-right: 2px solid var(--primary);
-  color: var(--primary);
-}
-
-.animate-float,
-.animate-pulse-glow {
-  animation: none;
-}
-
-.bg-3d-grid {
-  background-image: none;
-  perspective: none;
-  transform: none;
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
 }
 
 ::-webkit-scrollbar {

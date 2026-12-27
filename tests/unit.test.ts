@@ -7,6 +7,7 @@ import {
   type StorageLike,
 } from "../src/lib/analyze-storage.ts";
 import { createReportExportHandler } from "../src/lib/report-pdf.ts";
+import { computeLineDiff } from "../src/lib/line-diff.ts";
 import { PDFDocument } from "pdf-lib";
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
@@ -363,5 +364,24 @@ describe("report-pdf export handler", () => {
     assert.equal(Buffer.from(bytes.slice(0, 5)).toString("ascii"), "%PDF-");
     const parsedPdf = await PDFDocument.load(bytes);
     assert.ok(parsedPdf.getPageCount() >= 1);
+  });
+});
+
+describe("line-diff", () => {
+  it("computes removed, added, and context lines accurately", () => {
+    const original = 'import sqlite3\ncursor.execute(f"SELECT * FROM users WHERE id = {uid}")\nreturn True';
+    const fixed = 'import sqlite3\ncursor.execute("SELECT * FROM users WHERE id = ?", (uid,))\nreturn True';
+    const diff = computeLineDiff(original, fixed);
+    assert.equal(diff.removedCount, 1);
+    assert.equal(diff.addedCount, 1);
+    assert.deepEqual(
+      diff.lines.map((l) => [l.type, l.oldLine, l.newLine]),
+      [
+        ["context", 1, 1],
+        ["removed", 2, null],
+        ["added", null, 2],
+        ["context", 3, 3],
+      ]
+    );
   });
 });

@@ -2,10 +2,17 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { useSession, signOut } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { clearAllAnalyzeStates } from "@/lib/analyze-storage";
-import { Search, User, Menu, Settings, LogOut, ChevronDown } from 'lucide-react';
+import { useSession, signOut } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
+import { clearAllAnalyzeStates } from '@/lib/analyze-storage';
+import {
+  Search,
+  User,
+  Menu,
+  Settings,
+  LogOut,
+  ChevronDown,
+} from 'lucide-react';
 import ThemeToggle from './ThemeToggle';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -36,7 +43,10 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
     if (!showProfile) return;
 
     const handleClickOutside = (event: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(event.target as Node)) {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target as Node)
+      ) {
         setShowProfile(false);
       }
     };
@@ -58,17 +68,17 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
   const handleLogout = async () => {
     setShowProfile(false);
     clearAllAnalyzeStates();
-    await signOut({ callbackUrl: "/login" });
+    await signOut({ callbackUrl: '/login' });
   };
 
   return (
-    <header className="fixed top-0 left-0 md:left-64 right-0 h-16 bg-background border-b border-card-border z-20">
+    <header className="fixed top-0 left-0 md:left-60 right-0 h-14 bg-card border-b border-card-border z-20">
       <div className="h-full px-3 sm:px-4 md:px-6 flex items-center justify-between gap-2 sm:gap-4">
         <button
           type="button"
           onClick={onMenuClick}
           aria-label="Open navigation menu"
-          className="p-2 rounded-md text-secondary hover:text-foreground hover:bg-card md:hidden"
+          className="p-2 rounded-md text-secondary hover:text-foreground hover:bg-card-elevated md:hidden"
         >
           <Menu className="w-5 h-5" aria-hidden="true" />
         </button>
@@ -84,8 +94,8 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search scans"
-              placeholder="Search scan history"
-              className="w-full pl-9 pr-3 py-1.5 bg-card border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
+              placeholder="Search scans by snippet, rule ID, or language"
+              className="w-full pl-9 pr-3 py-1.5 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
             />
           </div>
         </form>
@@ -96,9 +106,9 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             onClick={() => setShowMobileSearch((prev) => !prev)}
             aria-label={showMobileSearch ? 'Close search' : 'Search scans'}
             aria-expanded={showMobileSearch}
-            className="p-2 rounded-md text-secondary hover:text-foreground hover:bg-card md:hidden"
+            className="p-2 rounded-md text-secondary hover:text-foreground hover:bg-card-elevated md:hidden"
           >
-            <Search className="w-5 h-5" aria-hidden="true" />
+            <Search className="w-4 h-4" aria-hidden="true" />
           </button>
 
           <ThemeToggle />
@@ -109,16 +119,20 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               onClick={() => setShowProfile((prev) => !prev)}
               aria-expanded={showProfile}
               aria-haspopup="menu"
-              className="flex items-center gap-2 px-2 py-1.5 rounded-md border border-card-border hover:bg-card max-w-[60vw] text-left transition-colors"
+              className="flex items-center gap-2 px-2 py-1 rounded-md border border-card-border bg-background hover:border-card-border-strong max-w-[60vw] text-left transition-colors"
             >
               <span className="sr-only">Account menu</span>
-              <span className="w-7 h-7 rounded-full bg-card border border-card-border flex items-center justify-center shrink-0 overflow-hidden">
+              <span className="w-6 h-6 rounded bg-card-elevated border border-card-border flex items-center justify-center shrink-0 overflow-hidden">
                 {session?.user?.image ? (
                   <Image
                     src={session.user.image}
-                    alt={session?.user?.name ? `${session.user.name} avatar` : 'User avatar'}
-                    width={28}
-                    height={28}
+                    alt={
+                      session?.user?.name
+                        ? `${session.user.name} avatar`
+                        : 'User avatar'
+                    }
+                    width={24}
+                    height={24}
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -128,10 +142,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
 
               <span className="hidden lg:block min-w-0">
                 <span className="block text-xs font-medium text-foreground truncate">
-                  {session?.user?.name || "User"}
-                </span>
-                <span className="block text-[11px] text-secondary truncate">
-                  {session?.user?.email}
+                  {session?.user?.name || 'User'}
                 </span>
               </span>
 
@@ -144,11 +155,11 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
             {showProfile && (
               <div
                 role="menu"
-                className="absolute right-0 mt-2 w-[min(15rem,calc(100vw-1.5rem))] bg-background border border-card-border rounded-md overflow-hidden"
+                className="absolute right-0 mt-1.5 w-[min(15rem,calc(100vw-1.5rem))] bg-card border border-card-border-strong rounded-md overflow-hidden"
               >
                 <div className="px-3 py-2.5 border-b border-card-border">
-                  <p className="text-[11px] text-secondary">Signed in as</p>
-                  <p className="text-xs font-medium text-foreground break-all">
+                  <p className="text-xs text-secondary">Signed in as</p>
+                  <p className="text-xs font-medium text-foreground break-all mt-0.5">
                     {session?.user?.email}
                   </p>
                 </div>
@@ -158,9 +169,12 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                     href="/settings"
                     role="menuitem"
                     onClick={() => setShowProfile(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 text-xs text-foreground hover:bg-card"
+                    className="flex items-center gap-2.5 px-3 py-2 text-xs text-foreground hover:bg-card-elevated"
                   >
-                    <Settings className="w-4 h-4 text-secondary" aria-hidden="true" />
+                    <Settings
+                      className="w-3.5 h-3.5 text-secondary"
+                      aria-hidden="true"
+                    />
                     <span>Settings</span>
                   </Link>
                 </div>
@@ -170,9 +184,12 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
                     type="button"
                     role="menuitem"
                     onClick={handleLogout}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-foreground hover:bg-card text-left"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 text-xs text-foreground hover:bg-card-elevated text-left"
                   >
-                    <LogOut className="w-4 h-4 text-secondary" aria-hidden="true" />
+                    <LogOut
+                      className="w-3.5 h-3.5 text-secondary"
+                      aria-hidden="true"
+                    />
                     <span>Log out</span>
                   </button>
                 </div>
@@ -185,7 +202,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
       {showMobileSearch && (
         <form
           onSubmit={handleSearch}
-          className="md:hidden px-3 py-2 border-b border-card-border bg-background"
+          className="md:hidden px-3 py-2 border-b border-card-border bg-card"
         >
           <div className="relative">
             <Search
@@ -199,7 +216,7 @@ export default function Navbar({ onMenuClick }: NavbarProps) {
               onChange={(e) => setSearchQuery(e.target.value)}
               aria-label="Search scans"
               placeholder="Search scan history"
-              className="w-full pl-9 pr-3 py-1.5 bg-card border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
+              className="w-full pl-9 pr-3 py-1.5 bg-background border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
             />
           </div>
         </form>
