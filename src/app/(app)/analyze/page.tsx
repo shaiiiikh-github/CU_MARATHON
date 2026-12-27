@@ -547,7 +547,10 @@ export default function AnalyzePage() {
       </div>
 
       {/* Right Findings Inspector Pane */}
-      <aside className="w-full lg:w-[440px] flex flex-col bg-card border-t lg:border-t-0 lg:border-l border-card-border min-h-[280px] lg:h-auto overflow-hidden min-w-0">
+      <aside
+        aria-label="Review findings"
+        className="w-full lg:w-[440px] flex flex-col bg-card border-t lg:border-t-0 lg:border-l border-card-border min-h-[280px] lg:h-auto overflow-hidden min-w-0"
+      >
         <div className="h-12 border-b border-card-border px-4 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-semibold text-foreground">

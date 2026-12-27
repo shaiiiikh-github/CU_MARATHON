@@ -36,6 +36,7 @@ export default function Sidebar({ isOpen, setIsOpen }: SidebarProps) {
 
   return (
     <aside
+      aria-label="Workspace sidebar"
       className={`fixed left-0 top-0 h-dvh w-[85vw] max-w-60 bg-card border-r border-card-border flex flex-col z-30 transition-transform duration-150 md:translate-x-0 ${
         isOpen ? 'translate-x-0' : '-translate-x-full'
       }`}

@@ -336,10 +336,12 @@ export default function LandingPage() {
 
               <div
                 className="px-3 sm:px-4 py-2 border-b border-card-border bg-card flex items-center justify-between gap-2"
-                role="tablist"
-                aria-label="Example review step"
               >
-                <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
+                <div
+                  role="tablist"
+                  aria-label="Example review step"
+                  className="flex items-center gap-1 overflow-x-auto no-scrollbar"
+                >
                   {stages.map((item) => (
                     <button
                       key={item.id}
