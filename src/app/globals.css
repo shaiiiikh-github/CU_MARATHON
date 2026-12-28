@@ -151,3 +151,24 @@ samp {
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
   background-size: 40px 40px;
 }
+
+.ct-hero-glow {
+  background: radial-gradient(
+    52% 60% at 50% 0%,
+    color-mix(in srgb, var(--color-primary, transparent) 13%, transparent),
+    transparent 100%
+  );
+}
+
+@keyframes ct-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.ct-pulse {
+  animation: ct-pulse 1.8s ease-in-out infinite;
+}

@@ -98,21 +98,24 @@ export default function Dashboard() {
     ];
 
     return (
-        <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto">
-            <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-card-border pb-4">
+        <div className="px-4 sm:px-6 py-6 sm:py-8 space-y-6 max-w-[1400px] mx-auto">
+            <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-card-border pb-5">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight text-foreground">
-                        Dashboard
+                    <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">
+                        {'// Dashboard'}
+                    </p>
+                    <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-foreground">
+                        Workspace overview
                     </h1>
                     <p className="mt-1 text-sm text-secondary">
-                        Overview of your recent code security reviews.
+                        Summary of your code security scans and recent findings.
                     </p>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
                     <Link
                         href="/analyze"
-                        className="btn-primary inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 transition-opacity"
+                        className="btn-primary inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
                     >
                         <Terminal className="w-4 h-4" aria-hidden="true" />
                         New scan
@@ -121,7 +124,7 @@ export default function Dashboard() {
                         type="button"
                         onClick={handleGeneratePDF}
                         disabled={isGenerating}
-                        className="surface-raised inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+                        className="surface-raised inline-flex items-center justify-center gap-2 px-5 py-2 bg-card border border-card-border text-foreground rounded-full text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
                     >
                         {isGenerating ? (
                             <Activity className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -136,20 +139,20 @@ export default function Dashboard() {
             {(loadError || exportError) && (
                 <div
                     role="alert"
-                    className="px-3.5 py-2.5 rounded-md border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
+                    className="px-4 py-3 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
                 >
                     {loadError || exportError}
                 </div>
             )}
 
             <section aria-label="Summary">
-                <dl className="surface-raised grid grid-cols-2 lg:grid-cols-4 gap-px bg-card-border border border-card-border rounded-lg overflow-hidden">
+                <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     {topStats.map((stat) => {
                         const Icon = stat.icon;
                         return (
                             <div
                                 key={stat.title}
-                                className="bg-card p-4 flex flex-col justify-between gap-2"
+                                className="surface-raised rounded-xl border border-card-border bg-card p-5 flex flex-col justify-between gap-3 hover:border-card-border-strong transition-colors"
                             >
                                 <dt className="flex items-center justify-between gap-2 text-xs font-medium text-secondary">
                                     <span>{stat.title}</span>
@@ -158,8 +161,8 @@ export default function Dashboard() {
                                         aria-hidden="true"
                                     />
                                 </dt>
-                                <dd className="space-y-0.5">
-                                    <span className={`block font-mono text-2xl font-semibold tabular-nums ${stat.color}`}>
+                                <dd className="space-y-1">
+                                    <span className={`block font-mono text-2xl sm:text-3xl font-semibold tabular-nums ${stat.color}`}>
                                         {stat.value}
                                     </span>
                                     <span className="block text-xs text-secondary">
@@ -175,7 +178,7 @@ export default function Dashboard() {
             {totalScans > 0 && (
                 <section
                     aria-label="Scan coverage breakdown"
-                    className="surface-raised border border-card-border rounded-lg bg-card p-4 space-y-2.5"
+                    className="surface-raised border border-card-border rounded-xl bg-card p-5 space-y-3"
                 >
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="font-medium text-foreground">
@@ -198,8 +201,8 @@ export default function Dashboard() {
                 </section>
             )}
 
-            <section aria-labelledby="recent-scans-heading" className="surface-raised border border-card-border rounded-lg bg-card overflow-hidden">
-                <div className="px-4 py-3 border-b border-card-border bg-card-elevated flex items-center justify-between gap-3">
+            <section aria-labelledby="recent-scans-heading" className="surface-raised border border-card-border rounded-xl bg-card overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-card-border bg-card-elevated flex items-center justify-between gap-3">
                     <div className="min-w-0">
                         <h2
                             id="recent-scans-heading"

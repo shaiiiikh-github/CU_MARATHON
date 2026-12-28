@@ -488,13 +488,18 @@ export default function AnalyzePage() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] lg:h-[calc(100vh-3.5rem)] flex flex-col lg:flex-row overflow-visible lg:overflow-hidden bg-background">
+    <div className="min-h-[calc(100vh-4rem)] lg:h-[calc(100vh-4rem)] flex flex-col lg:flex-row overflow-visible lg:overflow-hidden bg-background">
       <h1 className="sr-only">Code security analyzer</h1>
 
       {/* Left IDE Editor Pane */}
       <div className="flex-1 flex flex-col bg-surface-code h-[400px] sm:h-[460px] lg:h-auto lg:min-h-[420px] min-w-0">
         <div className="min-h-12 bg-card border-b border-card-border px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2.5">
+            <span className="hidden sm:flex items-center gap-1.5 shrink-0" aria-hidden="true">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
+            </span>
             <FileCode className="w-4 h-4 text-secondary hidden sm:inline shrink-0" aria-hidden="true" />
 
             <div className="relative">
@@ -503,7 +508,7 @@ export default function AnalyzePage() {
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                 aria-haspopup="menu"
                 aria-expanded={isDropdownOpen}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded border border-card-border bg-background text-sm font-medium text-foreground hover:border-card-border-strong transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-full border border-card-border bg-background text-sm font-medium text-foreground hover:bg-card-elevated hover:border-card-border-strong transition-colors"
               >
                 {LANGUAGES[selectedLang].name}
                 <ChevronDown
@@ -516,7 +521,7 @@ export default function AnalyzePage() {
               {isDropdownOpen && (
                 <div
                   role="menu"
-                  className="absolute top-full left-0 mt-1 w-44 bg-card border border-card-border-strong rounded-md overflow-hidden z-50 py-1"
+                  className="surface-overlay absolute top-full left-0 mt-1.5 w-44 bg-card border border-card-border-strong rounded-xl overflow-hidden z-50 py-1"
                 >
                   {(Object.keys(LANGUAGES) as LanguageKey[]).map((lang) => (
                     <button
@@ -548,7 +553,7 @@ export default function AnalyzePage() {
               onClick={handleCopySnippet}
               aria-label="Copy source code"
               title="Copy source code"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-card-border bg-background text-xs text-secondary hover:text-foreground hover:border-card-border-strong transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-card-border bg-background text-xs text-secondary hover:text-foreground hover:bg-card-elevated hover:border-card-border-strong transition-colors"
             >
               {copiedSnippet ? (
                 <Check className="w-3.5 h-3.5 text-safe" aria-hidden="true" />
@@ -564,7 +569,7 @@ export default function AnalyzePage() {
               onClick={resetCode}
               aria-label="Reset code snippet"
               title="Reset snippet and clear saved scan state"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-card-border bg-background text-xs text-secondary hover:text-foreground hover:border-card-border-strong transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-card-border bg-background text-xs text-secondary hover:text-foreground hover:bg-card-elevated hover:border-card-border-strong transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Reset</span>
@@ -574,7 +579,7 @@ export default function AnalyzePage() {
               onClick={handleAnalyze}
               disabled={analyzing}
               title="Analyze code (Ctrl+Enter)"
-              className="btn-primary px-3.5 py-1.5 bg-primary text-primary-foreground rounded-md text-sm font-medium inline-flex items-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity whitespace-nowrap"
+              className="btn-primary px-4 py-1.5 bg-primary text-primary-foreground rounded-full text-sm font-medium inline-flex items-center gap-1.5 hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity whitespace-nowrap"
             >
               {analyzing ? (
                 <>
@@ -644,7 +649,7 @@ export default function AnalyzePage() {
               Review findings
             </h2>
             {analyzed && !scanError && (
-              <span className="px-2 py-0.5 rounded bg-background border border-card-border font-mono text-xs text-secondary tabular-nums">
+              <span className="px-2.5 py-0.5 rounded-full bg-surface-code border border-card-border font-mono text-xs text-secondary tabular-nums">
                 {issues.length}
               </span>
             )}
@@ -661,7 +666,7 @@ export default function AnalyzePage() {
 
         <div className="flex-1 overflow-y-auto p-4 flex flex-col">
           {!analyzed && !analyzing && !scanError && (
-            <div className="flex-1 flex flex-col items-center justify-center text-center p-6 border border-dashed border-card-border rounded-md bg-background/50">
+            <div className="flex-1 flex flex-col items-center justify-center text-center p-6 border border-dashed border-card-border rounded-xl bg-background/50">
               <p className="text-sm font-medium text-foreground">
                 Ready for review
               </p>
@@ -687,7 +692,7 @@ export default function AnalyzePage() {
             <div className="flex-1 flex items-center justify-center">
               <div
                 role="alert"
-                className="p-4 border border-vulnerable/40 bg-vulnerable/10 rounded-md space-y-1.5 w-full"
+                className="p-4 border border-vulnerable/40 bg-vulnerable/10 rounded-xl space-y-1.5 w-full"
               >
                 <div className="flex items-center gap-2 text-sm font-semibold text-vulnerable">
                   <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -725,7 +730,7 @@ export default function AnalyzePage() {
                             type="button"
                             onClick={() => jumpToLine(issue.line_number)}
                             aria-pressed={isSelected}
-                            className={`w-full text-left border rounded-md p-3 transition-colors border-l-4 ${
+                            className={`w-full text-left border rounded-xl p-3.5 transition-colors border-l-4 ${
                               isCritical
                                 ? 'border-l-vulnerable'
                                 : 'border-l-hallucinated'
@@ -751,7 +756,7 @@ export default function AnalyzePage() {
 
                             <div className="mt-2 flex flex-wrap items-center gap-2">
                               {issue.rule_name ? (
-                                <span className="px-2 py-0.5 rounded bg-surface-code border border-card-border font-mono text-xs text-foreground">
+                                <span className="px-2.5 py-0.5 rounded-full bg-surface-code border border-card-border font-mono text-xs text-foreground">
                                   Rule: {issue.rule_name}
                                 </span>
                               ) : typeof issue.confidence === 'number' &&
@@ -762,7 +767,7 @@ export default function AnalyzePage() {
                               ) : null}
                             </div>
 
-                            <div className="mt-2 p-2 rounded bg-surface-code border border-card-border font-mono text-xs text-foreground whitespace-pre-wrap break-words">
+                            <div className="mt-2 p-2.5 rounded-lg bg-surface-code border border-card-border font-mono text-xs text-foreground whitespace-pre-wrap break-words">
                               {issue.code}
                             </div>
                           </button>
@@ -772,7 +777,7 @@ export default function AnalyzePage() {
                   </ul>
                 </>
               ) : (
-                <div className="p-5 border border-card-border rounded-md bg-background space-y-2">
+                <div className="p-5 border border-card-border rounded-xl bg-background space-y-2">
                   <div className="flex items-center gap-2">
                     <CheckCircle2
                       className="w-4 h-4 text-safe shrink-0"
@@ -794,7 +799,7 @@ export default function AnalyzePage() {
             <button
               type="button"
               onClick={handleGenerateFix}
-              className="btn-primary w-full py-2 px-3 bg-primary text-primary-foreground rounded-md text-sm font-medium inline-flex items-center justify-center gap-1.5 hover:opacity-90 transition-opacity"
+              className="btn-primary w-full py-2.5 px-4 bg-primary text-primary-foreground rounded-full text-sm font-medium inline-flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
             >
               <Wrench className="w-4 h-4" aria-hidden="true" />
               Generate secure fix
@@ -805,12 +810,12 @@ export default function AnalyzePage() {
 
       {/* Proposed Fix Diff Modal */}
       {showFix && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-sm">
           <div
             role="dialog"
             aria-modal="true"
             aria-labelledby="fix-modal-heading"
-            className="surface-overlay w-full max-w-3xl bg-card border border-card-border-strong rounded-lg p-4 sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto"
+            className="surface-overlay w-full max-w-3xl bg-card border border-card-border-strong rounded-xl p-4 sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto"
           >
             <div className="flex justify-between items-center gap-3 border-b border-card-border pb-3">
               <div className="flex items-center gap-2">
@@ -826,7 +831,7 @@ export default function AnalyzePage() {
               <div className="flex items-center gap-2">
                 {fixedCode && !fixError && (
                   <div
-                    className="inline-flex rounded border border-card-border bg-background p-0.5"
+                    className="inline-flex rounded-full border border-card-border bg-background p-0.5"
                     role="group"
                     aria-label="Fix view mode"
                   >
@@ -834,7 +839,7 @@ export default function AnalyzePage() {
                       type="button"
                       onClick={() => setFixViewMode('diff')}
                       aria-pressed={fixViewMode === 'diff'}
-                      className={`px-2 py-1 rounded text-xs ${
+                      className={`px-2.5 py-1 rounded-full text-xs ${
                         fixViewMode === 'diff'
                           ? 'bg-card-elevated text-foreground font-medium'
                           : 'text-secondary hover:text-foreground'
@@ -846,7 +851,7 @@ export default function AnalyzePage() {
                       type="button"
                       onClick={() => setFixViewMode('raw')}
                       aria-pressed={fixViewMode === 'raw'}
-                      className={`px-2 py-1 rounded text-xs ${
+                      className={`px-2.5 py-1 rounded-full text-xs ${
                         fixViewMode === 'raw'
                           ? 'bg-card-elevated text-foreground font-medium'
                           : 'text-secondary hover:text-foreground'
@@ -861,7 +866,7 @@ export default function AnalyzePage() {
                   type="button"
                   onClick={() => setShowFix(false)}
                   aria-label="Close proposed fix modal"
-                  className="p-1.5 rounded-md text-secondary hover:text-foreground hover:bg-card-elevated shrink-0"
+                  className="p-1.5 rounded-lg text-secondary hover:text-foreground hover:bg-card-elevated shrink-0"
                 >
                   <X className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -869,14 +874,14 @@ export default function AnalyzePage() {
             </div>
 
             {isFixing ? (
-              <div className="p-8 border border-card-border rounded-md bg-surface-code flex items-center justify-center gap-2.5 text-sm text-secondary">
+              <div className="p-8 border border-card-border rounded-xl bg-surface-code flex items-center justify-center gap-2.5 text-sm text-secondary">
                 <Loader2 className="w-4 h-4 animate-spin text-primary" aria-hidden="true" />
                 Generating and verifying remediation patch...
               </div>
             ) : fixError ? (
               <div
                 role="alert"
-                className="p-4 border border-vulnerable/40 bg-vulnerable/10 rounded-md space-y-1 text-sm text-vulnerable"
+                className="p-4 border border-vulnerable/40 bg-vulnerable/10 rounded-xl space-y-1 text-sm text-vulnerable"
               >
                 <p className="font-semibold">Fix rejected or unavailable</p>
                 <p className="text-xs text-foreground">{fixError}</p>
@@ -888,8 +893,8 @@ export default function AnalyzePage() {
                 title={`${LANGUAGES[selectedLang].filename} — proposed patch`}
               />
             ) : (
-              <div className="border border-card-border rounded-md bg-surface-code overflow-hidden">
-                <div className="px-3 py-2 border-b border-card-border bg-card text-xs font-medium text-secondary">
+              <div className="border border-card-border rounded-xl bg-surface-code overflow-hidden">
+                <div className="px-3.5 py-2 border-b border-card-border bg-card text-xs font-medium text-secondary">
                   Verified remediated code
                 </div>
                 <div className="p-4 font-mono text-[13px] leading-[1.6] text-foreground overflow-auto max-h-[340px]">
@@ -904,7 +909,7 @@ export default function AnalyzePage() {
               <button
                 type="button"
                 onClick={() => setShowFix(false)}
-                className="px-4 py-2 rounded-md border border-card-border bg-background text-sm text-foreground hover:border-card-border-strong transition-colors"
+                className="px-5 py-2 rounded-full border border-card-border bg-background text-sm text-foreground hover:bg-card-elevated hover:border-card-border-strong transition-colors"
               >
                 Cancel
               </button>
@@ -916,7 +921,7 @@ export default function AnalyzePage() {
                   handleCodeChange(fixedCode);
                 }}
                 disabled={isFixing || Boolean(fixError) || !fixedCode}
-                className="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
+                className="btn-primary px-5 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity"
               >
                 Apply fix locally
               </button>
