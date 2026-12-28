@@ -23,6 +23,7 @@ interface AnnotatedCodeViewerProps {
   selectedLine?: number | null;
   onSelectLine?: (line: number) => void;
   showInlineAnnotation?: boolean;
+  showHeader?: boolean;
   maxHeightClass?: string;
 }
 
@@ -75,6 +76,7 @@ export default function AnnotatedCodeViewer({
   selectedLine = null,
   onSelectLine,
   showInlineAnnotation = true,
+  showHeader = true,
   maxHeightClass = 'max-h-[460px]',
 }: AnnotatedCodeViewerProps) {
   const lineRefs = useRef<Map<number, HTMLDivElement>>(new Map());
@@ -89,24 +91,35 @@ export default function AnnotatedCodeViewer({
   }, [selectedLine]);
 
   return (
-    <div className="border border-card-border rounded-md bg-surface-code overflow-hidden">
-      <div className="px-3 py-2 bg-card border-b border-card-border flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className="font-mono text-xs text-foreground truncate">
-            {filename}
-          </span>
-          {languageLabel && (
-            <span className="px-1.5 py-0.5 rounded bg-background border border-card-border text-xs text-secondary shrink-0">
-              {languageLabel}
+    <div className="border border-card-border rounded-xl bg-surface-code overflow-hidden">
+      {showHeader && (
+        <div className="px-3.5 py-2.5 bg-card border-b border-card-border flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
             </span>
-          )}
+            <span className="font-mono text-xs text-foreground truncate">
+              {filename}
+            </span>
+            {languageLabel && (
+              <span className="px-2 py-0.5 rounded-full bg-background border border-card-border font-mono text-[11px] text-secondary shrink-0">
+                {languageLabel}
+              </span>
+            )}
+          </div>
+          <span className="text-xs text-secondary font-mono tabular-nums shrink-0">
+            {lines.length} {lines.length === 1 ? 'line' : 'lines'}
+          </span>
         </div>
-        <span className="text-xs text-secondary font-mono tabular-nums shrink-0">
-          {lines.length} {lines.length === 1 ? 'line' : 'lines'}
-        </span>
-      </div>
+      )}
 
-      <div className={`@container overflow-auto ${maxHeightClass} font-mono text-[13px] leading-[1.6]`}>
+      <div
+        tabIndex={0}
+        aria-label={`${filename} source lines`}
+        className={`@container overflow-auto ${maxHeightClass} font-mono text-[13px] leading-[1.6] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40`}
+      >
         <div className="min-w-full w-max py-2">
           {lines.map((lineText, idx) => {
             const lineNum = idx + 1;
@@ -204,7 +217,7 @@ export default function AnnotatedCodeViewer({
                         className={`w-1 shrink-0 ${railClass}`}
                         aria-hidden="true"
                       />
-                      <div className="ml-4 sm:ml-14 mr-3 my-2 flex-1 min-w-0 rounded-md border border-card-border bg-card p-3 font-sans space-y-1.5">
+                      <div className="ml-4 sm:ml-14 mr-3 my-2 flex-1 min-w-0 rounded-xl border border-card-border bg-card p-3 font-sans space-y-1.5">
                         {matching.map((ann) => (
                           <div key={ann.id} className="space-y-1">
                             <div className="flex flex-wrap items-center gap-2">
@@ -213,7 +226,7 @@ export default function AnnotatedCodeViewer({
                                 {ann.title}
                               </span>
                               {ann.ruleName ? (
-                                <span className="px-1.5 py-0.5 rounded bg-surface-code border border-card-border font-mono text-[11px] text-foreground">
+                                <span className="px-2 py-0.5 rounded-full bg-surface-code border border-card-border font-mono text-[11px] text-foreground">
                                   Rule: {ann.ruleName}
                                 </span>
                               ) : typeof ann.confidence === 'number' &&

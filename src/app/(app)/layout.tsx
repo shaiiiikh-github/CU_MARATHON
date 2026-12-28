@@ -1,8 +1,6 @@
 // src/app/(app)/layout.tsx
 'use client';
 
-import { useState } from 'react';
-import Sidebar from '@/components/Sidebar';
 import Navbar from '@/components/Navbar';
 
 export default function AppLayout({
@@ -10,27 +8,17 @@ export default function AppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-
   return (
-    <div className="flex min-h-screen bg-background text-foreground relative overflow-x-hidden">
-      <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+    <div className="flex min-h-screen flex-col bg-background text-foreground relative overflow-x-hidden">
+      <Navbar />
 
-      <div className="flex-1 flex flex-col min-w-0 md:pl-60">
-        <Navbar onMenuClick={() => setIsSidebarOpen(true)} />
-
-        <main className="flex-1 mt-14 p-0 overflow-x-hidden relative">
-          <div className="w-full min-h-full">{children}</div>
-        </main>
-      </div>
-
-      {isSidebarOpen && (
+      <main className="flex-1 mt-16 p-0 overflow-x-hidden relative">
         <div
-          onClick={() => setIsSidebarOpen(false)}
           aria-hidden="true"
-          className="fixed inset-0 bg-black/50 z-20 md:hidden"
+          className="ct-hero-glow pointer-events-none absolute inset-x-0 top-0 h-56"
         />
-      )}
+        <div className="relative w-full min-h-full">{children}</div>
+      </main>
     </div>
   );
 }

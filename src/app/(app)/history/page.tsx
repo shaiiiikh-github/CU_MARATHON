@@ -136,21 +136,24 @@ function HistoryContent() {
     }
 
     return (
-        <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto">
-            <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-card-border pb-4">
+        <div className="px-4 sm:px-6 py-6 sm:py-8 space-y-6 max-w-[1400px] mx-auto">
+            <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-card-border pb-5">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight text-foreground">
-                        Scan history
+                    <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">
+                        {'// Scan history'}
+                    </p>
+                    <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-foreground">
+                        Scan archive
                     </h1>
                     <p className="mt-1 text-sm text-secondary">
                         Every scan recorded on your account.
                     </p>
                 </div>
-                <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+                <div className="flex flex-wrap gap-2.5 w-full sm:w-auto">
                     <button
                         type="button"
                         onClick={cycleFilter}
-                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong transition-colors"
+                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 bg-card border border-card-border text-foreground rounded-full text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong transition-colors"
                     >
                         <Filter className="w-4 h-4 text-secondary shrink-0" aria-hidden="true" />
                         Filter: {riskFilter}
@@ -159,7 +162,7 @@ function HistoryContent() {
                         type="button"
                         onClick={handleExport}
                         disabled={isExporting}
-                        className="btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                        className="btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
                     >
                         {isExporting ? (
                             <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -174,14 +177,14 @@ function HistoryContent() {
             {(loadError || exportError) && (
                 <div
                     role="alert"
-                    className="px-3.5 py-2.5 rounded-md border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
+                    className="px-4 py-3 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
                 >
                     {loadError || exportError}
                 </div>
             )}
 
             <section aria-label="Summary">
-                <dl className="surface-raised grid grid-cols-2 lg:grid-cols-4 gap-px bg-card-border border border-card-border rounded-lg overflow-hidden">
+                <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                     {[
                         { label: 'Total scans', value: totalArchives.toString(), color: 'text-foreground', icon: Database },
                         { label: 'Safe scans', value: `${neuralProtection}%`, color: 'text-safe', icon: ShieldCheck },
@@ -192,7 +195,7 @@ function HistoryContent() {
                         return (
                             <div
                                 key={stat.label}
-                                className="bg-card p-4 flex flex-col justify-between gap-2"
+                                className="surface-raised rounded-xl border border-card-border bg-card p-5 flex flex-col justify-between gap-3 hover:border-card-border-strong transition-colors"
                             >
                                 <dt className="flex items-center justify-between gap-2 text-xs font-medium text-secondary">
                                     <span>{stat.label}</span>
@@ -201,7 +204,7 @@ function HistoryContent() {
                                         aria-hidden="true"
                                     />
                                 </dt>
-                                <dd className={`font-mono text-2xl font-semibold tabular-nums ${stat.color}`}>
+                                <dd className={`font-mono text-2xl sm:text-3xl font-semibold tabular-nums ${stat.color}`}>
                                     {stat.value}
                                 </dd>
                             </div>
@@ -210,11 +213,11 @@ function HistoryContent() {
                 </dl>
             </section>
 
-            <section aria-label="Scan list" className="surface-raised border border-card-border rounded-lg bg-card overflow-hidden">
+            <section aria-label="Scan list" className="surface-raised border border-card-border rounded-xl bg-card overflow-hidden">
                 <div className="p-3 sm:p-4 border-b border-card-border bg-card-elevated flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
                     <div className="relative flex-1 lg:max-w-sm w-full">
                         <Search
-                            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary"
+                            className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-secondary"
                             aria-hidden="true"
                         />
                         <input
@@ -226,7 +229,7 @@ function HistoryContent() {
                             }}
                             aria-label="Search scans"
                             placeholder="Search by ID, risk, date, branch, language"
-                            className="w-full pl-9 pr-3 py-2 bg-surface-code border border-card-border rounded-md text-sm text-foreground placeholder:text-secondary focus:outline-none focus:border-primary"
+                            className="w-full pl-9 pr-3.5 py-2 bg-background border border-card-border rounded-lg text-sm text-foreground placeholder:text-secondary/70 focus:outline-none focus:border-card-border-strong focus:ring-2 focus:ring-primary/25 transition-colors"
                         />
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -240,7 +243,7 @@ function HistoryContent() {
                                 type="button"
                                 aria-pressed={riskFilter === item.filter}
                                 onClick={() => setRiskFilter(riskFilter === item.filter ? 'ALL' : item.filter)}
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-xs transition-colors ${
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition-colors ${
                                     riskFilter === item.filter
                                         ? 'bg-background border-card-border-strong text-foreground font-medium'
                                         : 'bg-background/60 border-card-border text-secondary hover:text-foreground hover:bg-background'
@@ -258,7 +261,7 @@ function HistoryContent() {
                                     setSearchDraft({ urlQuery: queryParam, value: '' });
                                     setPage(1);
                                 }}
-                                className="px-2.5 py-1.5 rounded-md text-xs text-primary hover:underline"
+                                className="px-3 py-1.5 rounded-full text-xs text-primary hover:underline"
                             >
                                 Clear
                             </button>
@@ -420,7 +423,7 @@ function HistoryContent() {
                                 type="button"
                                 disabled={currentPage <= 1}
                                 onClick={() => setPage((p) => Math.max(1, p - 1))}
-                                className="px-3 py-1.5 rounded-md border border-card-border bg-background text-foreground hover:bg-card-elevated disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                className="px-4 py-1.5 rounded-full border border-card-border bg-background text-foreground hover:bg-card-elevated hover:border-card-border-strong disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                             >
                                 Previous
                             </button>
@@ -428,7 +431,7 @@ function HistoryContent() {
                                 type="button"
                                 disabled={currentPage >= totalPages}
                                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                                className="px-3 py-1.5 rounded-md border border-card-border bg-background text-foreground hover:bg-card-elevated disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                className="px-4 py-1.5 rounded-full border border-card-border bg-background text-foreground hover:bg-card-elevated hover:border-card-border-strong disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                             >
                                 Next
                             </button>

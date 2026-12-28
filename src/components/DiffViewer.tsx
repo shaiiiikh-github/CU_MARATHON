@@ -8,6 +8,7 @@ interface DiffViewerProps {
   originalCode: string;
   fixedCode: string;
   title?: string;
+  showHeader?: boolean;
   maxHeightClass?: string;
 }
 
@@ -15,6 +16,7 @@ export default function DiffViewer({
   originalCode,
   fixedCode,
   title = 'Patch diff',
+  showHeader = true,
   maxHeightClass = 'max-h-[340px]',
 }: DiffViewerProps) {
   const diff = useMemo(
@@ -23,16 +25,29 @@ export default function DiffViewer({
   );
 
   return (
-    <div className="border border-card-border rounded-md bg-surface-code overflow-hidden">
-      <div className="px-3 py-2 bg-card border-b border-card-border flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-foreground">{title}</span>
-        <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
-          <span className="text-vulnerable">-{diff.removedCount} removed</span>
-          <span className="text-safe">+{diff.addedCount} added</span>
+    <div className="border border-card-border rounded-xl bg-surface-code overflow-hidden">
+      {showHeader && (
+        <div className="px-3.5 py-2.5 bg-card border-b border-card-border flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
+              <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
+            </span>
+            <span className="text-xs font-semibold text-foreground truncate">{title}</span>
+          </div>
+          <div className="flex items-center gap-3 font-mono text-xs tabular-nums">
+            <span className="text-vulnerable">-{diff.removedCount} removed</span>
+            <span className="text-safe">+{diff.addedCount} added</span>
+          </div>
         </div>
-      </div>
+      )}
 
-      <div className={`overflow-auto ${maxHeightClass} font-mono text-[13px] leading-[1.6]`}>
+      <div
+        tabIndex={0}
+        aria-label={title}
+        className={`overflow-auto ${maxHeightClass} font-mono text-[13px] leading-[1.6] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40`}
+      >
         <div className="min-w-full w-max py-1">
           {diff.lines.map((line, idx) => {
             const isRemoved = line.type === 'removed';

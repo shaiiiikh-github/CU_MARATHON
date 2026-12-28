@@ -285,14 +285,14 @@ function ReportsPageContent() {
   }));
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-6xl mx-auto">
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-card-border pb-4">
+    <div className="px-4 sm:px-6 py-6 sm:py-8 space-y-6 max-w-[1400px] mx-auto">
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-card-border pb-5">
         <div className="min-w-0">
-          <p className="text-xs text-secondary">
-            Report ID:{' '}
-            <span className="font-mono text-foreground">{reportDisplayId}</span>
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">
+            {'// Report · '}
+            {reportDisplayId}
           </p>
-          <h1 className="mt-1 text-xl font-semibold tracking-tight text-foreground">
+          <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-foreground">
             Scan report
           </h1>
           <p className="mt-1 text-sm text-secondary">
@@ -316,7 +316,7 @@ function ReportsPageContent() {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2 w-full sm:w-auto">
+        <div className="flex flex-wrap gap-2.5 w-full sm:w-auto">
           <button
             type="button"
             disabled={!resolvedScanId || Boolean(loadError) || isLoading}
@@ -328,7 +328,7 @@ function ReportsPageContent() {
                 triggerToast('Unable to copy report link');
               }
             }}
-            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-card border border-card-border text-foreground rounded-md text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+            className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 bg-card border border-card-border text-foreground rounded-full text-sm font-medium hover:bg-card-elevated hover:border-card-border-strong disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
           >
             <Share2 className="w-4 h-4 text-secondary" aria-hidden="true" />
             Share
@@ -337,7 +337,7 @@ function ReportsPageContent() {
             type="button"
             onClick={handleExport}
             disabled={isExporting || !resolvedScanId || Boolean(loadError) || isLoading}
-            className="btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+            className="btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
           >
             {isExporting ? (
               <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
@@ -352,7 +352,7 @@ function ReportsPageContent() {
       {loadError && (
         <div
           role="alert"
-          className="px-4 py-3 rounded-md border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
+          className="px-4 py-3 rounded-xl border border-vulnerable/30 bg-vulnerable/10 text-vulnerable text-sm"
         >
           {loadError}
         </div>
@@ -360,7 +360,7 @@ function ReportsPageContent() {
 
       {!loadError && (
         <section aria-label="Summary">
-          <dl className="surface-raised grid grid-cols-2 lg:grid-cols-4 gap-px bg-card-border border border-card-border rounded-lg overflow-hidden">
+          <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[
               {
                 label: 'Total findings',
@@ -385,12 +385,12 @@ function ReportsPageContent() {
             ].map((stat) => (
               <div
                 key={stat.label}
-                className="bg-card p-4 flex flex-col justify-between gap-2"
+                className="surface-raised rounded-xl border border-card-border bg-card p-5 flex flex-col justify-between gap-3 hover:border-card-border-strong transition-colors"
               >
                 <dt className="text-xs font-medium text-secondary">
                   {stat.label}
                 </dt>
-                <dd className={`font-mono text-2xl font-semibold tabular-nums ${stat.color}`}>
+                <dd className={`font-mono text-2xl sm:text-3xl font-semibold tabular-nums ${stat.color}`}>
                   {stat.value}
                 </dd>
               </div>
@@ -429,10 +429,10 @@ function ReportsPageContent() {
 
       {!loadError && resolvedScanId && !isLoading && (
         <section
-          className="surface-raised border border-card-border rounded-lg bg-card overflow-hidden"
+          className="surface-raised border border-card-border rounded-xl bg-card overflow-hidden"
           aria-labelledby="patch-heading"
         >
-          <div className="p-4 border-b border-card-border bg-card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="p-4 sm:px-5 border-b border-card-border bg-card-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h2
@@ -454,7 +454,7 @@ function ReportsPageContent() {
             <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               {fixedCode && (
                 <div
-                  className="inline-flex rounded border border-card-border bg-background p-0.5"
+                  className="inline-flex rounded-full border border-card-border bg-background p-0.5"
                   role="group"
                   aria-label="Patch view mode"
                 >
@@ -462,7 +462,7 @@ function ReportsPageContent() {
                     type="button"
                     onClick={() => setPatchViewMode('diff')}
                     aria-pressed={patchViewMode === 'diff'}
-                    className={`px-2.5 py-1 rounded text-xs transition-colors ${
+                    className={`px-3 py-1 rounded-full text-xs transition-colors ${
                       patchViewMode === 'diff'
                         ? 'bg-card-elevated text-foreground font-medium'
                         : 'text-secondary hover:text-foreground'
@@ -474,7 +474,7 @@ function ReportsPageContent() {
                     type="button"
                     onClick={() => setPatchViewMode('split')}
                     aria-pressed={patchViewMode === 'split'}
-                    className={`px-2.5 py-1 rounded text-xs transition-colors ${
+                    className={`px-3 py-1 rounded-full text-xs transition-colors ${
                       patchViewMode === 'split'
                         ? 'bg-card-elevated text-foreground font-medium'
                         : 'text-secondary hover:text-foreground'
@@ -490,7 +490,7 @@ function ReportsPageContent() {
                   type="button"
                   onClick={handleGeneratePatch}
                   disabled={applyingFix}
-                  className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3.5 py-2 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
+                  className="btn-primary flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-full text-sm font-medium hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed transition-opacity"
                 >
                   {applyingFix ? (
                     <>
@@ -523,8 +523,8 @@ function ReportsPageContent() {
               />
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="border border-vulnerable/30 rounded-md overflow-hidden flex flex-col">
-                  <div className="px-3 py-2 border-b border-card-border bg-background flex justify-between items-center gap-2">
+                <div className="border border-vulnerable/30 rounded-xl overflow-hidden flex flex-col">
+                  <div className="px-3.5 py-2 border-b border-card-border bg-background flex justify-between items-center gap-2">
                     <span className="text-xs font-medium text-vulnerable">
                       Original code
                     </span>
@@ -539,8 +539,8 @@ function ReportsPageContent() {
                   </div>
                 </div>
 
-                <div className="border border-safe/30 rounded-md overflow-hidden flex flex-col">
-                  <div className="px-3 py-2 border-b border-card-border bg-background flex justify-between items-center gap-2">
+                <div className="border border-safe/30 rounded-xl overflow-hidden flex flex-col">
+                  <div className="px-3.5 py-2 border-b border-card-border bg-background flex justify-between items-center gap-2">
                     <span className="text-xs font-medium text-safe">
                       Remediated code
                     </span>
@@ -576,13 +576,13 @@ function ReportsPageContent() {
         </div>
 
         {!resolvedScanId && (
-          <div className="border border-card-border rounded-md bg-card p-6 text-center text-sm text-secondary">
+          <div className="border border-card-border rounded-xl bg-card p-6 text-center text-sm text-secondary">
             Open a report from Dashboard or History to view scan findings.
           </div>
         )}
 
         {isLoading && (
-          <div className="border border-card-border rounded-md bg-card p-6 text-center">
+          <div className="border border-card-border rounded-xl bg-card p-6 text-center">
             <Loader2
               className="w-5 h-5 animate-spin mx-auto mb-2 text-secondary"
               aria-hidden="true"
@@ -594,13 +594,13 @@ function ReportsPageContent() {
         )}
 
         {!isLoading && !loadError && resolvedScanId && findings.length === 0 && (
-          <div className="border border-card-border rounded-md bg-card p-6 text-center text-sm text-secondary">
+          <div className="border border-card-border rounded-xl bg-card p-6 text-center text-sm text-secondary">
             No issues found. This does not guarantee the code is safe.
           </div>
         )}
 
         {findings.length > 0 && (
-          <ul className="surface-raised border border-card-border rounded-lg bg-card divide-y divide-card-border overflow-hidden">
+          <ul className="surface-raised border border-card-border rounded-xl bg-card divide-y divide-card-border overflow-hidden">
             {findings.map((finding) => {
               const isSelected = selectedLine === finding.line;
               return (
@@ -667,7 +667,7 @@ function ReportsPageContent() {
                         {finding.ruleName && (
                           <>
                             <span aria-hidden="true">·</span>
-                            <span className="px-1.5 py-0.5 rounded bg-surface-code border border-card-border font-mono text-foreground">
+                            <span className="px-2 py-0.5 rounded-full bg-surface-code border border-card-border font-mono text-foreground">
                               Rule: {finding.ruleName}
                             </span>
                           </>
@@ -705,8 +705,8 @@ function ReportsPageContent() {
                         </p>
                       </div>
 
-                      <div className="border border-card-border rounded-md overflow-hidden">
-                        <div className="px-3 py-2 border-b border-card-border bg-card flex justify-between items-center gap-2">
+                      <div className="border border-card-border rounded-xl overflow-hidden">
+                        <div className="px-3.5 py-2 border-b border-card-border bg-card flex justify-between items-center gap-2">
                           <span className="text-xs font-mono text-foreground">
                             Line {finding.line}
                           </span>
@@ -733,7 +733,7 @@ function ReportsPageContent() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-auto max-w-md bg-card-elevated border border-card-border-strong rounded-md px-4 py-2 text-sm text-foreground z-40"
+          className="surface-overlay fixed bottom-6 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] sm:w-auto max-w-md bg-card-elevated border border-card-border-strong rounded-full px-5 py-2 text-sm text-foreground text-center z-40"
         >
           {showToast}
         </div>
